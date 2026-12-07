@@ -1,0 +1,209 @@
+2026-12-05T08:00:00Z [RUNNER] INFO  === S21F2 PVT eMMC Stress & Fault Validation Run ===
+2026-12-05T08:00:00Z [RUNNER] INFO  run_id=S21F2-PVT-EMMC-20261205-01 suite_ref=3390201 runner_host=runner-ctrl-02 (192.168.50.14)
+2026-12-05T08:00:01Z [RUNNER] INFO  target_dut=s21f2-pvt-node07 (10.24.18.107) bmc=s21f2-pvt-node07-bmc (10.24.18.207) pdu=pdu-rack04-a (10.24.18.250:outlet7)
+2026-12-05T08:00:02Z [RUNNER] INFO  config: duration_target=2h stress_profile=heavy_mixed_rw ac_cycles=2 dc_cycles=2 parallel_fault_inj=enabled boot_emmc_absent_test=disabled
+2026-12-05T08:00:05Z [BMC]    INFO  bmc_fw=2.08.14-pvt ipmi_session=established host_power=ON
+2026-12-05T08:00:08Z [FUNOS]  INFO  s21f2-pvt-node07 kernel: FunOS v4.12.3-pvt-rc2 (S21F2 PVT-B2) boot sequence started
+2026-12-05T08:00:11Z [FUNOS]  INFO  s21f2-pvt-node07 kernel: mmc0: SDHCI controller initialized at 0x1a400000 IRQ 42
+2026-12-05T08:00:12Z [FUNOS]  INFO  s21f2-pvt-node07 kernel: mmc0: new HS400 MMC card at address 0001 (32GB, rev 5.1, health=0x01)
+2026-12-05T08:00:13Z [FUNOS]  INFO  s21f2-pvt-node07 kernel: mmcblk0: mmc0:0001 EMMC32G 29.1 GiB (p1:boot p2:root p3:var p4:funos p5:crash)
+2026-12-05T08:00:16Z [FUNOS]  INFO  s21f2-pvt-node07 systemd: Mounted /boot, /opt/funos, /var/crash cleanly
+2026-12-05T08:00:21Z [FUNOS]  INFO  s21f2-pvt-node07 funosd: All core services started (funosd, netd, storaged, funos-bmc-agent)
+2026-12-05T08:00:24Z [RUNNER] INFO  DUT s21f2-pvt-node07 reachable via SSH (10.24.18.107); boot_time=19.2s
+2026-12-05T08:00:28Z [BMC-SEL] INFO Baseline SEL dump (ipmitool -H 10.24.18.207 sel list): total_entries=3
+2026-12-05T08:00:28Z [BMC-SEL] INFO SEL_ID=0x0101 | 2026-12-05T07:55:10Z | Sensor=System_Power | Event=Power_Unit_On | Severity=Info | State=Asserted
+2026-12-05T08:00:28Z [BMC-SEL] INFO SEL_ID=0x0102 | 2026-12-05T07:56:02Z | Sensor=BMC_Health | Event=BMC_Init_Complete | Severity=Info | State=Asserted
+2026-12-05T08:00:28Z [BMC-SEL] INFO SEL_ID=0x0103 | 2026-12-05T08:00:15Z | Sensor=OS_Boot | Event=FunOS_Boot_Success | Severity=Info | State=Asserted
+2026-12-05T08:00:30Z [RUNNER] INFO  Baseline eMMC SEL count=0; explicit SEL clear NOT scheduled during test
+2026-12-05T08:00:35Z [FUNOS]  INFO  emmc-mon: ECC_CORRECTABLE_COUNTER=12 threshold=500 life_time_est_a=0x01 status=OK
+2026-12-05T08:00:40Z [BMC]    INFO  sensors: inlet_temp=24.5C cpu_temp=46.0C emmc_temp=34.2C vcc_emmc=3.30V
+2026-12-05T08:01:00Z [RUNNER] INFO  Phase 1/6: Baseline eMMC warm-up I/O started (20m)
+2026-12-05T08:03:00Z [FUNOS]  INFO  fio-warmup: iter=1/5 read_iops=18420 write_iops=9110 lat_p99=1.8ms errors=0
+2026-12-05T08:04:10Z [FUNOS]  INFO  storaged: mmcblk0 queue_depth=16 avg_req_sz=32KB crc_err=0 timeout_err=0 status=PASS
+2026-12-05T08:05:15Z [BMC]    INFO  sensors: inlet_temp=24.8C cpu_temp=51.2C emmc_temp=37.6C vcc_emmc=3.29V
+2026-12-05T08:06:00Z [BMC]    INFO  fan-ctrl: fan1=4200rpm fan2=4180rpm fan3=4210rpm psu1=OK psu2=OK
+2026-12-05T08:07:00Z [FUNOS]  INFO  fio-warmup: iter=2/5 read_iops=18610 write_iops=9240 lat_p99=1.9ms errors=0
+2026-12-05T08:07:30Z [FUNOS]  INFO  emmc-mon: ECC_CORRECTABLE_COUNTER=14 threshold=500 delta=+2 status=OK
+2026-12-05T08:09:15Z [FUNOS]  INFO  storaged: mmcblk0p3 fs_usage=41% inode_usage=12% io_errors=0 status=PASS
+2026-12-05T08:11:00Z [FUNOS]  INFO  fio-warmup: iter=3/5 read_iops=18390 write_iops=9055 lat_p99=2.0ms errors=0
+2026-12-05T08:13:20Z [BMC]    INFO  sensors: inlet_temp=25.0C cpu_temp=53.4C emmc_temp=39.1C vcc_emmc=3.30V
+2026-12-05T08:14:00Z [FUNOS]  INFO  netd: mgmt0 link=UP speed=1000Mb/s rx_err=0 tx_err=0 status=PASS
+2026-12-05T08:15:00Z [FUNOS]  INFO  fio-warmup: iter=4/5 read_iops=18505 write_iops=9180 lat_p99=1.8ms errors=0
+2026-12-05T08:15:30Z [FUNOS]  INFO  emmc-mon: ECC_CORRECTABLE_COUNTER=17 threshold=500 delta=+3 status=OK
+2026-12-05T08:17:20Z [BMC]    INFO  ipmi-watchdog: heartbeat=OK sel_free_space=92%
+2026-12-05T08:19:00Z [FUNOS]  INFO  fio-warmup: iter=5/5 read_iops=18470 write_iops=9130 lat_p99=1.9ms errors=0
+2026-12-05T08:20:30Z [RUNNER] INFO  Phase 1/6 completed: warmup_errors=0
+2026-12-05T08:21:00Z [RUNNER] INFO  Phase 2/6: Heavy stress environment + eMMC error monitoring started (26m)
+2026-12-05T08:21:05Z [FUNOS]  INFO  stress-ng: launched cpu=16 vm=8 io=8 workers on s21f2-pvt-node07
+2026-12-05T08:21:08Z [FUNOS]  INFO  fio-heavy: launched qdepth=64 jobs=8 rw=randrw rwmixread=50 bs=4k-128k direct=1 target=/dev/mmcblk0p3
+2026-12-05T08:23:00Z [BMC]    INFO  sensors: inlet_temp=25.4C cpu_temp=68.5C emmc_temp=45.3C vcc_emmc=3.28V
+2026-12-05T08:24:30Z [FUNOS]  INFO  fio-heavy: iter=1/12 read_bw=142MB/s write_bw=88MB/s lat_p99=6.4ms errors=0
+2026-12-05T08:25:00Z [FUNOS]  INFO  emmc-mon: ECC_CORRECTABLE_COUNTER=21 threshold=500 delta=+4 status=OK
+2026-12-05T08:25:45Z [BMC]    INFO  fan-ctrl: thermal ramp active fan1=6400rpm fan2=6350rpm fan3=6420rpm
+2026-12-05T08:26:30Z [FUNOS]  INFO  fio-heavy: iter=2/12 read_bw=139MB/s write_bw=86MB/s lat_p99=6.9ms errors=0
+2026-12-05T08:27:30Z [FUNOS]  INFO  stress-ng: cpu_util=94% mem_used=78% oom_kills=0 status=OK
+2026-12-05T08:28:30Z [FUNOS]  INFO  fio-heavy: iter=3/12 read_bw=141MB/s write_bw=85MB/s lat_p99=7.2ms errors=0
+2026-12-05T08:29:00Z [BMC]    INFO  sensors: inlet_temp=25.8C cpu_temp=73.1C emmc_temp=49.8C vcc_emmc=3.27V
+2026-12-05T08:29:45Z [FUNOS]  INFO  storaged: mmcblk0 io_inflight=64 queue_wait_avg=3.1ms status=OK
+2026-12-05T08:30:30Z [FUNOS]  INFO  fio-heavy: iter=4/12 read_bw=136MB/s write_bw=82MB/s lat_p99=8.1ms errors=0
+2026-12-05T08:30:45Z [FUNOS]  INFO  emmc-mon: ECC_CORRECTABLE_COUNTER=25 threshold=500 delta=+4 status=OK
+2026-12-05T08:31:14Z [FUNOS]  ERROR s21f2-pvt-node07 kernel: mmc0: CRC error / cmd25 timeout (blk=0x004a1200, sectors=64, retry=3/3, status=-110)
+2026-12-05T08:31:14Z [FUNOS]  WARN  s21f2-pvt-node07 kernel: blk_update_request: I/O error, dev mmcblk0, sector 4854272 op 0x1:(WRITE)
+2026-12-05T08:31:15Z [BMC-SEL] CRIT SEL_ID=0x0104 | 2026-12-05T08:31:15Z | Sensor=eMMC_Storage | Event=CRC_Error_CMD25_Timeout | Block=0x004a1200 | Severity=Critical | State=Asserted
+2026-12-05T08:31:18Z [FUNOS]  INFO  fio-heavy: iter=5/12 completed with write_errors=1 (continuing stress workload)
+2026-12-05T08:33:00Z [BMC]    INFO  sensors: inlet_temp=26.0C cpu_temp=74.8C emmc_temp=52.1C vcc_emmc=3.27V
+2026-12-05T08:33:45Z [FUNOS]  INFO  stress-ng: cpu_util=95% mem_used=79% oom_kills=0 status=OK
+2026-12-05T08:34:30Z [FUNOS]  INFO  fio-heavy: iter=6/12 read_bw=134MB/s write_bw=79MB/s lat_p99=8.9ms errors=0
+2026-12-05T08:35:00Z [FUNOS]  INFO  emmc-mon: ECC_CORRECTABLE_COUNTER=28 threshold=500 delta=+3 status=OK
+2026-12-05T08:35:45Z [BMC]    INFO  ipmi-watchdog: heartbeat=OK sel_free_space=91%
+2026-12-05T08:36:30Z [FUNOS]  INFO  fio-heavy: iter=7/12 read_bw=132MB/s write_bw=78MB/s lat_p99=9.3ms errors=0
+2026-12-05T08:38:42Z [FUNOS]  ERROR s21f2-pvt-node07 kernel: mmc0: CRC error / cmd25 timeout (blk=0x008c4480, sectors=128, retry=3/3, status=-110)
+2026-12-05T08:38:42Z [FUNOS]  WARN  s21f2-pvt-node07 kernel: blk_update_request: I/O error, dev mmcblk0, sector 9192576 op 0x1:(WRITE)
+2026-12-05T08:38:43Z [BMC-SEL] CRIT SEL_ID=0x0105 | 2026-12-05T08:38:43Z | Sensor=eMMC_Storage | Event=CRC_Error_CMD25_Timeout | Block=0x008c4480 | Severity=Critical | State=Asserted
+2026-12-05T08:38:46Z [FUNOS]  INFO  fio-heavy: iter=8/12 completed with write_errors=1 (cumulative_errors=2)
+2026-12-05T08:40:00Z [BMC]    INFO  sensors: inlet_temp=26.1C cpu_temp=75.2C emmc_temp=53.4C vcc_emmc=3.26V
+2026-12-05T08:40:30Z [BMC]    INFO  fan-ctrl: fan1=6850rpm fan2=6810rpm fan3=6890rpm psu1=OK psu2=OK
+2026-12-05T08:41:00Z [FUNOS]  INFO  fio-heavy: iter=9/12 read_bw=130MB/s write_bw=76MB/s lat_p99=9.8ms errors=0
+2026-12-05T08:41:30Z [FUNOS]  INFO  emmc-mon: ECC_CORRECTABLE_COUNTER=31 threshold=500 delta=+3 status=OK
+2026-12-05T08:42:15Z [FUNOS]  INFO  stress-ng: cpu_util=96% mem_used=80% oom_kills=0 status=OK
+2026-12-05T08:43:00Z [FUNOS]  INFO  fio-heavy: iter=10/12 read_bw=129MB/s write_bw=75MB/s lat_p99=10.1ms errors=0
+2026-12-05T08:45:09Z [FUNOS]  ERROR s21f2-pvt-node07 kernel: mmc0: CRC error / cmd25 timeout (blk=0x00d19900, sectors=64, retry=3/3, status=-110)
+2026-12-05T08:45:09Z [FUNOS]  WARN  s21f2-pvt-node07 kernel: blk_update_request: I/O error, dev mmcblk0, sector 13736192 op 0x1:(WRITE)
+2026-12-05T08:45:10Z [BMC-SEL] CRIT SEL_ID=0x0106 | 2026-12-05T08:45:10Z | Sensor=eMMC_Storage | Event=CRC_Error_CMD25_Timeout | Block=0x00d19900 | Severity=Critical | State=Asserted
+2026-12-05T08:45:14Z [FUNOS]  INFO  fio-heavy: iter=11/12 completed with write_errors=1 (cumulative_errors=3)
+2026-12-05T08:46:30Z [FUNOS]  INFO  fio-heavy: iter=12/12 read_bw=128MB/s write_bw=74MB/s lat_p99=9.6ms errors=0
+2026-12-05T08:47:05Z [FUNOS]  INFO  stress-ng: workers stopped cleanly
+2026-12-05T08:47:10Z [RUNNER] WARN  Phase 2/6 completed with heavy_stress_emmc_errors=3 (matching SEL entries: 0x0104, 0x0105, 0x0106)
+2026-12-05T08:47:20Z [RUNNER] INFO  Phase 3/6: Post-error system recovery, crash dump storage, and FunOS binary integrity check
+2026-12-05T08:47:25Z [FUNOS]  INFO  s21f2-pvt-node07 kernel: mmc0: initiating controller recovery sequence after cumulative CRC/timeout faults
+2026-12-05T08:47:27Z [FUNOS]  INFO  s21f2-pvt-node07 kernel: mmc0: SDHCI host reset complete; re-tuning HS400 clock (200MHz)
+2026-12-05T08:47:29Z [FUNOS]  INFO  s21f2-pvt-node07 kernel: mmc0: card 0001 re-enumerated successfully; bus_width=8bit HS400
+2026-12-05T08:47:33Z [FUNOS]  INFO  s21f2-pvt-node07 kernel: EXT4-fs (mmcblk0p3): recovery complete; remounted read-write
+2026-12-05T08:47:42Z [FUNOS]  INFO  s21f2-pvt-node07 funosd: healthcheck PASS (funosd=active, netd=active, storaged=active, funos-bmc-agent=active)
+2026-12-05T08:47:50Z [BMC-SEL] INFO SEL_ID=0x0107 | 2026-12-05T08:47:50Z | Sensor=eMMC_Storage | Event=Controller_Recovery_Complete | Severity=Info | State=Deasserted
+2026-12-05T08:48:00Z [RUNNER] INFO  System recovery verification: SSH=OK mgmt_ping=0.4ms emmc_rw_probe=OK funos_services=4/4_active result=PASS
+2026-12-05T08:48:15Z [FUNOS]  INFO  kdump-trigger: capturing post-recovery kernel/FunOS diagnostic crash dump to /dev/mmcblk0p5 (/var/crash)
+2026-12-05T08:49:12Z [FUNOS]  INFO  kdump-agent: writing /var/crash/funos-emmc-20261205-084815.kdump.gz (progress=50%)
+2026-12-05T08:50:18Z [FUNOS]  INFO  kdump-agent: crash dump saved path=/var/crash/funos-emmc-20261205-084815.kdump.gz size=148.6MB fs=mmcblk0p5 sync=OK
+2026-12-05T08:50:45Z [FUNOS]  INFO  kdump-verify: readback_test=OK header_magic=VALID compressed_crc=OK sha256=8b4f21c9e0a73d14f6c2b8910e5a773c1f94a62d8e30b517c42d9a01f3e8c612
+2026-12-05T08:50:50Z [RUNNER] INFO  Crash dump storage verification on eMMC: file_present=true integrity=VALID result=PASS
+2026-12-05T08:51:10Z [FUNOS]  INFO  funos-verify: starting SHA256 integrity check against signed PVT manifest (/etc/funos/manifest-v4.12.3-pvt-rc2.sha256)
+2026-12-05T08:51:18Z [FUNOS]  INFO  funos-verify: /boot/funos.bin           SHA256=3a91e4f0b7c2...8d19 MATCH
+2026-12-05T08:51:24Z [FUNOS]  INFO  funos-verify: /opt/funos/bin/funosd     SHA256=7c04a8d2e119...4f62 MATCH
+2026-12-05T08:51:31Z [FUNOS]  INFO  funos-verify: /opt/funos/lib/libdpu.so  SHA256=9f52b1c8a304...2e7b MATCH
+2026-12-05T08:51:36Z [FUNOS]  INFO  funos-verify: /opt/funos/bin/bmc-agent  SHA256=5e18d7a6f442...0c91 MATCH
+2026-12-05T08:51:38Z [FUNOS]  INFO  funos-verify: summary checked=4 matched=4 mismatched=0 STATUS=PASS
+2026-12-05T08:51:42Z [RUNNER] INFO  FunOS binary SHA256 integrity verification: result=PASS
+2026-12-05T08:52:00Z [FUNOS]  INFO  emmc-mon: ECC_CORRECTABLE_COUNTER=34 threshold=500 delta=+3 status=OK
+2026-12-05T08:52:10Z [BMC]    INFO  sensors: inlet_temp=25.2C cpu_temp=54.0C emmc_temp=41.5C vcc_emmc=3.30V
+2026-12-05T08:52:30Z [RUNNER] INFO  Phase 3/6 completed
+2026-12-05T08:53:00Z [RUNNER] INFO  Phase 4/6: AC/DC power cycle SEL persistence validation started (sel_clear_invoked=false)
+2026-12-05T08:53:05Z [BMC-SEL] INFO Pre-cycle SEL snapshot (ipmitool -H 10.24.18.207 sel list): total_entries=7 emmc_error_entries=3
+2026-12-05T08:53:05Z [BMC-SEL] INFO SEL_ID=0x0104 | 2026-12-05T08:31:15Z | Sensor=eMMC_Storage | Event=CRC_Error_CMD25_Timeout | Block=0x004a1200 | Severity=Critical | State=Asserted
+2026-12-05T08:53:05Z [BMC-SEL] INFO SEL_ID=0x0105 | 2026-12-05T08:38:43Z | Sensor=eMMC_Storage | Event=CRC_Error_CMD25_Timeout | Block=0x008c4480 | Severity=Critical | State=Asserted
+2026-12-05T08:53:05Z [BMC-SEL] INFO SEL_ID=0x0106 | 2026-12-05T08:45:10Z | Sensor=eMMC_Storage | Event=CRC_Error_CMD25_Timeout | Block=0x00d19900 | Severity=Critical | State=Asserted
+2026-12-05T08:53:05Z [BMC-SEL] INFO SEL_ID=0x0107 | 2026-12-05T08:47:50Z | Sensor=eMMC_Storage | Event=Controller_Recovery_Complete | Severity=Info | State=Deasserted
+2026-12-05T08:54:00Z [RUNNER] INFO  [DC Cycle 1/2] Issuing IPMI chassis power cycle to s21f2-pvt-node07-bmc (10.24.18.207)
+2026-12-05T08:54:03Z [BMC]    INFO  chassis_power: DC power off executed
+2026-12-05T08:54:18Z [BMC]    INFO  chassis_power: DC power on executed
+2026-12-05T08:54:42Z [FUNOS]  INFO  s21f2-pvt-node07 kernel: FunOS v4.12.3-pvt-rc2 boot sequence started
+2026-12-05T08:54:46Z [FUNOS]  INFO  s21f2-pvt-node07 kernel: mmc0: new HS400 MMC card at address 0001 (32GB, rev 5.1, health=0x01)
+2026-12-05T08:55:04Z [FUNOS]  INFO  s21f2-pvt-node07 funosd: All core services started
+2026-12-05T08:55:15Z [RUNNER] INFO  [DC Cycle 1/2] Host back online (boot_time=22.1s); verifying BMC SEL persistence
+2026-12-05T08:55:18Z [BMC-SEL] INFO Post-DC1 SEL dump: total_entries=8 emmc_error_entries=3 (retained: 0x0104, 0x0105, 0x0106)
+2026-12-05T08:55:18Z [BMC-SEL] INFO SEL_ID=0x0104 | 2026-12-05T08:31:15Z | Sensor=eMMC_Storage | Event=CRC_Error_CMD25_Timeout | Block=0x004a1200 | Severity=Critical | State=Asserted
+2026-12-05T08:55:18Z [BMC-SEL] INFO SEL_ID=0x0105 | 2026-12-05T08:38:43Z | Sensor=eMMC_Storage | Event=CRC_Error_CMD25_Timeout | Block=0x008c4480 | Severity=Critical | State=Asserted
+2026-12-05T08:55:18Z [BMC-SEL] INFO SEL_ID=0x0106 | 2026-12-05T08:45:10Z | Sensor=eMMC_Storage | Event=CRC_Error_CMD25_Timeout | Block=0x00d19900 | Severity=Critical | State=Asserted
+2026-12-05T08:55:20Z [RUNNER] INFO  [DC Cycle 1/2] SEL persistence check: 3/3 eMMC error records retained
+2026-12-05T08:57:00Z [RUNNER] INFO  [AC Cycle 1/2] Commanding pdu-rack04-a (10.24.18.250) outlet 7 OFF
+2026-12-05T08:57:02Z [RUNNER] INFO  [AC Cycle 1/2] Waiting 45s for full capacitor discharge (BMC & DUT unpowered)
+2026-12-05T08:57:47Z [RUNNER] INFO  [AC Cycle 1/2] Commanding pdu-rack04-a (10.24.18.250) outlet 7 ON
+2026-12-05T08:59:12Z [BMC]    INFO  s21f2-pvt-node07-bmc: BMC cold boot complete (fw=2.08.14-pvt, nvram_sel_loaded=true)
+2026-12-05T09:00:05Z [FUNOS]  INFO  s21f2-pvt-node07 kernel: FunOS v4.12.3-pvt-rc2 boot sequence started
+2026-12-05T09:00:09Z [FUNOS]  INFO  s21f2-pvt-node07 kernel: mmc0: new HS400 MMC card at address 0001 (32GB, rev 5.1, health=0x01)
+2026-12-05T09:00:28Z [FUNOS]  INFO  s21f2-pvt-node07 funosd: All core services started
+2026-12-05T09:00:40Z [RUNNER] INFO  [AC Cycle 1/2] Host & BMC back online; verifying BMC SEL persistence
+2026-12-05T09:00:43Z [BMC-SEL] INFO Post-AC1 SEL dump: total_entries=9 emmc_error_entries=3 (retained: 0x0104, 0x0105, 0x0106)
+2026-12-05T09:00:43Z [BMC-SEL] INFO SEL_ID=0x0104 | 2026-12-05T08:31:15Z | Sensor=eMMC_Storage | Event=CRC_Error_CMD25_Timeout | Block=0x004a1200 | Severity=Critical | State=Asserted
+2026-12-05T09:00:43Z [BMC-SEL] INFO SEL_ID=0x0105 | 2026-12-05T08:38:43Z | Sensor=eMMC_Storage | Event=CRC_Error_CMD25_Timeout | Block=0x008c4480 | Severity=Critical | State=Asserted
+2026-12-05T09:00:43Z [BMC-SEL] INFO SEL_ID=0x0106 | 2026-12-05T08:45:10Z | Sensor=eMMC_Storage | Event=CRC_Error_CMD25_Timeout | Block=0x00d19900 | Severity=Critical | State=Asserted
+2026-12-05T09:00:45Z [RUNNER] INFO  [AC Cycle 1/2] SEL persistence check: 3/3 eMMC error records retained
+2026-12-05T09:01:30Z [FUNOS]  INFO  emmc-mon: ECC_CORRECTABLE_COUNTER=35 threshold=500 delta=+1 status=OK
+2026-12-05T09:03:00Z [RUNNER] INFO  Running short 8m inter-cycle background I/O stress before AC Cycle 2/2
+2026-12-05T09:04:30Z [BMC]    INFO  sensors: inlet_temp=25.0C cpu_temp=51.8C emmc_temp=38.9C vcc_emmc=3.30V
+2026-12-05T09:06:00Z [FUNOS]  INFO  fio-intercycle: iter=1/2 read_iops=17920 write_iops=8840 lat_p99=2.1ms errors=0
+2026-12-05T09:07:45Z [FUNOS]  INFO  storaged: mmcblk0p3 sync_flush=OK crc_err=0 timeout_err=0 status=PASS
+2026-12-05T09:09:30Z [FUNOS]  INFO  fio-intercycle: iter=2/2 read_iops=18010 write_iops=8910 lat_p99=2.0ms errors=0
+2026-12-05T09:10:00Z [FUNOS]  INFO  emmc-mon: ECC_CORRECTABLE_COUNTER=36 threshold=500 delta=+1 status=OK
+2026-12-05T09:11:00Z [RUNNER] INFO  [AC Cycle 2/2] Commanding pdu-rack04-a (10.24.18.250) outlet 7 OFF
+2026-12-05T09:11:02Z [RUNNER] INFO  [AC Cycle 2/2] Waiting 60s for full capacitor discharge (BMC & DUT unpowered)
+2026-12-05T09:12:02Z [RUNNER] INFO  [AC Cycle 2/2] Commanding pdu-rack04-a (10.24.18.250) outlet 7 ON
+2026-12-05T09:13:29Z [BMC]    INFO  s21f2-pvt-node07-bmc: BMC cold boot complete (fw=2.08.14-pvt, nvram_sel_loaded=true)
+2026-12-05T09:13:31Z [BMC]    WARN  s21f2-pvt-node07-bmc: sel-nvram: partial sector replay detected during cold boot (journal_head=0x0108)
+2026-12-05T09:14:22Z [FUNOS]  INFO  s21f2-pvt-node07 kernel: FunOS v4.12.3-pvt-rc2 boot sequence started
+2026-12-05T09:14:26Z [FUNOS]  INFO  s21f2-pvt-node07 kernel: mmc0: new HS400 MMC card at address 0001 (32GB, rev 5.1, health=0x01)
+2026-12-05T09:14:44Z [FUNOS]  INFO  s21f2-pvt-node07 funosd: All core services started
+2026-12-05T09:14:55Z [RUNNER] INFO  [AC Cycle 2/2] Host & BMC back online; verifying BMC SEL persistence
+2026-12-05T09:14:58Z [BMC-SEL] WARN Post-AC2 SEL dump: total_entries=9 emmc_error_entries=2 (expected=3, sel_clear_invoked=false)
+2026-12-05T09:14:58Z [BMC-SEL] INFO SEL_ID=0x0104 | 2026-12-05T08:31:15Z | Sensor=eMMC_Storage | Event=CRC_Error_CMD25_Timeout | Block=0x004a1200 | Severity=Critical | State=Asserted
+2026-12-05T09:14:58Z [BMC-SEL] INFO SEL_ID=0x0106 | 2026-12-05T08:45:10Z | Sensor=eMMC_Storage | Event=CRC_Error_CMD25_Timeout | Block=0x00d19900 | Severity=Critical | State=Asserted
+2026-12-05T09:14:59Z [BMC-SEL] ERROR SEL persistence gap detected after AC Cycle 2/2: missing SEL_ID=0x0105 (2026-12-05T08:38:43Z, Block=0x008c4480) without explicit SEL clear
+2026-12-05T09:15:10Z [RUNNER] INFO  Phase 4/6 completed
+2026-12-05T09:16:00Z [RUNNER] INFO  Phase 5/6: Parallel eMMC read/write error injection & SEL format/retention check started
+2026-12-05T09:16:30Z [BMC]    INFO  sensors: inlet_temp=25.1C cpu_temp=52.3C emmc_temp=39.8C vcc_emmc=3.30V
+2026-12-05T09:17:00Z [FUNOS]  INFO  fio-bg: light background read/write load active on /dev/mmcblk0p3 (qdepth=8)
+2026-12-05T09:19:00Z [FUNOS]  INFO  emmc-mon: ECC_CORRECTABLE_COUNTER=38 threshold=500 delta=+2 status=OK
+2026-12-05T09:21:00Z [FUNOS]  INFO  fio-bg: iter=1/3 read_iops=12400 write_iops=6150 errors=0
+2026-12-05T09:22:30Z [BMC]    INFO  ipmi-watchdog: heartbeat=OK sel_free_space=90%
+2026-12-05T09:24:00Z [FUNOS]  INFO  fio-bg: iter=2/3 read_iops=12350 write_iops=6210 errors=0
+2026-12-05T09:25:30Z [FUNOS]  INFO  storaged: mmcblk0 health_check=OK pre_eol=0x01 status=PASS
+2026-12-05T09:27:00Z [FUNOS]  INFO  fio-bg: iter=3/3 read_iops=12480 write_iops=6190 errors=0
+2026-12-05T09:29:00Z [RUNNER] INFO  Triggering parallel eMMC error injection (workers=2: thread-R=READ/cmd18, thread-W=WRITE/cmd25)
+2026-12-05T09:29:04.408Z [FUNOS]  ERROR s21f2-pvt-node07 kernel: mmc0: [parallel-inj-R] READ error cmd18 uncorrectable ECC (blk=0x01102000, sectors=32, status=-5)
+2026-12-05T09:29:04.411Z [FUNOS]  ERROR s21f2-pvt-node07 kernel: mmc0: [parallel-inj-W] WRITE error cmd25 CRC fault (blk=0x01204000, sectors=32, status=-84)
+2026-12-05T09:29:04.415Z [FUNOS]  INFO  funos-bmc-agent: dispatching 2 concurrent IPMI eMMC error events to s21f2-pvt-node07-bmc (10.24.18.207)
+2026-12-05T09:29:04.519Z [BMC-SEL] ERROR SEL_ID=0x0109 | 2026-12-05T09:29:04Z | Sensor=eMMC_StSEL_ID=0x010A | Sensor=eMMC_Storage | Event=WR_ERR_CMD25_orage | Event=RD_ERR_CMD18 | Block=0x01102000_0x01204000 | Severity=Crit
+2026-12-05T09:29:04.521Z [BMC-SEL] ERROR SEL_ID=0x010A | 2026-12-05T09:29:04Z | <CORRUPT_FRAME len=41/64> | Event=WR_ERR_CMD25 | Block=0x012040?? | Severity=INVALID(0xFF) | State=Ass\x00rted
+2026-12-05T09:29:06Z [BMC]    WARN  s21f2-pvt-node07-bmc: sel-writer: non-atomic concurrent append detected on IPMI queue (recs=0x0109,0x010A)
+2026-12-05T09:29:15Z [RUNNER] WARN  SEL schema/format validator: 2 malformed/interleaved records found (SEL_ID=0x0109 field_interleave=true, SEL_ID=0x010A truncated_frame=true invalid_severity=0xFF)
+2026-12-05T09:30:00Z [FUNOS]  INFO  s21f2-pvt-node07 kernel: mmc0: error path cleared; device /dev/mmcblk0 operational
+2026-12-05T09:31:00Z [FUNOS]  INFO  emmc-mon: ECC_CORRECTABLE_COUNTER=39 threshold=500 delta=+1 status=OK
+2026-12-05T09:33:00Z [RUNNER] INFO  [DC Cycle 2/2] Issuing IPMI chassis power cycle to verify retention of parallel error SEL entries
+2026-12-05T09:33:03Z [BMC]    INFO  chassis_power: DC power off executed
+2026-12-05T09:33:18Z [BMC]    INFO  chassis_power: DC power on executed
+2026-12-05T09:33:43Z [FUNOS]  INFO  s21f2-pvt-node07 kernel: FunOS v4.12.3-pvt-rc2 boot sequence started
+2026-12-05T09:33:47Z [FUNOS]  INFO  s21f2-pvt-node07 kernel: mmc0: new HS400 MMC card at address 0001 (32GB, rev 5.1, health=0x01)
+2026-12-05T09:34:06Z [FUNOS]  INFO  s21f2-pvt-node07 funosd: All core services started
+2026-12-05T09:34:18Z [RUNNER] INFO  [DC Cycle 2/2] Host back online (boot_time=23.0s); inspecting SEL records after power cycle
+2026-12-05T09:34:21Z [BMC-SEL] INFO Post-DC2 SEL dump (eMMC entries only): 0x0104, 0x0106, 0x0109, 0x010A (note: 0x0105 remains absent)
+2026-12-05T09:34:21Z [BMC-SEL] WARN SEL_ID=0x0109 | 2026-12-05T09:29:04Z | Sensor=eMMC_StSEL_ID=0x010A | Sensor=eMMC_Storage | Event=WR_ERR_CMD25_orage | Event=RD_ERR_CMD18 | Block=0x01102000_0x01204000 | Severity=Crit
+2026-12-05T09:34:21Z [BMC-SEL] WARN SEL_ID=0x010A | 2026-12-05T09:29:04Z | <CORRUPT_FRAME len=41/64> | Event=WR_ERR_CMD25 | Block=0x012040?? | Severity=INVALID(0xFF) | State=Ass\x00rted
+2026-12-05T09:34:25Z [RUNNER] INFO  [DC Cycle 2/2] Parallel error SEL entries retained across DC cycle, but format/interleaving defects persist
+2026-12-05T09:35:00Z [RUNNER] INFO  Phase 5/6 completed
+2026-12-05T09:36:00Z [RUNNER] INFO  Phase 6/6: Cool-down stability soak & final telemetry verification (25m)
+2026-12-05T09:38:00Z [FUNOS]  INFO  fio-soak: iter=1/6 read_iops=18120 write_iops=8990 lat_p99=1.9ms errors=0
+2026-12-05T09:39:00Z [FUNOS]  INFO  storaged: mmcblk0p3 read_verify=OK errors=0 status=PASS
+2026-12-05T09:40:00Z [BMC]    INFO  sensors: inlet_temp=24.9C cpu_temp=50.6C emmc_temp=38.4C vcc_emmc=3.30V
+2026-12-05T09:42:00Z [FUNOS]  INFO  fio-soak: iter=2/6 read_iops=18210 write_iops=9040 lat_p99=1.9ms errors=0
+2026-12-05T09:43:00Z [FUNOS]  INFO  emmc-mon: ECC_CORRECTABLE_COUNTER=40 threshold=500 delta=+1 status=OK
+2026-12-05T09:44:30Z [BMC]    INFO  fan-ctrl: fan1=4300rpm fan2=4260rpm fan3=4310rpm psu1=OK psu2=OK
+2026-12-05T09:46:00Z [FUNOS]  INFO  fio-soak: iter=3/6 read_iops=18180 write_iops=9010 lat_p99=2.0ms errors=0
+2026-12-05T09:48:00Z [BMC]    INFO  sensors: inlet_temp=24.8C cpu_temp=49.8C emmc_temp=37.9C vcc_emmc=3.30V
+2026-12-05T09:49:00Z [FUNOS]  INFO  netd: mgmt0 link=UP speed=1000Mb/s rx_err=0 tx_err=0 status=PASS
+2026-12-05T09:50:00Z [FUNOS]  INFO  fio-soak: iter=4/6 read_iops=18250 write_iops=9080 lat_p99=1.8ms errors=0
+2026-12-05T09:51:30Z [FUNOS]  INFO  emmc-mon: ECC_CORRECTABLE_COUNTER=41 threshold=500 delta=+1 status=OK
+2026-12-05T09:52:45Z [BMC]    INFO  ipmi-watchdog: heartbeat=OK sel_free_space=89%
+2026-12-05T09:54:00Z [FUNOS]  INFO  fio-soak: iter=5/6 read_iops=18195 write_iops=9025 lat_p99=1.9ms errors=0
+2026-12-05T09:55:30Z [FUNOS]  INFO  storaged: mmcblk0p5 crash_dump_file=/var/crash/funos-emmc-20261205-084815.kdump.gz still_intact=true status=PASS
+2026-12-05T09:57:00Z [BMC]    INFO  sensors: inlet_temp=24.7C cpu_temp=48.9C emmc_temp=37.2C vcc_emmc=3.30V
+2026-12-05T09:58:00Z [FUNOS]  INFO  fio-soak: iter=6/6 read_iops=18230 write_iops=9060 lat_p99=1.9ms errors=0
+2026-12-05T09:59:30Z [FUNOS]  INFO  emmc-mon: ECC_CORRECTABLE_COUNTER=42 threshold=500 delta=+1 total_run_delta=+30 life_time_est_a=0x01 status=OK (below_threshold)
+2026-12-05T10:00:15Z [FUNOS]  INFO  s21f2-pvt-node07 funosd: post-soak service healthcheck PASS (4/4 active)
+2026-12-05T10:00:45Z [FUNOS]  INFO  s21f2-pvt-node07 kernel: mmcblk0 SMART summary: spare_blocks=99% bad_blocks=0 pre_eol=normal
+2026-12-05T10:01:10Z [RUNNER] INFO  Collecting artifacts from s21f2-pvt-node07 (10.24.18.107) and s21f2-pvt-node07-bmc (10.24.18.207)
+2026-12-05T10:01:40Z [RUNNER] INFO  Phase 6/6 completed
+2026-12-05T10:02:00Z [RUNNER] INFO  === Test Runner Summary ===
+2026-12-05T10:02:00Z [RUNNER] INFO  run_id=S21F2-PVT-EMMC-20261205-01 dut=s21f2-pvt-node07 duration=02h02m00s
+2026-12-05T10:02:00Z [RUNNER] INFO  phases_executed=6/6 cycles_completed=4 (AC=2, DC=2)
+2026-12-05T10:02:01Z [RUNNER] INFO  alerts_flagged=5 overall_status=WARN_REVIEW_REQUIRED
+2026-12-05T10:02:01Z [RUNNER] INFO  note: Generic storage and BMC alerts were observed during execution. Automated runner does not map sub-events to Azure DevOps Test Suite 3390201; manual log review required.
