@@ -1568,7 +1568,7 @@
     /* ================= PRINT CHEAT SHEET ================= */
     @media print {
       html, body { height: auto !important; overflow: visible !important; background: #fff !important; color: #111 !important; }
-      .hud, .stage-wrap, .nav-arrow, .notes-drawer, #overviewModal, #lightboxModal { display: none !important; }
+      .hud, .stage-wrap, .nav-arrow, .notes-drawer, #overviewModal, #lightboxModal, #azcliDemoModal { display: none !important; }
       #cheatsheetModal {
         position: static !important;
         display: block !important;
@@ -1804,43 +1804,61 @@
 
             <!-- Right: Visual Backup Safety Net -->
             <div class="card" style="padding:14px 16px;">
-              <span class="todo-chip" style="align-self:flex-start; margin-bottom:8px; font-size:12px; padding:4px 9px;">[TODO: 請替換為實際 QA 測試跑出的真實 AI 結果（Log 分析、ADO 狀態/留言與 Bug 草稿）]</span>
               <div class="toggle-tabs" data-tab-group="demo-ado">
                 <button class="toggle-tab active" data-target="demo-visual">🎬 預錄畫面 / 影片（網路慢時播）</button>
                 <button class="toggle-tab" data-target="demo-summary">✅ QA 實戰流程重點</button>
               </div>
 
-              <!-- Tab 1: Video slot with graceful fallback to realistic Davy Desktop chat UI -->
-              <!-- [TODO] 若已錄製 30 秒實機短片，請存成 training/assets/demo-ado.mp4 並將下方 data-src 改為 src="./assets/demo-ado.mp4" 即可自動切換播放 -->
-              <div class="panel-view active" id="demo-visual">
-                <video id="demoAdoVideo" controls preload="metadata" data-src="./assets/demo-ado.mp4" style="display:none; width:100%; height:100%; border-radius:10px; background:#000;"></video>
+              <!-- Tab 1: Real recorded video with graceful fallback to realistic Davy Desktop chat UI -->
+              <div class="panel-view active" id="demo-visual" style="gap:8px;">
+                <video id="demoAdoVideo" controls preload="metadata" muted playsinline src="./assets/demo-ado.mp4" poster="./assets/demo-ado-poster.jpg" style="display:none; width:100%; flex:1; min-height:0; object-fit:contain; border-radius:10px; background:#000;"></video>
                 <div class="davy-sim" id="demoAdoFallback">
-                  <div class="davy-sim-bar">
-                    <span>Davy Desktop · Code · laguna-s-2.1</span>
-                    <span style="color:#7CE0A3;">● ADO 已連線</span>
+                  <div class="davy-sim-bar" style="padding:5px 10px;">
+                    <span>Davy Desktop · Code · flagship-fast</span>
+                    <span style="color:#7CE0A3;">● ado MCP 已連線（唯讀）</span>
                   </div>
-                  <div class="davy-sim-body">
-                    <div class="sim-user-msg">分析本機 EMMC_fail.log，整理 ADO 留言與 Bug 草稿，並對應 Suite 3390201</div>
-                    <div class="sim-tool-card">
-                      <span>🔧 已讀取本機 Log ＋ 呼叫 ado</span>
-                      <span>待確認後寫入 ✓</span>
+                  <div class="davy-sim-body" style="padding:8px 10px; gap:6px;">
+                    <div class="sim-user-msg" style="padding:5px 9px; font-size:11.5px;">分析 S21F2_PVT_EMMC_stress.log，對應 Suite 3390201 並起草留言與 Bug</div>
+                    <div class="sim-tool-card" style="padding:5px 9px; font-size:11px;">
+                      <span>🔧 已讀取本機 Log ＋ ado 只讀查詢</span>
+                      <span>未寫入 ADO ✓</span>
                     </div>
-                    <table class="sim-table">
+                    <table class="sim-table" style="font-size:11px;">
                       <thead>
-                        <tr><th>對應 Test Case</th><th>Log 關鍵異常</th><th>建議更新</th></tr>
+                        <tr><th style="padding:4px 7px;">對應 Test Case</th><th style="padding:4px 7px;">Log 關鍵異常</th><th style="padding:4px 7px;">建議更新</th></tr>
                       </thead>
                       <tbody>
-                        <tr><td><strong>#3390229 EMMC Errors</strong></td><td>3 筆 CRC Timeout</td><td style="color:#FF8880; font-weight:800;">Failed ＋ 附 Log</td></tr>
+                        <tr><td style="padding:3.5px 7px;"><strong>#3390229 EMMC Errors</strong></td><td style="padding:3.5px 7px;">3 次 CRC / cmd25 timeout</td><td style="padding:3.5px 7px; color:#FF8880; font-weight:800;">Failed＋開 Bug</td></tr>
+                        <tr><td style="padding:3.5px 7px;"><strong>#3390237 SEL persistence</strong></td><td style="padding:3.5px 7px;">AC2 後 SEL 0x0105 遺失</td><td style="padding:3.5px 7px; color:#FF8880; font-weight:800;">Failed＋開 Bug</td></tr>
+                        <tr><td style="padding:3.5px 7px;"><strong>#3390238 / #3390242</strong></td><td style="padding:3.5px 7px;">SEL 交錯 / CORRUPT_FRAME</td><td style="padding:3.5px 7px; color:#FF8880; font-weight:800;">Failed＋開 Bug</td></tr>
+                        <tr><td style="padding:3.5px 7px;"><strong>#3390234 System Recovery</strong></td><td style="padding:3.5px 7px;">重設與服務檢查 PASS</td><td style="padding:3.5px 7px; color:#7CE0A3; font-weight:800;">維持 Passed</td></tr>
                       </tbody>
                     </table>
-                    <div class="sim-warn-box">
-                      <strong>📝 已自動產出（等你確認即寫入 ADO）：</strong><br/>
-                      • <strong>ADO 留言摘要</strong>（附錯誤行號與時間戳）<br/>
-                      • <strong>Bug 草稿</strong>（標題、環境、關鍵 Log 摘錄）
+                    <div class="sim-warn-box" style="padding:5px 9px; font-size:11px; line-height:1.38;">
+                      <strong>📝 產出 10 筆 TC 對應＋Bug 草稿（未寫入）：</strong>建議開 Bug 4 件、維持通過 5 件；<strong>人工複核補抓 #3390236 應 Failed、#3390233 應 Not Run</strong>。
                     </div>
-                    <div style="margin-top:auto; font-size:11px; color:#9BA7BC;">
-                      <span class="todo-chip" style="font-size:10.5px;">[TODO: 放入實際測試結果截圖或 training/assets/demo-ado.mp4]</span>
+                  </div>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:4px; flex-shrink:0;">
+                  <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                    <div class="shot-wrap" style="flex-direction:row; align-items:center; height:50px; border-radius:9px; background:var(--surface-2);" data-lightbox="../assets/screenshots/demo-step1-log-result.webp" data-caption="實錄步驟 1（2026-12-08 · flagship-fast）：分析 S21F2_PVT_EMMC_stress.log，抓出 3 類異常並產出 ADO 測試留言摘要與 Bug 草稿">
+                      <img src="../assets/screenshots/demo-step1-log-result.webp" alt="Davy 步驟 1 Log 分析結果截圖" style="width:82px; height:48px; object-fit:cover; display:block; flex-shrink:0;" />
+                      <div style="padding:3px 7px; min-width:0; line-height:1.28;">
+                        <div style="font-size:11px; font-weight:800; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">🔍 步驟 1 截圖</div>
+                        <div style="font-size:10.5px; color:var(--text-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">3 類異常＋ADO 留言</div>
+                      </div>
                     </div>
+                    <div class="shot-wrap" style="flex-direction:row; align-items:center; height:50px; border-radius:9px; background:var(--surface-2);" data-lightbox="../assets/screenshots/demo-step2-ado-plan.webp" data-caption="實錄步驟 2（2026-12-08 · ado MCP 唯讀）：對應 Suite 3390201 共 10 筆 Test Case，列出 4 筆建議開 Bug 與彙整建議（未寫入 ADO）">
+                      <img src="../assets/screenshots/demo-step2-ado-plan.webp" alt="Davy 步驟 2 ADO 對應清單截圖" style="width:82px; height:48px; object-fit:cover; display:block; flex-shrink:0;" />
+                      <div style="padding:3px 7px; min-width:0; line-height:1.28;">
+                        <div style="font-size:11px; font-weight:800; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">🔍 步驟 2 截圖</div>
+                        <div style="font-size:10.5px; color:var(--text-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">10 筆 TC 對應＋彙整</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div style="font-size:11px; color:var(--muted); display:flex; justify-content:space-between; padding:0 2px;">
+                    <span>實錄 2026-12-08 · flagship-fast · 未寫入 ADO</span>
+                    <span>點擊縮圖放大檢視</span>
                   </div>
                 </div>
               </div>
@@ -1848,16 +1866,16 @@
               <!-- Tab 2: 3 concise workflow summary cards -->
               <div class="panel-view" id="demo-summary" style="justify-content:center; gap:12px;">
                 <div class="card card-ok" style="padding:15px 18px;">
-                  <div style="font-size:13px; font-weight:800; color:var(--ok);">步驟 1 · 本機 Log 快速判讀</div>
-                  <div style="font-size:22px; font-weight:900; color:var(--text); margin-top:4px;">自動抓出 Error 與關鍵時間點</div>
+                  <div style="font-size:13px; font-weight:800; color:var(--ok);">步驟 1 · 本機 Log 快速判讀（209 行）</div>
+                  <div style="font-size:21px; font-weight:900; color:var(--text); margin-top:4px;">抓出 3 類異常，產出留言與 Bug 草稿</div>
                 </div>
                 <div class="card card-warn" style="padding:15px 18px;">
-                  <div style="font-size:13px; font-weight:800; color:var(--warn);">步驟 2 · ADO 狀態、留言與附件</div>
-                  <div style="font-size:22px; font-weight:900; color:var(--text); margin-top:4px;">對應 Test Case，確認後再寫入</div>
+                  <div style="font-size:13px; font-weight:800; color:var(--warn);">步驟 2 · ado MCP 唯讀對應（Suite 3390201）</div>
+                  <div style="font-size:21px; font-weight:900; color:var(--text); margin-top:4px;">列出 10 個 Test Case 狀態、留言與附件</div>
                 </div>
                 <div class="card card-red" style="padding:15px 18px;">
-                  <div style="font-size:13px; font-weight:800; color:var(--red);">步驟 3 · 問題開單零複製貼上</div>
-                  <div style="font-size:22px; font-weight:900; color:var(--text); margin-top:4px;">直接產出結構化 Bug 草稿</div>
+                  <div style="font-size:13px; font-weight:800; color:var(--red);">步驟 3 · 人工複核把關（安全不誤寫）</div>
+                  <div style="font-size:21px; font-weight:900; color:var(--text); margin-top:4px;">4 個建議開 Bug，人工確認後才寫入</div>
                 </div>
               </div>
             </div>
@@ -2153,7 +2171,7 @@
         <div class="slide-header" style="margin-bottom:14px;">
           <div class="eyebrow" style="justify-content:space-between; width:100%;">
             <span class="eyebrow-pill">08 · ADO 實戰補齊</span>
-            <span class="todo-chip" style="font-size:12px; padding:3px 9px;">[TODO: 提供一個實際的 ADO MCP + Azure CLI Demo 範例]</span>
+            <button class="copy-btn copy-btn-primary" id="openAzcliDemoBtn" type="button" style="font-size:12.5px; padding:4px 12px;">▶ 實機 Demo：Azure CLI 查 Test Point</button>
           </div>
           <h2 class="slide-title">ADO 使用情境：為什麼除了 MCP，還要裝 Azure CLI？</h2>
         </div>
@@ -2658,6 +2676,34 @@ davy mcp add windows-mcp --global --force --disabled --command "windows-mcp serv
     </div>
   </div>
 
+  <!-- ================= AZURE CLI DEMO MODAL ================= -->
+  <div class="overlay" id="azcliDemoModal" role="dialog" aria-modal="true" aria-label="實機 Demo：Azure CLI 查 Test Point">
+    <div class="modal-box" style="max-width:980px;">
+      <div class="modal-head">
+        <h2>▶ 實機 Demo：PowerShell + Azure CLI 查詢手動 Test Point 最新結果（唯讀）</h2>
+        <button class="hud-btn" data-close="azcliDemoModal">✕ 關閉 (Esc)</button>
+      </div>
+      <div class="modal-body" style="display:flex; flex-direction:column; gap:14px; padding:18px 22px 22px;">
+        <video id="demoAzcliVideo" controls playsinline preload="metadata" src="./assets/demo-azcli.mp4" poster="./assets/demo-azcli-poster.jpg" style="width:100%; max-height:52vh; border-radius:10px; background:#000; display:block;"></video>
+
+        <div class="cs-alert" style="margin:0;">
+          <strong>⚠️【人工複核】實錄教學重點：</strong>AI 透過 <code>az account get-access-token</code> 呼叫 ADO REST API 後，卻把 <code>lastResult.id = 100000</code> 誤判成「全部 10 筆皆未執行」。實際上 <code>100000</code> 只是單一 Run 內第一筆結果的 ID，同一份資料的 <code>outcome = Passed</code>、<code>state = Completed</code>（10 筆皆為 Passed，Configuration <code>32277 S21F2 PVT</code>）——<strong>寫入或回報前一定要人工核對原始欄位</strong>！
+        </div>
+
+        <div class="prompt-box" style="padding:12px 15px; gap:8px;">
+          <div class="prompt-head">
+            <span>✅ 實測驗證正確查法（PowerShell · 唯讀 GET · api-version=7.1）</span>
+            <button class="copy-btn copy-btn-primary" data-copy="$tok = az account get-access-token --resource 499b84ac-1321-427f-aa17-267ca6975798 --query accessToken -o tsv&#10;$u = &quot;https://dev.azure.com/azurecsi/Dev/_apis/testplan/Plans/3305431/Suites/3390201/TestPoint?api-version=7.1&quot;&#10;(Invoke-RestMethod $u -Headers @{ Authorization = &quot;Bearer $tok&quot; }).value |&#10;  Select-Object @{n='TestCase';e={$_.testCaseReference.id}}, @{n='Outcome';e={$_.results.outcome}}, @{n='Config';e={$_.configuration.name}}">📋 複製指令</button>
+          </div>
+          <pre style="margin:0; font-family:var(--font-mono); font-size:12.5px; line-height:1.5; color:#E8F0FE; white-space:pre-wrap; overflow-x:auto;">$tok = az account get-access-token --resource 499b84ac-1321-427f-aa17-267ca6975798 --query accessToken -o tsv
+$u = "https://dev.azure.com/azurecsi/Dev/_apis/testplan/Plans/3305431/Suites/3390201/TestPoint?api-version=7.1"
+(Invoke-RestMethod $u -Headers @{ Authorization = "Bearer $tok" }).value |
+  Select-Object @{n='TestCase';e={$_.testCaseReference.id}}, @{n='Outcome';e={$_.results.outcome}}, @{n='Config';e={$_.configuration.name}}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       const slides = Array.from(document.querySelectorAll('.slide'));
@@ -2693,10 +2739,10 @@ davy mcp add windows-mcp --global --force --disabled --command "windows-mcp serv
           '<strong>轉場進 Live Demo：</strong>現在同樣的事情，貼一句中文給 Davy，1 分鐘內它幫你列完 Test Cases、直接鎖定異常 Run 編號，還能切到 Docs 模式直接排成 Lenovo 紅黑週報。口說無憑，下一頁直接現場跑給大家看！'
         ],
         [
-          '<strong>【重頭戲 Live Demo｜約 7 分鐘】</strong>現在直接切到 Davy Desktop 現場跑給大家看！（上台前確認 davy mcp add 後有完整關閉重開 Davy Desktop）。',
-          '<strong>步驟 1（點複製）：</strong>先示範最純粹的中文需求——查 Dev 專案 Plan 3305431、Suite 3390201 底下的所有 Test Cases。提醒大家：list_plans 預設分頁只回前 100 筆，所以直接給 Plan ID 與 Suite ID 命中率 100%，而且這步連 Shell 都不用開就能跑！',
-          '<strong>步驟 2（點「複製完整範本」）：</strong>說明貼心的「咒語抽屜」設計——畫面只看白話中文，但按鈕已經把底層 PowerShell + az account get-access-token（resource GUID 499b84ac-1321-427f-aa17-267ca6975798）全部包好；自動化工程師想看細節可以展開下方折疊區。',
-          '<strong>安全網應變：</strong>如果會議室網路較慢，直接看右側預錄畫面／實機模擬結果，或切到「實測結果重點」分頁：2026-12-01 實測 laguna-s-2.1 耗時 58.36 秒，驗出 EMMC 10/10 Passed，並從全 Plan 911 筆 Runs 中直接揪出 Run #6699143 與 #6699421 兩筆 NeedsInvestigation！'
+          '<strong>【重頭戲 Live Demo｜約 7 分鐘】</strong>切到 Davy Desktop（Code 模式、model <code>flagship-fast</code>、資料夾 <code>C:\\QA-Demo</code>）現場實作！上台前確認 <code>davy mcp add</code> 後已完整重開 Davy Desktop，本次示範全程唯讀、不會實際寫入 ADO。',
+          '<strong>步驟 1（本機 Log 分析）：</strong>丟入 209 行的訓練樣本 <code>S21F2_PVT_EMMC_stress.log</code>。2026-12-08 實測 Davy 完整抓出 3 類異常：① Phase 2 重壓期間 3 次 eMMC <code>CRC error / cmd25 timeout</code>（retry 3/3，BMC SEL 0x0104/0x0105/0x0106 Critical）；② Phase 4 AC Cycle 2/2 後未執行 sel clear 卻遺失 <code>SEL_ID=0x0105</code>；③ Phase 5 平行錯誤注入造成 SEL 0x0109/0x010A 欄位交錯、<code>CORRUPT_FRAME</code> 與 <code>invalid_severity=0xFF</code>（non-atomic concurrent append），並自動產出「ADO 測試留言摘要」與 Bug 草稿。',
+          '<strong>步驟 2（ado MCP 唯讀對應）：</strong>以 <code>ado</code> MCP 唯讀查詢 Dev 專案 Plan 3305431 / Suite 3390201 的 10 筆 Test Cases，逐筆列出建議狀態、留言、附件（統一上傳 <code>S21F2_PVT_EMMC_stress.log</code>）與 Bug 建議：建議開 Bug 4 件（3390229、3390237、3390238、3390242）、建議維持通過 5 件（3390232、3390233、3390234、3390235、3390239）。直接給 Plan ID 與 Suite ID 可避開 list_plans 分頁上限。',
+          '<strong>安全網應變與【人工複核】教學點：</strong>網路慢時直接播右側 63 秒實錄影片（<code>demo-ado.mp4</code>）或點下方兩張實錄截圖放大檢視。務必提醒大家——對照標準答案，AI 漏判了 <strong>3390236</strong>（重壓 logging 測項應為 Failed），且把未執行的 <strong>3390233</strong>（<code>boot_emmc_absent_test=disabled</code>）誤列「維持通過」（應為 Not Run）；這正是「AI 先列草稿清單、人工複核後才寫入」的最佳示範！'
         ],
         [
           '<strong>拆解剛才怎麼辦到的（約 4 分鐘）：</strong>剛才大家一定很好奇：「聊天軟體怎麼連得進公司的 Azure DevOps？這是不是有人土炮寫的腳本？」',
@@ -2723,12 +2769,13 @@ davy mcp add windows-mcp --global --force --disabled --command "windows-mcp serv
           '<strong>解釋為什麼 ADO 要配一次 az login（約 3 分鐘）：</strong>裝 Level 2 時大家會看到 Stage 3 要跑一行 az login，很多人會問「裝了 ADO 外掛，為什麼還需要 Azure CLI？」。',
           '<strong>第一大好處（Zero-PAT）：</strong>登入一次公司 Microsoft 帳號後，ADO 外掛跟 Azure CLI 共用同一份登入憑證，從此再也不用自己去網頁申請 PAT，也不用怕幾個月過期重設。',
           '<strong>第二大重點（80/20 互補）：</strong>80% 常見查詢（Test Plan 結構、Bug 附件、Build Log）交給 ADO 外掛直接查；剩餘 20% 微軟外掛還沒支援的「手動測試點最新結果」與「NeedsInvestigation 異常 Run 附件」，就由內建 Azure CLI 補位。',
+          '<strong>實機 Demo 與【人工複核】重點：</strong>點擊右上角「▶ 實機 Demo：Azure CLI 查 Test Point」播放 53 秒實錄（<code>demo-azcli.mp4</code>）。Davy 取得 Token 後呼叫 ADO REST API 唯讀查詢 Suite 3390201、迭代約 5 分鐘並存下唯讀腳本 <code>Get-AdoTestPointResults.ps1</code>，但<strong>結論竟判讀錯誤</strong>——誤將 <code>lastResult.id = 100000</code> 當成 10 筆皆未執行，其實 100000 只是該 Run 第一筆結果 ID，同一份資料的 <code>outcome = Passed</code>、<code>state = Completed</code>，正確結果是 10/10 Passed（Configuration <code>32277 S21F2 PVT</code>）。視窗內已附驗證過的 PowerShell <code>api-version=7.1</code> 正確查法，務必提醒學員寫入或回報前一定要人工核對原始欄位！',
           '<strong>給自動化工程師補充：</strong>手冊預設提供精簡版參數（-d 排除 Repos 與 AdvSec），防誤改程式碼；底層用 PowerShell Invoke-RestMethod 避開 cmd.exe 截斷 URL 裡 & 符號的坑。'
         ],
         [
           '<strong>全場最重要的一頁（約 3 分鐘）：</strong>這頁請每一位 QA 同仁務必刻在腦袋裡！我們實測把 505 筆真實測試結果 CSV 丟給最強模型直接寫週報，文字跟排版都超漂亮——',
           '<strong>抓包真相：</strong>但我們一驗算，116 + 90 + 60 + 74 + 147 明明是 487 筆（96.44%），AI 卻憑空算成 497 筆（98.42%），Pass Rate 虛高將近 2%！這種報告交出去，QA 信用直接歸零。',
-          '<strong>強調鐵則：</strong>大語言模型本質上是文字預測，不是計算機！永遠把算數交給 Excel 公式（=SUM()）或 Python 腳本，AI 只負責解讀正確數字與排版。下一階段我們做 QA Skills 也會強制把這條規則寫死在流程裡。'
+          '<strong>強調鐵則：</strong>大語言模型本質上是文字預測，不是計算機！永遠把算數交給 Excel 公式（=SUM()）或 Python 腳本，AI 只負責解讀正確數字與排版；剛才實錄也再次印證了這點——Slide 04 中 AI 漏判 3390236（應為 Failed）並誤把未執行的 3390233 判成維持通過，而上一頁 Azure CLI Demo 更將 <code>lastResult.id = 100000</code> 誤判為全部未執行（實際 10/10 Passed）。下一階段我們做 QA Skills 也會強制把這條規則寫死在流程裡。'
         ],
         [
           '<strong>把模型選型對應到日常工具與場景（約 3 分鐘）：</strong>Davy 平台除這 3 款主力外，另提供 nemotron-3-ultra、nemotron-3-super-120b、gpt-oss-120b、gemma-4-31b-it 等模型。我們拿同一份伺服器 BMC VCCIN 0.42V + MRC Training Fail + Watchdog Log 做過盲測，先記這 3 款最省事：',
@@ -2866,17 +2913,21 @@ davy mcp add windows-mcp --global --force --disabled --command "windows-mcp serv
       const demoVideo = document.getElementById('demoAdoVideo');
       const demoFallback = document.getElementById('demoAdoFallback');
       if (demoVideo && demoFallback) {
-        demoVideo.addEventListener('loadeddata', () => {
+        const showDemoVideo = () => {
           demoVideo.style.display = 'block';
           demoFallback.style.display = 'none';
-        });
-        demoVideo.addEventListener('error', () => {
+        };
+        const showDemoFallback = () => {
           demoVideo.style.display = 'none';
           demoFallback.style.display = 'flex';
-        });
+        };
+        demoVideo.addEventListener('loadedmetadata', showDemoVideo);
+        demoVideo.addEventListener('loadeddata', showDemoVideo);
+        demoVideo.addEventListener('error', showDemoFallback);
+        if (demoVideo.readyState >= 1) showDemoVideo();
       }
 
-      /* ===== MODALS (GRID / CHEATSHEET / LIGHTBOX) ===== */
+      /* ===== MODALS (GRID / CHEATSHEET / LIGHTBOX / AZCLI DEMO) ===== */
       const overviewModal = document.getElementById('overviewModal');
       const overviewGrid = document.getElementById('overviewGrid');
       const cheatsheetModal = document.getElementById('cheatsheetModal');
@@ -2884,16 +2935,28 @@ davy mcp add windows-mcp --global --force --disabled --command "windows-mcp serv
       const lightboxScroll = document.getElementById('lightboxScroll');
       const lightboxImg = document.getElementById('lightboxImg');
       const lightboxCap = document.getElementById('lightboxCap');
+      const azcliDemoModal = document.getElementById('azcliDemoModal');
+      const demoAzcliVideo = document.getElementById('demoAzcliVideo');
+      const openAzcliDemoBtn = document.getElementById('openAzcliDemoBtn');
 
+      function closeModal(ov) {
+        if (!ov) return;
+        ov.classList.remove('open');
+        if (ov === azcliDemoModal && demoAzcliVideo && !demoAzcliVideo.paused) {
+          demoAzcliVideo.pause();
+        }
+      }
       function anyModalOpen() {
         return overviewModal.classList.contains('open') ||
                cheatsheetModal.classList.contains('open') ||
-               lightboxModal.classList.contains('open');
+               lightboxModal.classList.contains('open') ||
+               (azcliDemoModal && azcliDemoModal.classList.contains('open'));
       }
       function closeAllModals() {
-        overviewModal.classList.remove('open');
-        cheatsheetModal.classList.remove('open');
-        lightboxModal.classList.remove('open');
+        closeModal(overviewModal);
+        closeModal(cheatsheetModal);
+        closeModal(lightboxModal);
+        closeModal(azcliDemoModal);
       }
 
       function openOverview() {
@@ -2907,7 +2970,7 @@ davy mcp add windows-mcp --global --force --disabled --command "windows-mcp serv
         overviewGrid.querySelectorAll('.ov-card').forEach(btn => {
           btn.addEventListener('click', () => {
             goTo(parseInt(btn.dataset.jump, 10));
-            overviewModal.classList.remove('open');
+            closeModal(overviewModal);
           });
         });
         overviewModal.classList.add('open');
@@ -2916,16 +2979,19 @@ davy mcp add windows-mcp --global --force --disabled --command "windows-mcp serv
       document.getElementById('gridBtn').addEventListener('click', openOverview);
       document.getElementById('cheatBtn').addEventListener('click', () => cheatsheetModal.classList.add('open'));
       document.getElementById('openCheatFromSlide').addEventListener('click', () => cheatsheetModal.classList.add('open'));
+      if (openAzcliDemoBtn && azcliDemoModal) {
+        openAzcliDemoBtn.addEventListener('click', () => azcliDemoModal.classList.add('open'));
+      }
       document.getElementById('printCheatBtn').addEventListener('click', () => {
         document.querySelectorAll('.cs-stage').forEach(el => el.classList.remove('hidden'));
         window.print();
       });
 
       document.querySelectorAll('[data-close]').forEach(btn => {
-        btn.addEventListener('click', () => document.getElementById(btn.dataset.close).classList.remove('open'));
+        btn.addEventListener('click', () => closeModal(document.getElementById(btn.dataset.close)));
       });
-      [overviewModal, cheatsheetModal, lightboxModal].forEach(ov => {
-        ov.addEventListener('click', (e) => { if (e.target === ov) ov.classList.remove('open'); });
+      [overviewModal, cheatsheetModal, lightboxModal, azcliDemoModal].filter(Boolean).forEach(ov => {
+        ov.addEventListener('click', (e) => { if (e.target === ov) closeModal(ov); });
       });
 
       /* ===== CHEATSHEET STAGE FILTER TABS (DEFAULT: WEEK 1 FOCUS STAGE 0-4) ===== */

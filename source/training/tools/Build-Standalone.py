@@ -9,6 +9,7 @@ Run on any PC with Python 3 from the repo root:
 import base64
 import os
 import re
+import shutil
 
 TOOLS_DIR = os.path.dirname(os.path.abspath(__file__))
 TRAIN_DIR = os.path.dirname(TOOLS_DIR)
@@ -68,6 +69,16 @@ def main():
             with open(p, "w", encoding="utf-8", newline="\n") as f:
                 f.write(gh_html)
         print("Synced repo-root index.html and presentation-standalone.html")
+
+    # Videos/posters referenced as ./assets/* are too large to inline; copy them next to each built HTML.
+    src_assets = os.path.join(TRAIN_DIR, "assets")
+    if os.path.isdir(src_assets):
+        for dest_root in (os.path.dirname(DIST_PATH), REPO_ROOT):
+            dest = os.path.join(dest_root, "assets")
+            os.makedirs(dest, exist_ok=True)
+            for name in os.listdir(src_assets):
+                shutil.copy2(os.path.join(src_assets, name), os.path.join(dest, name))
+        print(f"Copied {len(os.listdir(src_assets))} files from {src_assets} to dist/assets and repo-root assets/")
 
 if __name__ == "__main__":
     main()
