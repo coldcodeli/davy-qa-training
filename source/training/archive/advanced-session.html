@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lenovo PA × Davy AI｜下堂進階課素材備份（Advanced Session Archive）</title>
+  <style>
+    :root {
+      --red: #E2231A;
+      --red-dark: #B81C15;
+      --red-soft: rgba(226, 35, 26, 0.09);
+      --red-border: rgba(226, 35, 26, 0.30);
+      --stage-bg: #E8EBF0;
+      --slide-bg: #FFFFFF;
+      --surface: #F7F8FA;
+      --surface-2: #EFF2F6;
+      --hud-bg: rgba(255, 255, 255, 0.94);
+      --border: #DFE3EA;
+      --border-strong: #C8CFD9;
+      --text: #15181E;
+      --text-2: #434B59;
+      --muted: #6A7384;
+      --code-bg: #151921;
+      --code-text: #EDF1F7;
+      --inline-code-bg: #ECEFF5;
+      --inline-code-text: #C41E17;
+      --ok: #137333;
+      --ok-bg: rgba(19, 115, 51, 0.10);
+      --ok-border: rgba(19, 115, 51, 0.30);
+      --warn: #B06000;
+      --warn-bg: rgba(176, 96, 0, 0.11);
+      --warn-border: rgba(176, 96, 0, 0.32);
+      --info: #1A5FB4;
+      --info-bg: rgba(26, 95, 180, 0.10);
+      --info-border: rgba(26, 95, 180, 0.30);
+      --shadow-slide: 0 20px 56px rgba(15, 20, 30, 0.16), 0 2px 8px rgba(15, 20, 30, 0.08);
+      --shadow-card: 0 4px 14px rgba(15, 20, 30, 0.06);
+      --font-sans: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", "Segoe UI", system-ui, sans-serif;
+      --font-mono: "Cascadia Code", "JetBrains Mono", Consolas, ui-monospace, monospace;
+      --hud-h: 52px;
+    }
+    html[data-theme="dark"] {
+      --stage-bg: #0A0C10;
+      --slide-bg: #141821;
+      --surface: #1B202C;
+      --surface-2: #232A38;
+      --hud-bg: rgba(20, 24, 33, 0.94);
+      --border: #2B3242;
+      --border-strong: #3B4459;
+      --text: #F0F3F8;
+      --text-2: #BCC4D4;
+      --muted: #8A94A8;
+      --code-bg: #0B0E14;
+      --code-text: #E9EEF6;
+      --inline-code-bg: #252C3B;
+      --inline-code-text: #FF827A;
+      --ok: #5FD38D;
+      --ok-bg: rgba(95, 211, 141, 0.13);
+      --ok-border: rgba(95, 211, 141, 0.36);
+      --warn: #F7B955;
+      --warn-bg: rgba(247, 185, 85, 0.14);
+      --warn-border: rgba(247, 185, 85, 0.38);
+      --info: #78B4FF;
+      --info-bg: rgba(120, 180, 255, 0.14);
+      --info-border: rgba(120, 180, 255, 0.36);
+      --red-soft: rgba(226, 35, 26, 0.18);
+      --red-border: rgba(226, 35, 26, 0.48);
+      --shadow-slide: 0 24px 64px rgba(0, 0, 0, 0.65);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      background: var(--stage-bg); color: var(--text); font-family: var(--font-sans);
+    }
+    code {
+      font-family: var(--font-mono); font-size: 0.88em;
+      background: var(--inline-code-bg); color: var(--inline-code-text);
+      padding: 1px 6px; border-radius: 5px;
+    }
+    .hud {
+      position: fixed; top: 0; left: 0; right: 0; height: var(--hud-h);
+      background: var(--hud-bg); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 18px; gap: 12px; z-index: 100; user-select: none;
+    }
+    .hud-left, .hud-right { display: flex; align-items: center; gap: 8px; }
+    .hud-tag {
+      background: var(--info); color: #fff; font-size: 11px; font-weight: 800;
+      padding: 2px 8px; border-radius: 4px;
+    }
+    .hud-counter {
+      font-family: var(--font-mono); font-size: 13px; font-weight: 700;
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 4px 10px; border-radius: 999px;
+    }
+    .hud-btn {
+      display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 11px;
+      border-radius: 7px; border: 1px solid var(--border); background: var(--surface);
+      color: var(--text); font-family: var(--font-sans); font-size: 12.5px; font-weight: 700;
+      cursor: pointer; text-decoration: none;
+    }
+    .hud-btn:hover { border-color: var(--red); color: var(--red); }
+    .stage-wrap {
+      position: fixed; top: var(--hud-h); left: 0; right: 0; bottom: 0;
+      display: flex; align-items: center; justify-content: center; padding: 14px 48px;
+    }
+    .stage-scaler { position: relative; width: 1280px; height: 720px; transform-origin: center center; flex-shrink: 0; }
+    .nav-arrow {
+      position: fixed; top: 50%; transform: translateY(-50%);
+      width: 38px; height: 64px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--hud-bg); color: var(--text-2); font-size: 24px; cursor: pointer; z-index: 80;
+    }
+    .nav-arrow:disabled { opacity: 0.15; pointer-events: none; }
+    .nav-prev { left: 8px; }
+    .nav-next { right: 8px; }
+    .slide {
+      position: absolute; inset: 0; width: 1280px; height: 720px;
+      background: var(--slide-bg); border-radius: 16px; box-shadow: var(--shadow-slide);
+      padding: 36px 52px 26px 52px; display: none; flex-direction: column; overflow: hidden;
+    }
+    .slide.active { display: flex; }
+    .slide::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 5px;
+      background: linear-gradient(90deg, var(--info) 0%, var(--red) 45%, transparent 100%);
+    }
+    .slide-header { margin-bottom: 16px; flex-shrink: 0; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 800;
+      color: var(--info); margin-bottom: 5px;
+    }
+    .eyebrow-pill { background: var(--info-bg); border: 1px solid var(--info-border); padding: 2px 9px; border-radius: 999px; }
+    .slide-title { margin: 0; font-size: 32px; font-weight: 800; line-height: 1.22; }
+    .slide-sub { margin: 5px 0 0; font-size: 15.5px; color: var(--text-2); }
+    .slide-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; }
+    .slide-foot {
+      margin-top: 12px; padding-top: 9px; border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 12px; color: var(--muted); flex-shrink: 0;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; flex: 1; min-height: 0; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .col-stack { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 13px;
+      padding: 16px 18px; box-shadow: var(--shadow-card); display: flex; flex-direction: column; min-height: 0;
+    }
+    .card-ok { border-color: var(--ok-border); background: linear-gradient(180deg, var(--ok-bg) 0%, var(--surface) 48%); }
+    .card-info { border-color: var(--info-border); background: linear-gradient(180deg, var(--info-bg) 0%, var(--surface) 48%); }
+    .card-warn { border-color: var(--warn-border); background: linear-gradient(180deg, var(--warn-bg) 0%, var(--surface) 48%); }
+    .card-title { margin: 0 0 8px; font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .badge {
+      display: inline-flex; align-items: center; font-size: 11.5px; font-weight: 800;
+      padding: 2px 9px; border-radius: 999px;
+    }
+    .badge-ok { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok-border); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-border); }
+    .badge-info { background: var(--info-bg); color: var(--info); border: 1px solid var(--info-border); }
+    .bullet-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .bullet-list li { position: relative; padding-left: 18px; font-size: 14.5px; line-height: 1.5; color: var(--text-2); }
+    .bullet-list li::before { content: "▸"; position: absolute; left: 0; color: var(--red); font-weight: 800; }
+    .bullet-list li strong { color: var(--text); }
+    .bench-track { height: 13px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+    .bench-fill { height: 100%; border-radius: 999px; }
+    .prompt-box {
+      background: var(--code-bg); color: var(--code-text); border-radius: 11px; padding: 12px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.16); display: flex; flex-direction: column; gap: 7px;
+    }
+    .prompt-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 800; color: #9BA7BC; }
+    .prompt-text { margin: 0; font-size: 13.8px; line-height: 1.5; color: #F4F7FC; }
+    .copy-btn {
+      border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.1); color: #fff;
+      font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 6px; cursor: pointer;
+    }
+    .copy-btn:hover { background: var(--red); border-color: var(--red); }
+    .copy-btn.copied { background: #137333; border-color: #137333; }
+    .toggle-tabs {
+      display: inline-flex; background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 9px; padding: 3px; gap: 4px;
+    }
+    .toggle-tab {
+      border: none; background: transparent; color: var(--text-2); font-size: 12px; font-weight: 800;
+      padding: 5px 11px; border-radius: 7px; cursor: pointer;
+    }
+    .toggle-tab.active { background: var(--red); color: #fff; }
+    .panel-view { display: none; flex-direction: column; gap: 10px; flex: 1; min-height: 0; }
+    .panel-view.active { display: flex; }
+    .shot-card {
+      position: relative; background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 11px; overflow: hidden; cursor: zoom-in; display: flex; flex-direction: column; flex: 1; min-height: 0;
+    }
+    .shot-card img { width: 100%; height: 100%; object-fit: cover; object-position: top center; min-height: 0; flex: 1; }
+    .shot-cap {
+      padding: 6px 11px; font-size: 12px; font-weight: 700; background: var(--surface);
+      border-top: 1px solid var(--border); display: flex; justify-content: space-between;
+    }
+    .overlay {
+      position: fixed; inset: 0; background: rgba(10, 13, 20, 0.78); backdrop-filter: blur(6px);
+      z-index: 200; display: none; align-items: center; justify-content: center; padding: 24px;
+    }
+    .overlay.open { display: flex; }
+    .lightbox-box {
+      max-width: 92vw; max-height: 92vh; display: flex; flex-direction: column; align-items: center; gap: 10px;
+    }
+    .lightbox-scroll {
+      max-width: 90vw; max-height: 82vh; overflow-y: auto; border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.16); background: #0D1017;
+    }
+    .lightbox-scroll img { display: block; max-width: 100%; height: auto; }
+    .lightbox-cap { color: #F0F3F8; font-size: 14px; font-weight: 700; background: rgba(20, 24, 33, 0.9); padding: 6px 16px; border-radius: 999px; }
+  </style>
+</head>
+<body>
+  <header class="hud">
+    <div class="hud-left">
+      <span class="hud-tag">進階課素材備份</span>
+      <strong>Lenovo PA × Davy AI｜Session 2 Archive</strong>
+      <span class="hud-counter" id="slideCounter">01 / 03</span>
+    </div>
+    <div class="hud-right">
+      <a class="hud-btn" href="../presentation.html">← 回到主簡報</a>
+      <a class="hud-btn" href="../modules/03-browser-web-computer-use.html" target="_blank" rel="noopener">📘 Layer 2-B 完整講義</a>
+      <button class="hud-btn" id="themeBtn">🌙 深色</button>
+    </div>
+  </header>
+
+  <button class="nav-arrow nav-prev" id="prevBtn" aria-label="上一頁">‹</button>
+  <button class="nav-arrow nav-next" id="nextBtn" aria-label="下一頁">›</button>
+
+  <main class="stage-wrap" id="stageWrap">
+    <div class="stage-scaler" id="stageScaler">
+
+      <!-- ARCHIVE SLIDE 1: Original S11 (Layer 2-B + Live Demo 2) -->
+      <section class="slide active" data-title="Layer 2-B + Live Demo ②｜Playwright × Fetch × 硬化桌面操控">
+        <div class="slide-header">
+          <div class="eyebrow"><span class="eyebrow-pill">ADVANCED · 01</span> 原主簡報 S11 備份 · 下堂進階課使用</div>
+          <h2 class="slide-title">🎬 Live Demo ②｜Playwright 截圖 × Fetch 讀規格 × 硬化桌面操控</h2>
+          <p class="slide-sub">三把武器各司其職，精準補齊原生 Edge 無頭失敗與無 API 傳統測試工具的自動化缺口。</p>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-3">
+            <div class="card card-info" style="padding:12px 15px;">
+              <div class="card-title" style="font-size:15.5px; margin-bottom:4px;">🌐 Playwright MCP <span class="badge badge-ok">25 工具</span></div>
+              <p style="margin:0; font-size:13px; color:var(--text-2); line-height:1.45;">走本機 Chrome <strong>8.3 短路徑</strong>無頭開頁、點按鈕、BMC Web 介面巡檢與高解析截圖。</p>
+            </div>
+            <div class="card card-ok" style="padding:12px 15px;">
+              <div class="card-title" style="font-size:15.5px; margin-bottom:4px;">📄 Fetch MCP <span class="badge badge-ok">120 tok</span></div>
+              <p style="margin:0; font-size:13px; color:var(--text-2); line-height:1.45;">零 Key 讀公開規格轉 Markdown。<strong>已淘汰 DuckDuckGo</strong>（公司共用 IP 必撞反爬蟲）。</p>
+            </div>
+            <div class="card card-warn" style="padding:12px 15px;">
+              <div class="card-title" style="font-size:15.5px; margin-bottom:4px;">🖥️ Windows-MCP <span class="badge badge-warn">預設關閉</span></div>
+              <p style="margin:0; font-size:13px; color:var(--text-2); line-height:1.45;"><code>--exclude-tools</code> <strong>拔 4 高危工具</strong>（剩 16 純 GUI），需在前景解鎖桌面使用，受 UIPI 保護。</p>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="col-stack">
+              <div class="prompt-box">
+                <div class="prompt-head">
+                  <span>DEMO 2A｜Playwright 無頭開頁並截圖（⚠️ 務必指明 Playwright MCP）</span>
+                  <button class="copy-btn" data-copy="請使用 Playwright MCP 開啟 http://davy.labs.lenovo.com/code/desktop/ 並存下完整頁面截圖。">📋 複製</button>
+                </div>
+                <p class="prompt-text">請使用 Playwright MCP 開啟 http://davy.labs.lenovo.com/code/desktop/ 並存下完整頁面截圖。</p>
+              </div>
+              <div class="prompt-box">
+                <div class="prompt-head">
+                  <span>DEMO 2B｜Fetch 精讀 kernel.org PCIe AER 規格</span>
+                  <button class="copy-btn" data-copy="請用 fetch 讀取 https://docs.kernel.org/PCI/pcieaer-howto.html，用繁體中文 3 點總結伺服器 QA 必查的 PCIe AER 錯誤類型。">📋 複製</button>
+                </div>
+                <p class="prompt-text">請用 fetch 讀取 https://docs.kernel.org/PCI/pcieaer-howto.html，用繁體中文 3 點總結伺服器 QA 必查的 PCIe AER 錯誤類型。</p>
+              </div>
+            </div>
+
+            <div class="card" style="padding:13px 16px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <div class="toggle-tabs">
+                  <button class="toggle-tab active" data-target="d2-shot">🛡️ 備用實機截圖 (Playwright)</button>
+                  <button class="toggle-tab" data-target="d2-fetch">📄 Fetch &amp; Win-MCP 實測</button>
+                </div>
+                <span style="font-size:11.5px; color:var(--muted); font-family:var(--font-mono);">36.42s · 1.77 MB</span>
+              </div>
+              <div class="panel-view active" id="d2-shot">
+                <div class="shot-card" data-lightbox="../../docs/layer2-demo/playwright_davy_desktop.png" data-caption="Playwright MCP 無頭實機截圖：使用本機 Chrome 8.3 短路徑成功擷取 (1.77 MB, 36.42s)">
+                  <img src="../../docs/layer2-demo/playwright_davy_desktop.png" alt="Playwright Captured Screenshot" />
+                  <div class="shot-cap"><span>實機輸出：playwright_davy_desktop.png</span><span style="color:var(--red);">🔍 點擊全圖放大</span></div>
+                </div>
+              </div>
+              <div class="panel-view" id="d2-fetch">
+                <div style="background:var(--slide-bg); border:1px solid var(--border); border-radius:9px; padding:10px 13px; font-size:13px; line-height:1.5;">
+                  <strong style="color:var(--ok);">✅ Fetch 實測（33.42s｜kernel.org PCIe AER）：</strong><br/>
+                  ① <strong>Correctable Errors</strong>（硬體自動修正，高頻代表訊號衰退）<br/>
+                  ② <strong>Uncorrectable Non-Fatal</strong>（特定交易失效但連結仍存活）<br/>
+                  ③ <strong>Uncorrectable Fatal</strong>（連結崩潰需重置，伺服器 QA 必追根因）
+                </div>
+                <div style="background:var(--warn-bg); border:1px solid var(--warn-border); border-radius:9px; padding:10px 13px; font-size:13px; line-height:1.5;">
+                  <strong style="color:var(--warn);">🛡️ Windows-MCP 硬化驗證（22.02s）：</strong><br/>
+                  已拔除 <code>PowerShell / Registry / FileSystem / Process</code> 4 大高危工具，唯讀探測確認螢幕 <code>1920×1200 (1.5x DPI)</code>，平時維持 <code>disabled</code>！
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span><strong>聯網搜尋合規原則：</strong>不用爬蟲式免費搜尋；關鍵字搜尋請串內網 SearXNG 或合法 API Key（Tavily / Brave）</span>
+          <span>Archive 01 / 03</span>
+        </div>
+      </section>
+
+      <!-- ARCHIVE SLIDE 2: Original S07 (Agent/MCP/Skills + defer:auto Token Chart) -->
+      <section class="slide" data-title="進階架構｜Agent / MCP / Skills 與 defer: auto Token 省流實測">
+        <div class="slide-header">
+          <div class="eyebrow"><span class="eyebrow-pill">ADVANCED · 02</span> 原主簡報 S07 備份 · 自動化工程師進階說明</div>
+          <h2 class="slide-title">Agent、MCP 與 Skills：底層架構與 defer: auto Token 實測</h2>
+          <p class="slide-sub">解釋為什麼同時掛載 44 個 ADO 工具也不會塞爆上下文視窗。</p>
+        </div>
+        <div class="slide-body">
+          <div class="card" style="padding:18px 22px;">
+            <svg viewBox="0 0 1120 215" width="100%" height="196" aria-label="Agent MCP Skills 架構圖">
+              <defs>
+                <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#E2231A"/>
+                </marker>
+              </defs>
+              <rect x="10" y="16" width="320" height="184" rx="14" fill="var(--red-soft)" stroke="#E2231A" stroke-width="2"/>
+              <text x="34" y="54" font-size="22" font-weight="900" fill="var(--text)">🧠 Agent（代理）</text>
+              <text x="34" y="84" font-size="16" font-weight="800" fill="#E2231A">= 大腦 ＋ 執行雙手</text>
+              <text x="34" y="116" font-size="14" fill="var(--text-2)">負責拆解目標、呼叫工具、</text>
+              <text x="34" y="138" font-size="14" fill="var(--text-2)">看結果修正（Plan → Act → Verify）</text>
+              <text x="34" y="176" font-size="13" font-weight="700" fill="var(--muted)">例：Davy Main Agent / Child Agents</text>
+              <line x1="336" y1="108" x2="394" y2="108" stroke="#E2231A" stroke-width="3" marker-end="url(#arrRed)"/>
+
+              <rect x="400" y="16" width="320" height="184" rx="14" fill="var(--info-bg)" stroke="#1A5FB4" stroke-width="2"/>
+              <text x="424" y="54" font-size="22" font-weight="900" fill="var(--text)">🔌 MCP（外掛協定）</text>
+              <text x="424" y="84" font-size="16" font-weight="800" fill="#1A5FB4">= USB-C 萬用轉接頭</text>
+              <text x="424" y="116" font-size="14" fill="var(--text-2)">用統一標準介面即插即用：</text>
+              <text x="424" y="138" font-size="14" fill="var(--text-2)">接通 ADO、Playwright、Fetch、桌面</text>
+              <text x="424" y="176" font-size="13" font-weight="700" fill="var(--muted)">例：@azure-devops/mcp、@playwright/mcp</text>
+              <line x1="726" y1="108" x2="784" y2="108" stroke="#E2231A" stroke-width="3" marker-end="url(#arrRed)"/>
+
+              <rect x="790" y="16" width="320" height="184" rx="14" fill="var(--ok-bg)" stroke="#137333" stroke-width="2"/>
+              <text x="814" y="54" font-size="22" font-weight="900" fill="var(--text)">📘 Skills（技能包）</text>
+              <text x="814" y="84" font-size="16" font-weight="800" fill="#137333">= QA 部門標準 SOP</text>
+              <text x="814" y="116" font-size="14" fill="var(--text-2)">把驗證過的查案流程＋腳本打包，</text>
+              <text x="814" y="138" font-size="14" fill="var(--text-2)">新人一鍵匯入就能重現資深 QA 水準</text>
+              <text x="814" y="176" font-size="13" font-weight="700" fill="var(--muted)">例：qa-ado-log-fetcher、qa-test-report</text>
+            </svg>
+          </div>
+          <div class="grid-2">
+            <div class="card" style="justify-content:center;">
+              <div class="card-title">⚡ 掛這麼多 MCP 會不會爆 Token 變慢？</div>
+              <p style="margin:0; font-size:15px; color:var(--text-2); line-height:1.58;">
+                Davy 內建 <strong><code>defer: auto</code> 延遲載入機制</strong>：平常只載入極簡摘要，模型真正需要呼叫某個工具時才展開完整規格，完全不浪費上下文空間！
+              </p>
+            </div>
+            <div class="card card-ok" style="justify-content:center; gap:10px;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div class="card-title" style="margin:0;">📉 ADO MCP 44 工具實測省 55% Token</div>
+                <span class="badge badge-ok">-55.2%</span>
+              </div>
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700; margin-bottom:4px;">
+                  <span>未延遲（44 工具全載）</span><span style="font-family:var(--font-mono);">19,273 tokens</span>
+                </div>
+                <div class="bench-track"><div class="bench-fill" style="width:100%; background:#8E97A8;"></div></div>
+              </div>
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:800; color:var(--ok); margin-bottom:4px;">
+                  <span>Davy defer: auto 實測</span><span style="font-family:var(--font-mono);">8,639 tokens</span>
+                </div>
+                <div class="bench-track"><div class="bench-fill" style="width:44.8%; background:#137333;"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span><strong>口訣：</strong>Agent 想辦法 → MCP 連系統 → Skills 定 SOP</span>
+          <span>Archive 02 / 03</span>
+        </div>
+      </section>
+
+      <!-- ARCHIVE SLIDE 3: Layer 3 QA Skills & Backup MCP Roadmap -->
+      <section class="slide" data-title="進階藍圖｜Layer 3 QA 專屬 Skills 包與 Backup MCP 評估">
+        <div class="slide-header">
+          <div class="eyebrow"><span class="eyebrow-pill">ADVANCED · 03</span> 原主簡報 S13 備份 · 下階段導入規劃</div>
+          <h2 class="slide-title">Layer 3 QA 專屬 Skills 藍圖 &amp; 進階外掛評估</h2>
+          <p class="slide-sub">全員跑通 Level 2 後，下一堂進階課將交付一鍵匯入的 QA 團隊專屬技能包。</p>
+        </div>
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card card-info">
+              <div class="card-title">🚀 Layer 3 QA 專屬 Skills 包規劃</div>
+              <ul class="bullet-list">
+                <li><strong><code>ffdc</code>：</strong>伺服器 FFDC / BMC / SEL Log 結構化根因診斷 SOP。</li>
+                <li><strong><code>qa-ado-log-fetcher</code>：</strong>貼 Test Plan 網址或 Run ID，一鍵撈手動附件並解析異常。</li>
+                <li><strong><code>qa-bug-triage</code>：</strong>自動比對 Jira / ADO 重複 Bug、補齊重現步驟與影響範圍。</li>
+                <li><strong><code>qa-test-report</code>：</strong>強制「先跑腳本算數、再產 Lenovo 紅黑週報」，杜絕心算誤差。</li>
+              </ul>
+            </div>
+            <div class="card">
+              <div class="card-title">📦 Backup 進階外掛評估清單</div>
+              <ul class="bullet-list">
+                <li><strong>Memory MCP（優先評估）：</strong>跨對話累積機種踩坑記憶、常見 Errata 與專案環境參數。</li>
+                <li><strong>DuckDB MCP：</strong>直接對數十萬行 CSV / 測試報表下 SQL，零誤差秒級統計。</li>
+                <li><strong>Office 365 MCP（待 IT）：</strong>待提供 Entra ID 註冊資訊；短期先用 <strong>OneDrive 本機同步資料夾</strong>直接給 Davy 讀寫！</li>
+                <li><strong>純離線 QA RAG 預備：</strong>內網提供 <code>llama-embed-nemotron-8b</code> + <code>bge-reranker-v2-m3</code>。</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span><strong>保留說明：</strong>本檔由原 14 頁主簡報抽出，完整原始檔留存於 <code>archive/presentation-v1-14slides.html</code></span>
+          <span>Archive 03 / 03</span>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <div class="overlay" id="lightboxModal" role="dialog" aria-modal="true">
+    <div class="lightbox-box">
+      <div class="lightbox-scroll"><img id="lightboxImg" src="" alt="" /></div>
+      <div class="lightbox-cap" id="lightboxCap"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      let current = 0;
+      const stageWrap = document.getElementById('stageWrap');
+      const stageScaler = document.getElementById('stageScaler');
+      const slideCounter = document.getElementById('slideCounter');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+
+      function resizeStage() {
+        const availW = Math.max(320, window.innerWidth - 96);
+        const availH = Math.max(200, window.innerHeight - 52 - 24);
+        stageScaler.style.transform = `scale(${Math.min(availW / 1280, availH / 720).toFixed(4)})`;
+      }
+      window.addEventListener('resize', resizeStage);
+
+      function goTo(i) {
+        slides[current].classList.remove('active');
+        current = Math.max(0, Math.min(slides.length - 1, i));
+        slides[current].classList.add('active');
+        slideCounter.textContent = `${String(current + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+        prevBtn.disabled = current === 0;
+        nextBtn.disabled = current === slides.length - 1;
+      }
+      prevBtn.addEventListener('click', () => goTo(current - 1));
+      nextBtn.addEventListener('click', () => goTo(current + 1));
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'PageDown') goTo(current + 1);
+        if (e.key === 'ArrowLeft' || e.key === 'PageUp') goTo(current - 1);
+        if (e.key === 'Escape') document.getElementById('lightboxModal').classList.remove('open');
+      });
+
+      const themeBtn = document.getElementById('themeBtn');
+      themeBtn.addEventListener('click', () => {
+        const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        themeBtn.textContent = next === 'dark' ? '☀️ 淺色' : '🌙 深色';
+      });
+
+      document.querySelectorAll('.toggle-tabs').forEach(group => {
+        group.addEventListener('click', (e) => {
+          const btn = e.target.closest('.toggle-tab');
+          if (!btn) return;
+          group.querySelectorAll('.toggle-tab').forEach(t => t.classList.remove('active'));
+          btn.classList.add('active');
+          group.querySelectorAll('.toggle-tab').forEach(t => {
+            const p = document.getElementById(t.dataset.target);
+            if (p) p.classList.toggle('active', t.dataset.target === btn.dataset.target);
+          });
+        });
+      });
+
+      const lb = document.getElementById('lightboxModal');
+      document.querySelectorAll('[data-lightbox]').forEach(el => {
+        el.addEventListener('click', () => {
+          document.getElementById('lightboxImg').src = el.dataset.lightbox;
+          document.getElementById('lightboxCap').textContent = el.dataset.caption || '';
+          lb.classList.add('open');
+        });
+      });
+      lb.addEventListener('click', (e) => { if (e.target === lb) lb.classList.remove('open'); });
+
+      document.querySelectorAll('.copy-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const text = btn.getAttribute('data-copy');
+          navigator.clipboard?.writeText(text).then(() => {
+            const o = btn.textContent; btn.textContent = '✅ 已複製'; btn.classList.add('copied');
+            setTimeout(() => { btn.textContent = o; btn.classList.remove('copied'); }, 1400);
+          });
+        });
+      });
+
+      goTo(0);
+      resizeStage();
+    })();
+  </script>
+</body>
+</html>

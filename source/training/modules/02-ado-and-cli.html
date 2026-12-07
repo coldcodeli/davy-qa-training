@@ -1,0 +1,1961 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Module 02｜ADO MCP + Azure CLI 雙劍合璧實戰 — Lenovo ISG QA 內部訓練</title>
+  <style>
+    :root {
+      --accent: #E2231A;
+      --accent-dark: #B81C15;
+      --accent-soft: rgba(226, 35, 26, 0.09);
+      --accent-border: rgba(226, 35, 26, 0.30);
+
+      --bg: #F4F5F7;
+      --surface: #FFFFFF;
+      --surface-alt: #F8F9FB;
+      --surface-elevated: #FFFFFF;
+      --border: #E2E5EA;
+      --border-strong: #CBD1DA;
+
+      --text: #16181D;
+      --text-secondary: #4A5160;
+      --muted: #6C7382;
+
+      --code-bg: #181B20;
+      --code-text: #F0F3F8;
+      --inline-code-bg: #ECEFF4;
+      --inline-code-text: #C41E17;
+
+      --ok: #137333;
+      --ok-bg: rgba(19, 115, 51, 0.10);
+      --warn: #B06000;
+      --warn-bg: rgba(176, 96, 0, 0.10);
+      --info: #1A5FB4;
+      --info-bg: rgba(26, 95, 180, 0.10);
+
+      --shadow-sm: 0 1px 3px rgba(16, 20, 28, 0.06);
+      --shadow-md: 0 8px 24px rgba(16, 20, 28, 0.08);
+      --shadow-lg: 0 18px 42px rgba(16, 20, 28, 0.16);
+
+      --radius: 12px;
+      --radius-sm: 8px;
+      --sidebar-w: 272px;
+      --topbar-h: 64px;
+
+      --font-sans: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-mono: "Cascadia Code", "JetBrains Mono", Consolas, ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0E1014;
+      --surface: #161920;
+      --surface-alt: #1D212A;
+      --surface-elevated: #222732;
+      --border: #2B303C;
+      --border-strong: #3C4352;
+
+      --text: #ECEFF4;
+      --text-secondary: #B8C0CE;
+      --muted: #8E97A8;
+
+      --code-bg: #0B0D11;
+      --code-text: #E6EAF0;
+      --inline-code-bg: #242934;
+      --inline-code-text: #FF7870;
+
+      --ok: #5FD38D;
+      --ok-bg: rgba(95, 211, 141, 0.12);
+      --warn: #F7B955;
+      --warn-bg: rgba(247, 185, 85, 0.13);
+      --info: #78B4FF;
+      --info-bg: rgba(120, 180, 255, 0.13);
+
+      --accent-soft: rgba(226, 35, 26, 0.16);
+      --accent-border: rgba(226, 35, 26, 0.45);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.40);
+      --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.60);
+    }
+
+    * { box-sizing: border-box; }
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: calc(var(--topbar-h) + 24px);
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.7;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* Top Navigation Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      height: var(--topbar-h);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+    }
+    .topbar-inner {
+      max-width: 1400px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .brand-logo-wrap {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .brand-logo-wrap img {
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
+    }
+    .logo-dark { display: none; }
+    html[data-theme="dark"] .logo-light { display: none; }
+    html[data-theme="dark"] .logo-dark { display: block; }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+      min-width: 0;
+    }
+    .brand-title {
+      font-weight: 700;
+      font-size: 0.96rem;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-ghost:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .menu-toggle { display: none; }
+
+    .read-progress {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 3px;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.08s linear;
+    }
+
+    /* Page Shell */
+    .layout {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+      display: grid;
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+      gap: 32px;
+      align-items: start;
+    }
+
+    /* Sidebar Navigation */
+    .sidebar {
+      position: sticky;
+      top: calc(var(--topbar-h) + 22px);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .sidebar-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      padding: 0 10px 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      text-decoration: none;
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      font-weight: 500;
+      line-height: 1.35;
+      border-left: 3px solid transparent;
+      transition: all 0.15s ease;
+    }
+    .nav-link:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+    .nav-link.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+      border-left-color: var(--accent);
+    }
+    .nav-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 0.74rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      font-family: var(--font-mono);
+    }
+    .nav-link.active .nav-num {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+    .sidebar-prev {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    .sidebar-prev:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .sidebar-footer {
+      margin-top: 14px;
+      padding: 12px 10px 2px;
+      border-top: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .sidebar-footer strong { color: var(--text); }
+
+    /* Main Content Column */
+    .main-col {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    /* Section Card Base */
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Hero Section */
+    .hero-card {
+      background: linear-gradient(135deg, #121418 0%, #1C2028 60%, #261618 100%);
+      color: #F4F6F9;
+      border: 1px solid #2D323E;
+      border-top: 6px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 36px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      right: -60px;
+      top: -60px;
+      width: 280px;
+      height: 280px;
+      background: radial-gradient(circle, rgba(226, 35, 26, 0.22) 0%, rgba(226, 35, 26, 0) 70%);
+      pointer-events: none;
+    }
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .hero-brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #FFFFFF;
+    }
+    .hero-brand-pill img {
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
+    }
+    .hero-nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .hero-back-link {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #F4F6F9;
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 5px 11px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      transition: all 0.15s ease;
+    }
+    .hero-back-link:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .hero-meta-tag {
+      font-size: 0.78rem;
+      font-family: var(--font-mono);
+      color: #B8C0CE;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 5px 11px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+    }
+    .hero-card h1 {
+      margin: 0 0 12px;
+      font-size: clamp(1.65rem, 2.8vw, 2.25rem);
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+    }
+    .hero-lead {
+      margin: 0 0 24px;
+      font-size: 1.03rem;
+      color: #CBD2DF;
+      max-width: 820px;
+    }
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .hero-stat {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-top: 3px solid var(--accent);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .hero-stat-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      margin-bottom: 4px;
+    }
+    .hero-stat-desc {
+      font-size: 0.81rem;
+      color: #B6BFCE;
+      line-height: 1.45;
+    }
+
+    /* Section Headings */
+    .sec-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sec-badge {
+      padding: 5px 11px;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      letter-spacing: 0.03em;
+      flex-shrink: 0;
+      margin-top: 4px;
+    }
+    .sec-header h2 {
+      margin: 0 0 4px;
+      font-size: 1.45rem;
+      line-height: 1.3;
+      color: var(--text);
+    }
+    .sec-sub {
+      margin: 0;
+      font-size: 0.93rem;
+      color: var(--muted);
+    }
+
+    h3 {
+      margin: 26px 0 12px;
+      font-size: 1.12rem;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    h3::before {
+      content: "";
+      display: inline-block;
+      width: 4px;
+      height: 18px;
+      border-radius: 2px;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+    p { margin: 0 0 12px; color: var(--text-secondary); }
+    strong { color: var(--text); }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: var(--inline-code-bg);
+      color: var(--inline-code-text);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    /* Code Blocks with Copy Button */
+    .cmd-box {
+      background: var(--code-bg);
+      color: var(--code-text);
+      border: 1px solid #2D333F;
+      border-radius: var(--radius-sm);
+      margin: 14px 0;
+      overflow: hidden;
+    }
+    .cmd-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+      font-size: 0.78rem;
+      color: #9CA6B8;
+      font-family: var(--font-mono);
+    }
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: #F4F6F9;
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+    .copy-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .copy-btn.copied {
+      background: #137333;
+      border-color: #137333;
+      color: #FFFFFF;
+    }
+    .cmd-body {
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      line-height: 1.65;
+    }
+    .cmd-body pre {
+      margin: 0;
+      font-family: inherit;
+      white-space: pre;
+    }
+    .cmd-comment { color: #7C879B; }
+
+    /* Grids & Cards */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin: 14px 0;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin: 14px 0;
+    }
+    .info-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 18px;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .info-card h4 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .info-card p:last-child, .info-card ul:last-child { margin-bottom: 0; }
+    .info-card ul {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      color: var(--text-secondary);
+      font-size: 0.91rem;
+    }
+    .info-card li { margin: 4px 0; }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+    .tag-ok { background: var(--ok-bg); color: var(--ok); }
+    .tag-warn { background: var(--warn-bg); color: var(--warn); }
+    .tag-danger { background: var(--accent-soft); color: var(--accent); }
+    .tag-info { background: var(--info-bg); color: var(--info); }
+
+    /* Callouts */
+    .callout {
+      border-radius: var(--radius-sm);
+      padding: 16px 18px;
+      margin: 16px 0;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      background: var(--surface-alt);
+    }
+    .callout.callout-danger {
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+    }
+    .callout.callout-ok {
+      border-left-color: var(--ok);
+      background: var(--ok-bg);
+    }
+    .callout.callout-info {
+      border-left-color: var(--info);
+      background: var(--info-bg);
+    }
+    .callout-title {
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .callout p:last-child { margin-bottom: 0; }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 14px 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+    th {
+      background: var(--surface-alt);
+      color: var(--text);
+      font-weight: 700;
+      padding: 12px 14px;
+      border-bottom: 2px solid var(--border-strong);
+      white-space: nowrap;
+    }
+    td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-secondary);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr.row-cli td { background: var(--info-bg); }
+
+    /* SVG Diagram Container */
+    .diagram-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 18px;
+      margin: 16px 0;
+      overflow-x: auto;
+    }
+    .diagram-caption {
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-align: center;
+    }
+    .diagram-box svg {
+      display: block;
+      margin: 0 auto;
+      max-width: 100%;
+      height: auto;
+    }
+
+    /* Tabs (Step 2 Install Modes & Step 4 PowerShell Scripts) */
+    .tab-group { margin: 14px 0; }
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .tab-btn {
+      padding: 7px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+    .tab-panel {
+      display: none;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+    }
+    .tab-panel.active { display: block; }
+
+    /* Prompt Cards */
+    .prompt-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .prompt-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .prompt-title {
+      font-weight: 700;
+      font-size: 0.96rem;
+      color: var(--text);
+    }
+    .prompt-quote {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 11px 13px;
+      font-size: 0.89rem;
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .prompt-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .copy-btn-light {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .copy-btn-light:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+    .copy-btn-light.copied {
+      background: #137333;
+      border-color: #137333;
+      color: #FFFFFF;
+    }
+
+    /* Token Savings Visual */
+    .token-panel {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 18px;
+      margin: 14px 0;
+    }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 220px 1fr 145px;
+      align-items: center;
+      gap: 14px;
+      margin: 10px 0;
+    }
+    .bar-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .bar-track {
+      height: 22px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      padding-left: 10px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+    .bar-val {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text);
+      text-align: right;
+    }
+
+    /* Screenshots & Lightbox */
+    .shot-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin: 16px 0;
+    }
+    figure.shot {
+      margin: 0;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    figure.shot:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    .shot-thumb {
+      position: relative;
+      background: #111318;
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      cursor: zoom-in;
+    }
+    .shot-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center;
+      display: block;
+      transition: transform 0.25s ease;
+    }
+    figure.shot:hover .shot-thumb img {
+      transform: scale(1.02);
+    }
+    .shot-zoom-badge {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: rgba(15, 17, 22, 0.84);
+      color: #FFFFFF;
+      font-size: 0.74rem;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      pointer-events: none;
+    }
+    figure.shot figcaption {
+      padding: 11px 14px;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      border-top: 1px solid var(--border);
+    }
+    figure.shot figcaption strong {
+      display: block;
+      font-size: 0.88rem;
+      margin-bottom: 2px;
+      color: var(--text);
+    }
+
+    /* Footer & Navigation Cards */
+    .next-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 14px;
+    }
+    .next-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .next-card.ready { border-top-color: var(--accent); }
+    a.next-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    .next-card h4 { margin: 4px 0 6px; font-size: 1rem; color: var(--text); }
+    .next-card p { font-size: 0.86rem; margin: 0; }
+    .next-status {
+      font-size: 0.78rem;
+      font-family: var(--font-mono);
+      color: var(--muted);
+    }
+    a.next-card .next-status {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .page-footer {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      padding-top: 12px;
+    }
+
+    /* Lightbox Modal */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(10, 12, 16, 0.88);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-dialog {
+      max-width: 1120px;
+      width: 100%;
+      max-height: 92vh;
+      background: #161920;
+      border: 1px solid #303644;
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-lg);
+    }
+    .lightbox-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      border-bottom: 1px solid #2A2F3B;
+      color: #F4F6F9;
+      font-size: 0.9rem;
+    }
+    .lightbox-actions { display: flex; gap: 8px; }
+    .lb-btn {
+      background: #242934;
+      color: #FFFFFF;
+      border: 1px solid #384050;
+      border-radius: 6px;
+      padding: 5px 11px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .lb-btn:hover { background: var(--accent); border-color: var(--accent); }
+    .lightbox-body {
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: auto;
+      background: #0D0F13;
+    }
+    .lightbox-body img {
+      max-width: 100%;
+      max-height: 74vh;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+    .lightbox-caption {
+      padding: 10px 18px 14px;
+      color: #B8C0CE;
+      font-size: 0.85rem;
+      border-top: 1px solid #2A2F3B;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1060px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+      .menu-toggle { display: inline-flex; }
+      .sidebar {
+        position: static;
+        display: none;
+      }
+      .sidebar.mobile-open { display: block; }
+      .hero-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .next-grid, .grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 680px) {
+      .topbar-inner, .layout { padding-left: 14px; padding-right: 14px; }
+      .section-card, .hero-card { padding: 20px; }
+      .hero-stats, .grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .bar-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+      .bar-val { text-align: left; }
+      .pill-badge { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo-wrap">
+          <img class="logo-light" src="../../assets/screenshots/davy-mark-light.png" alt="Davy Logo" />
+          <img class="logo-dark" src="../../assets/screenshots/davy-mark-dark.png" alt="Davy Logo" />
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">Lenovo ISG QA｜Davy AI 內部訓練</span>
+          <span class="brand-sub">Module 02：Microsoft ADO MCP + Azure CLI 雙劍合璧實戰</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <a class="btn-ghost" href="./01-foundations.html">← 上一章：Module 01</a>
+        <span class="pill-badge">Layer 2-A 實戰</span>
+        <button type="button" class="btn-ghost menu-toggle" id="menuToggle" aria-expanded="false">☰ 章節目錄</button>
+        <button type="button" class="btn-ghost" id="themeToggle" aria-label="切換亮色或暗色模式">🌙 暗色模式</button>
+      </div>
+    </div>
+    <div class="read-progress" id="readProgress"></div>
+  </header>
+
+  <div class="layout">
+    <!-- Left Sticky Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-label">
+        <span>章節導覽</span>
+        <span>6 大單元</span>
+      </div>
+      <nav aria-label="章節目錄">
+        <ul class="nav-list">
+          <li><a class="nav-link active" href="#sec-hero"><span class="nav-num">01</span>Zero-PAT 雙劍合璧理念</a></li>
+          <li><a class="nav-link" href="#sec-division"><span class="nav-num">02</span>80 / 20 黃金分工表</a></li>
+          <li><a class="nav-link" href="#sec-install"><span class="nav-num">03</span>3 步驟開箱安裝與驗證</a></li>
+          <li><a class="nav-link" href="#sec-workflow"><span class="nav-num">04</span>Test Plan 撈 Log 實戰</a></li>
+          <li><a class="nav-link" href="#sec-pitfalls"><span class="nav-num">05</span>實測避雷與資安亮點</a></li>
+          <li><a class="nav-link" href="#sec-backup"><span class="nav-num">06</span>Backup 評估：Memory &amp; DuckDB</a></li>
+        </ul>
+      </nav>
+      <a class="sidebar-prev" href="./01-foundations.html">← 回到 Module 01：基礎原理科普</a>
+      <div class="sidebar-footer">
+        <div><strong>實測環境：</strong><code>azurecsi/Dev</code></div>
+        <div style="margin-top:4px;"><strong>示範目標：</strong>Test Plan <code>3305431</code> / Suite <code>3390201</code></div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-col">
+
+      <!-- =========================================================
+           SECTION 1: HERO & ZERO-PAT ARCHITECTURE
+      ========================================================= -->
+      <section id="sec-hero" class="hero-card">
+        <div class="hero-top">
+          <div class="hero-brand-pill">
+            <img src="../../assets/screenshots/davy-mark-dark.png" alt="Davy Dark Mark" />
+            <span>Layer 2-A｜ADO MCP + Azure CLI</span>
+          </div>
+          <div class="hero-nav-right">
+            <a class="hero-back-link" href="./01-foundations.html">← 上一章：Module 01 基礎原理科普</a>
+            <span class="hero-meta-tag">Module 02｜ADO &amp; CLI</span>
+          </div>
+        </div>
+
+        <h1>Zero-PAT 雙劍合璧：一鍵打通 ADO Test Plan、Bug 附件與手動 Test Run Log</h1>
+        <p class="hero-lead">
+          驗證測試工程師每天最耗時的重複勞動，莫過於「在網頁上點開數十個 Test Run 找失敗附件 Log」以及「跨 Jira 與 ADO 比對異常」。
+          透過 <strong>Microsoft 官方 <code>@azure-devops/mcp</code></strong> 搭配 <strong>Azure CLI (<code>az</code>)</strong>，只要一次企業 SSO 登入，就能讓 Davy Desktop 安全且精準地幫你讀結構、抓附件、彙整根因！
+        </p>
+
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <div class="hero-stat-title">Zero-PAT 單一登入</div>
+            <div class="hero-stat-desc">只需執行一次 <code>az login</code>，免手動申請、複製或定期更新 PAT 權杖。</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-title">80 / 20 完美互補</div>
+            <div class="hero-stat-desc">ADO MCP 涵蓋結構/Bug/Build（44 工具），Azure CLI 精準補位手動 Test Run 附件。</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-title">Token 實測省逾半</div>
+            <div class="hero-stat-desc">Davy 自動啟用 <code>defer: auto</code>，從 19,273 tokens 壓縮至 8,639 tokens。</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-title">CLI / Desktop 自動同步</div>
+            <div class="hero-stat-desc">寫入共用 <code>%APPDATA%\davy\davy.json</code>，設一次兩邊立刻都能用。</div>
+          </div>
+        </div>
+
+        <div class="diagram-box" style="background: var(--surface); border-color: var(--border); margin-bottom: 0;">
+          <svg viewBox="0 0 880 264" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Zero-PAT 單一登入雙劍合璧架構圖">
+            <defs>
+              <marker id="arr-zero" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+              </marker>
+              <marker id="arr-cli" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--info)" />
+              </marker>
+            </defs>
+
+            <!-- Left: Single SSO Login -->
+            <rect x="16" y="48" width="214" height="168" rx="12" fill="var(--surface-alt)" stroke="var(--accent)" stroke-width="2" />
+            <text x="123" y="76" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--text)">1. 一次企業 SSO 登入</text>
+            <rect x="30" y="90" width="186" height="32" rx="6" fill="var(--code-bg)" />
+            <text x="123" y="110" text-anchor="middle" font-size="11.5" font-family="monospace" fill="#F4F6F9">az login --tenant ...</text>
+            <rect x="30" y="132" width="186" height="44" rx="6" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+            <text x="123" y="151" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--accent)">共用 Entra ID Token</text>
+            <text x="123" y="167" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">Zero-PAT（無需手動申請）</text>
+            <text x="123" y="200" text-anchor="middle" font-size="10.5" fill="var(--ok)">✓ 本機憑證快取自動續期</text>
+
+            <!-- Arrows Left -> Branches -->
+            <path d="M 232 104 L 268 104 L 268 68 L 298 68" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr-zero)" />
+            <path d="M 232 160 L 268 160 L 268 196 L 298 196" fill="none" stroke="var(--info)" stroke-width="2" marker-end="url(#arr-cli)" />
+
+            <!-- Top Branch: ADO MCP -->
+            <rect x="304" y="16" width="286" height="104" rx="12" fill="var(--surface-alt)" stroke="var(--accent)" stroke-width="1.8" />
+            <text x="447" y="42" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--accent)">2A. ADO MCP（80% 日常任務）</text>
+            <text x="447" y="62" text-anchor="middle" font-size="11.5" font-family="monospace" fill="var(--text)">@azure-devops/mcp (-a azcli)</text>
+            <rect x="322" y="72" width="250" height="36" rx="6" fill="var(--surface)" stroke="var(--border)" />
+            <text x="447" y="88" text-anchor="middle" font-size="11" fill="var(--text-secondary)">Shell 可維持最安全 Disabled 模式</text>
+            <text x="447" y="102" text-anchor="middle" font-size="11" font-weight="600" fill="var(--text)">查 Plan/Suite・Bug 附件・Build Log</text>
+
+            <!-- Bottom Branch: Azure CLI -->
+            <rect x="304" y="144" width="286" height="104" rx="12" fill="var(--surface-alt)" stroke="var(--info)" stroke-width="1.8" />
+            <text x="447" y="170" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--info)">2B. Azure CLI（20% 關鍵補位）</text>
+            <text x="447" y="190" text-anchor="middle" font-size="11.5" font-family="monospace" fill="var(--text)">az + PowerShell Invoke-RestMethod</text>
+            <rect x="322" y="200" width="250" height="36" rx="6" fill="var(--surface)" stroke="var(--border)" />
+            <text x="447" y="216" text-anchor="middle" font-size="11" fill="var(--text-secondary)">Shell 切 Sandboxed 執行腳本</text>
+            <text x="447" y="230" text-anchor="middle" font-size="11" font-weight="600" fill="var(--text)">查手動 Test Point・下載 Run 附件 Log</text>
+
+            <!-- Arrows Branches -> ADO -->
+            <path d="M 594 68 L 626 68 L 626 106 L 656 106" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr-zero)" />
+            <path d="M 594 196 L 626 196 L 626 158 L 656 158" fill="none" stroke="var(--info)" stroke-width="2" marker-end="url(#arr-cli)" />
+
+            <!-- Right: Azure DevOps -->
+            <rect x="662" y="48" width="202" height="168" rx="12" fill="var(--surface-alt)" stroke="var(--border-strong)" stroke-width="1.8" />
+            <text x="763" y="78" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--text)">3. Microsoft ADO</text>
+            <text x="763" y="99" text-anchor="middle" font-size="11" font-family="monospace" fill="var(--accent)">azurecsi.visualstudio.com</text>
+            <rect x="678" y="114" width="170" height="54" rx="6" fill="var(--surface)" stroke="var(--border)" />
+            <text x="763" y="133" text-anchor="middle" font-size="11" fill="var(--text-secondary)">專案：Dev</text>
+            <text x="763" y="148" text-anchor="middle" font-size="11" fill="var(--text-secondary)">Test Plan 3305431</text>
+            <text x="763" y="162" text-anchor="middle" font-size="11" fill="var(--text-secondary)">Suite 3390201 (EMMC)</text>
+            <text x="763" y="196" text-anchor="middle" font-size="10.5" fill="var(--muted)">Resource: 499b84ac-...5798</text>
+          </svg>
+          <div class="diagram-caption">圖：只需登入一次公司 Entra ID，ADO MCP 與 Azure CLI 共用同一份授權身分，兼顧便利性與資安合規。</div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SECTION 2: 80 / 20 GOLDEN DIVISION TABLE
+      ========================================================= -->
+      <section id="sec-division" class="section-card">
+        <div class="sec-header">
+          <span class="sec-badge">單元 02</span>
+          <div>
+            <h2>80 / 20 黃金分工表：ADO MCP vs Azure CLI 各自負責什麼？</h2>
+            <p class="sec-sub">實測 44 個微軟官方 ADO MCP 工具後，畫清「原生支援」與「需由 Azure CLI 補位」的精準邊界</p>
+          </div>
+        </div>
+
+        <p>
+          很多同仁一開始會困惑：「既然已經裝了 ADO MCP，為什麼還需要 Azure CLI？」
+          在實測 <code>@azure-devops/mcp</code> 後我們發現：<strong>MCP 擅長讀寫測試結構、Work Item 附件與 Pipeline Build Log，但目前官方 MCP 並未開放「Manual Test Point 最新執行結果」與「Test Run／Result 附件下載」這幾支 API。</strong>
+          把兩者放在對的位置上，才能覆蓋 100% QA 撈 Log 場景：
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>QA 日常撈 Log / 查資訊任務</th>
+                <th>ADO MCP (<code>@azure-devops/mcp</code>)</th>
+                <th>Azure CLI (<code>az</code> + REST API)</th>
+                <th>最佳分工選擇</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>查 Test Plan / Suite 階層與 Test Cases</strong></td>
+                <td>✅ <code>ado_testplan</code></td>
+                <td>✅ <code>testplan/Plans/...</code></td>
+                <td><span class="tag tag-danger">ADO MCP</span> 自然語言直接查，免開 Shell</td>
+              </tr>
+              <tr>
+                <td><strong>查 Bug / Work Item 內容與 WIQL 搜尋</strong></td>
+                <td>✅ <code>ado_wit_work_item</code>、<code>ado_wit_query</code></td>
+                <td>✅ <code>az boards</code></td>
+                <td><span class="tag tag-danger">ADO MCP</span></td>
+              </tr>
+              <tr>
+                <td><strong>下載 Bug / Work Item 上的附件 Log</strong></td>
+                <td>✅ <code>ado_wit_work_item_attachment</code></td>
+                <td>✅ REST</td>
+                <td><span class="tag tag-danger">ADO MCP</span> 可直接存本機或直接讀內容</td>
+              </tr>
+              <tr>
+                <td><strong>撈 Pipeline / Build Console Log 與 Artifacts</strong></td>
+                <td>✅ <code>ado_pipelines_build_log</code>、<code>ado_pipelines_artifact</code></td>
+                <td>✅ <code>az pipelines</code></td>
+                <td><span class="tag tag-danger">ADO MCP</span></td>
+              </tr>
+              <tr>
+                <td><strong>查自動化 Build 測試結果</strong></td>
+                <td>✅ <code>ado_testplan_show_test_results_from_build_id</code></td>
+                <td>✅ REST</td>
+                <td><span class="tag tag-danger">ADO MCP</span></td>
+              </tr>
+              <tr class="row-cli">
+                <td><strong>查手動 Test Points 最新結果（Pass/Fail + RunId）</strong></td>
+                <td>❌ MCP 未提供</td>
+                <td>✅ <code>_apis/testplan/.../TestPoint</code></td>
+                <td><span class="tag tag-info">Azure CLI 補位</span></td>
+              </tr>
+              <tr class="row-cli">
+                <td><strong>依 <code>planId</code> 撈 Manual Test Runs（如 <code>NeedsInvestigation</code>）</strong></td>
+                <td>❌ MCP 未提供</td>
+                <td>✅ <code>_apis/test/runs?planId=...</code></td>
+                <td><span class="tag tag-info">Azure CLI 補位</span></td>
+              </tr>
+              <tr class="row-cli">
+                <td><strong>下載 Test Run / Test Result / Step Iteration 附件 Log</strong></td>
+                <td>❌ MCP 未提供</td>
+                <td>✅ <code>_apis/test/Runs/{runId}/Results/{resId}/attachments</code></td>
+                <td><span class="tag tag-info">Azure CLI 補位</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout">
+          <div class="callout-title">💡 QA 團隊一句話記憶口訣</div>
+          <p style="font-size:1.02rem; color:var(--text);">
+            <strong>「結構查詢、Bug 附件、Build Log 交給 ADO MCP；手動測試點（Test Point）與 Test Run 附件 Log 交給 Azure CLI！」</strong>
+          </p>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SECTION 3: 3-STEP INSTALLATION & VERIFICATION
+      ========================================================= -->
+      <section id="sec-install" class="section-card">
+        <div class="sec-header">
+          <span class="sec-badge">單元 03</span>
+          <div>
+            <h2>3 步驟開箱安裝與驗證（全指令附一鍵複製）</h2>
+            <p class="sec-sub">在終端機跑完這 3 步，重啟 Davy Desktop 就會自動同步連線狀態，從此免碰設定檔</p>
+          </div>
+        </div>
+
+        <h3>Step 1｜前置環境檢查與企業帳號 SSO 登入</h3>
+        <p>
+          先確認本機已備妥 <strong>Node.js 20+</strong>（供 <code>npx</code> 啟動 <code>@azure-devops/mcp</code>）與 <strong>Azure CLI (<code>az</code>)</strong>，再透過指定租戶 ID 完成一次瀏覽器 SSO 登入：
+        </p>
+
+        <div class="cmd-box">
+          <div class="cmd-header">
+            <span>PowerShell｜Step 1 環境檢查、az login 與擴充套件</span>
+            <button type="button" class="copy-btn" data-copy="node -v&#10;az version&#10;az login --tenant 72f988bf-86f1-41af-91ab-2d7cd011db47&#10;az account show --query &quot;{user:user.name, tenantId:tenantId, sub:name}&quot; -o table&#10;az extension add --name azure-devops">📋 一鍵複製</button>
+          </div>
+          <div class="cmd-body"><pre><span class="cmd-comment"># 1. 確認本機 Runtime 版本（需 Node.js 20+ 與 Azure CLI）</span>
+node -v
+az version
+
+<span class="cmd-comment"># 2. 登入公司帳號（會開瀏覽器完成 SSO，Zero-PAT 核心步驟）</span>
+az login --tenant 72f988bf-86f1-41af-91ab-2d7cd011db47
+
+<span class="cmd-comment"># 3. 確認目前登入身分正確</span>
+az account show --query "{user:user.name, tenantId:tenantId, sub:name}" -o table
+
+<span class="cmd-comment"># 4. （選用）安裝 azure-devops CLI 擴充套件</span>
+az extension add --name azure-devops</pre></div>
+        </div>
+
+        <h3>Step 2｜一行指令把 Microsoft ADO MCP 裝進 Davy</h3>
+        <p>
+          Davy Desktop 與 CLI 共用同一份全域設定檔 <code>%APPDATA%\davy\davy.json</code>。建議 QA 團隊推廣時優先使用下方預設選中的<strong>「防誤觸瘦身版」</strong>，只掛載測試與查詢相關模組，從源頭拿掉程式碼庫寫入權限：
+        </p>
+
+        <div class="tab-group" data-tab-group="mcp-install">
+          <div class="tabs-bar" role="tablist">
+            <button type="button" class="tab-btn active" data-tab="install-lean">🛡️ 防誤觸瘦身版（團隊推廣推薦）</button>
+            <button type="button" class="tab-btn" data-tab="install-full">🧰 標準全功能版（44 個工具）</button>
+          </div>
+
+          <div class="tab-panel active" id="install-lean">
+            <div class="callout callout-ok" style="margin-top:0;">
+              <div class="callout-title">為什麼推薦「防誤觸瘦身版」給全體 QA 同仁？</div>
+              <p style="font-size:0.88rem;">
+                加上 <code>-d core work-items test-plans pipelines search wiki</code> 參數後，Davy 只會載入 QA 必用的 6 個模組，
+                <strong>刻意拿掉 <code>Repos</code>（Git 程式碼庫）與 <code>AdvSec</code> 工具</strong>——除了進一步節省 Context Token，更能徹底杜絕 AI 在對話中誤改或誤推公司程式碼庫！
+              </p>
+            </div>
+            <div class="cmd-box" style="margin-bottom:0;">
+              <div class="cmd-header">
+                <span>PowerShell｜QA 精簡防誤觸版（推薦團隊推廣用）</span>
+                <button type="button" class="copy-btn" data-copy="davy mcp add ado --global --force --command &quot;npx -y @azure-devops/mcp azurecsi -a azcli -t 72f988bf-86f1-41af-91ab-2d7cd011db47 -d core work-items test-plans pipelines search wiki&quot;">📋 一鍵複製</button>
+              </div>
+              <div class="cmd-body"><pre>davy mcp add ado --global --force --command "npx -y @azure-devops/mcp azurecsi -a azcli -t 72f988bf-86f1-41af-91ab-2d7cd011db47 -d core work-items test-plans pipelines search wiki"</pre></div>
+            </div>
+          </div>
+
+          <div class="tab-panel" id="install-full">
+            <p style="font-size:0.88rem; margin-bottom:10px;">
+              若進階工程師同時需要查詢 Repos PR / Commit 或全域 44 個工具，可使用標準全功能版指令（Davy 仍會自動開啟 <code>defer: auto</code> 延遲載入）：
+            </p>
+            <div class="cmd-box" style="margin-bottom:0;">
+              <div class="cmd-header">
+                <span>PowerShell｜標準全功能版（44 工具全開）</span>
+                <button type="button" class="copy-btn" data-copy="davy mcp add ado --global --force --command &quot;npx -y @azure-devops/mcp azurecsi -a azcli -t 72f988bf-86f1-41af-91ab-2d7cd011db47&quot;">📋 一鍵複製</button>
+              </div>
+              <div class="cmd-body"><pre>davy mcp add ado --global --force --command "npx -y @azure-devops/mcp azurecsi -a azcli -t 72f988bf-86f1-41af-91ab-2d7cd011db47"</pre></div>
+            </div>
+          </div>
+        </div>
+
+        <h3>Step 3｜驗證連線與 <code>defer: auto</code> 省 Token 實測數據</h3>
+        <div class="cmd-box">
+          <div class="cmd-header">
+            <span>PowerShell｜驗證 MCP 連線與工具摘要</span>
+            <button type="button" class="copy-btn" data-copy="davy mcp list&#10;davy mcp summaries ado">📋 一鍵複製</button>
+          </div>
+          <div class="cmd-body"><pre><span class="cmd-comment"># 1. 檢查狀態（正常應出現 ✓ ado connected）</span>
+davy mcp list
+
+<span class="cmd-comment"># 2. 檢視 ADO MCP 工具清單與延遲載入摘要</span>
+davy mcp summaries ado</pre></div>
+        </div>
+
+        <div class="token-panel">
+          <div style="font-weight:700; margin-bottom:10px; color:var(--text);">📉 專案實測：Davy 自動 <code>defer: auto</code> 替你省下超過 55% 的 Context 空間</div>
+          <div class="bar-row">
+            <div class="bar-label">44 工具完整描述（未延遲）</div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width: 100%; background: #6C7382;">吃掉開局空間</div>
+            </div>
+            <div class="bar-val">19,273 tokens</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label">Davy 開啟 <code>defer: auto</code> 後</div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width: 44.8%; background: #137333;">省下 > 55%</div>
+            </div>
+            <div class="bar-val">8,639 tokens <span class="tag tag-ok">實測值</span></div>
+          </div>
+          <p style="font-size:0.83rem; margin:10px 0 0; color:var(--muted);">
+            執行完畢後重開 Davy Desktop，前往 <strong>Settings → External sources → MCP servers</strong> 即可確認 <code>ado</code> 已亮燈（<code>On</code>）。
+          </p>
+        </div>
+
+        <div class="shot-grid">
+          <figure class="shot">
+            <div class="shot-thumb" data-lightbox-src="../../assets/screenshots/desktop-settings-sources.webp" data-lightbox-title="Settings → External sources（desktop-settings-sources.webp）" data-lightbox-desc="在 CLI 用 davy mcp add 新增 ado 後，Davy Desktop 會自動同步並顯示於 MCP servers 區塊，可在此隨時切換 On / Off。">
+              <img src="../../assets/screenshots/desktop-settings-sources.webp" alt="Davy Desktop External sources 設定畫面" />
+              <span class="shot-zoom-badge">🔍 點擊放大</span>
+            </div>
+            <figcaption>
+              <strong>Desktop 同步確認（desktop-settings-sources.webp）</strong>
+              從 CLI 寫入 <code>davy.json</code> 後重啟 Desktop，<code>ado</code> 會自動出現在 <code>MCP servers</code> 並呈 <code>On</code> 狀態。
+            </figcaption>
+          </figure>
+
+          <figure class="shot">
+            <div class="shot-thumb" data-lightbox-src="../../assets/screenshots/tui-sources.webp" data-lightbox-title="CLI / TUI /sources 外部來源總覽（tui-sources.webp）" data-lightbox-desc="進階使用者在終端機 CLI / TUI 輸入 /sources 也能直接檢視 Jira、Confluence 與 MCP servers 的即時連線狀態。">
+              <img src="../../assets/screenshots/tui-sources.webp" alt="Davy CLI /sources 總覽畫面" />
+              <span class="shot-zoom-badge">🔍 點擊放大</span>
+            </div>
+            <figcaption>
+              <strong>CLI 檢視外部來源（tui-sources.webp）</strong>
+              除 GUI 外，在 CLI/TUI 介面執行 <code>/sources</code> 或 <code>davy mcp list</code> 也能快速核對 <code>ado connected</code> 狀態。
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SECTION 4: QA WORKFLOW (PROMPTS + POWERSHELL SCRIPTS)
+      ========================================================= -->
+      <section id="sec-workflow" class="section-card">
+        <div class="sec-header">
+          <span class="sec-badge">單元 04</span>
+          <div>
+            <h2>QA 實戰工作流：從 Test Plan 到撈 Log</h2>
+            <p class="sec-sub">以 <code>azurecsi/Dev</code> 的 S21F2-DV/PV Test Plan 為示範案例，提供開箱即用 Prompt 與三段式 PowerShell 撈 Log 腳本</p>
+          </div>
+        </div>
+
+        <div class="callout callout-info">
+          <div class="callout-title">📌 真實專案實測驗證紀錄（<code>azurecsi / Dev</code>）</div>
+          <p style="font-size:0.9rem;">
+            在專案實測中，我們透過 <code>davy run -m davy/laguna-s-2.1</code>（耗時 <strong>58.36s</strong>）成功從 ADO MCP 讀出 Test Plan <code>3305431</code>（<code>S21F2-DV/PV Test Plan</code>）→ <code>RAS - Li</code> → Suite <code>3390201</code>（<code>EMMC</code>）底下的多筆 Test Case（如 <code>3390229 EMMC Errors</code>、<code>3390232</code>、<code>3390233</code>、<code>3390234</code>、<code>3390235</code>），並驗證 <code>ado_pipelines_build_log</code> 與 <code>ado_wit_work_item_attachment</code> 皆可直接呼叫；
+            再搭配 Azure CLI 一鍵抓出 Suite <code>3390201</code> 全部 <strong>10 個 Test Points</strong> 與各自最新 <code>lastTestRunId</code>（如 <code>5208943</code>、<code>5338247</code>、<code>5338248</code>），以及從 Plan <code>3305431</code> 共 <strong>911 筆 Test Runs</strong> 中快速篩選出 <code>NeedsInvestigation</code> 異常 Run（如 <code>6699143</code>、<code>6699421</code>）。<br />
+            <strong>實戰黃金訣竅：查詢時直接給 Davy 精確的 <code>planId</code> 與 <code>suiteId</code>，速度最快、結果最準！</strong>
+          </p>
+        </div>
+
+        <h3>1. 4 張「直接貼進 Davy Desktop 就能用」的 QA Prompt 模板</h3>
+        <div class="grid-2">
+          <!-- Prompt 1 -->
+          <div class="prompt-card">
+            <div class="prompt-head">
+              <span class="prompt-title">① 查 Suite 與 Test Case 清單</span>
+              <span class="tag tag-danger">ADO MCP</span>
+            </div>
+            <div class="prompt-quote">
+              幫我用 ado 查 Dev 專案 Test Plan 3305431、Suite 3390201 底下的所有 Test Cases，整理成表格。
+            </div>
+            <div class="prompt-foot">
+              <span>Shell 可維持 <code>Disabled</code></span>
+              <button type="button" class="copy-btn-light copy-btn" data-copy="幫我用 ado 查 Dev 專案 Test Plan 3305431、Suite 3390201 底下的所有 Test Cases，整理成表格。">📋 複製 Prompt</button>
+            </div>
+          </div>
+
+          <!-- Prompt 2 -->
+          <div class="prompt-card">
+            <div class="prompt-head">
+              <span class="prompt-title">② 抓 Bug 附件並分析 Log 根因</span>
+              <span class="tag tag-danger">ADO MCP</span>
+            </div>
+            <div class="prompt-quote">
+              幫我查 Dev 專案 Work Item #&lt;ID&gt; 的說明、留言與附件，把附件下載下來並分析裡面的錯誤 Log 根因。
+            </div>
+            <div class="prompt-foot">
+              <span>記得將 <code>#&lt;ID&gt;</code> 換成實際單號</span>
+              <button type="button" class="copy-btn-light copy-btn" data-copy="幫我查 Dev 專案 Work Item #<ID> 的說明、留言與附件，把附件下載下來並分析裡面的錯誤 Log 根因。">📋 複製 Prompt</button>
+            </div>
+          </div>
+
+          <!-- Prompt 3 -->
+          <div class="prompt-card">
+            <div class="prompt-head">
+              <span class="prompt-title">③ 撈取失敗 Pipeline Build Log</span>
+              <span class="tag tag-danger">ADO MCP</span>
+            </div>
+            <div class="prompt-quote">
+              幫我找 Dev 專案最近 3 次失敗的 Pipeline Build，拉取失敗步驟的 Build Log 並總結錯誤原因。
+            </div>
+            <div class="prompt-foot">
+              <span>自動呼叫 <code>ado_pipelines_build_log</code></span>
+              <button type="button" class="copy-btn-light copy-btn" data-copy="幫我找 Dev 專案最近 3 次失敗的 Pipeline Build，拉取失敗步驟的 Build Log 並總結錯誤原因。">📋 複製 Prompt</button>
+            </div>
+          </div>
+
+          <!-- Prompt 4 -->
+          <div class="prompt-card" style="border-left-color: var(--info);">
+            <div class="prompt-head">
+              <span class="prompt-title">④ 結合 Azure CLI 追查 <code>NeedsInvestigation</code> 異常 Run</span>
+              <span class="tag tag-info">ADO MCP + Azure CLI</span>
+            </div>
+            <div class="prompt-quote">
+              請用 PowerShell 搭配 Azure CLI Token 查詢 azurecsi/Dev Test Plan 3305431 最近狀態為 NeedsInvestigation 的 Test Runs，下載目標 Run 的 Result 附件 Log 到本機並分析可能根因與對應 Test Case。
+            </div>
+            <div class="prompt-foot">
+              <span>需切換 Shell 至 <code>Sandboxed</code> 並核准 <code>az</code></span>
+              <button type="button" class="copy-btn-light copy-btn" data-copy="請用 PowerShell 搭配 Azure CLI Token 查詢 azurecsi/Dev Test Plan 3305431 最近狀態為 NeedsInvestigation 的 Test Runs，下載目標 Run 的 Result 附件 Log 到本機並分析可能根因與對應 Test Case。">📋 複製 Prompt</button>
+            </div>
+          </div>
+        </div>
+
+        <h3>2. Azure CLI PowerShell 撈 Log 三段式腳本（補位手動測試點與 Run 附件）</h3>
+        <p>
+          當需要追查手動 Test Point 最新結果或批量下載 Test Run／Result 附件時，透過固定的 Azure DevOps Resource ID（<code>499b84ac-1321-427f-aa17-267ca6975798</code>）向 <code>az account get-access-token</code> 取得 Bearer Token，再由 PowerShell 原生 <code>Invoke-RestMethod</code> 呼叫 API：
+        </p>
+
+        <div class="tab-group" data-tab-group="ps-scripts">
+          <div class="tabs-bar" role="tablist">
+            <button type="button" class="tab-btn active" data-tab="ps-3-1">3-1｜查 Suite Test Points &amp; 最新 RunId</button>
+            <button type="button" class="tab-btn" data-tab="ps-3-2">3-2｜篩選 NeedsInvestigation 異常 Runs</button>
+            <button type="button" class="tab-btn" data-tab="ps-3-3">3-3｜批次下載 Result / Run 附件 Log</button>
+          </div>
+
+          <!-- Tab 3-1 -->
+          <div class="tab-panel active" id="ps-3-1">
+            <p style="font-size:0.86rem; margin-bottom:10px;">
+              取得指定 <code>$planId</code> / <code>$suiteId</code> 底下所有手動 Test Points 的 Case ID、名稱、最新 <code>Outcome</code>、<code>LastRunId</code> 與 <code>LastResultId</code>：
+            </p>
+            <div class="cmd-box" style="margin-bottom:0;">
+              <div class="cmd-header">
+                <span>PowerShell｜3-1 查 Test Points 最新結果與 RunId</span>
+                <button type="button" class="copy-btn" data-copy="$token = az account get-access-token --resource &quot;499b84ac-1321-427f-aa17-267ca6975798&quot; --query accessToken -o tsv&#10;$headers = @{ Authorization = &quot;Bearer $token&quot; }&#10;&#10;$planId = 3305431&#10;$suiteId = 3390201&#10;$pts = Invoke-RestMethod -Uri &quot;https://azurecsi.visualstudio.com/Dev/_apis/testplan/Plans/$planId/Suites/$suiteId/TestPoint?api-version=7.1&quot; -Headers $headers&#10;&#10;$pts.value | ForEach-Object {&#10;  [PSCustomObject]@{&#10;    CaseId       = $_.testCaseReference.id&#10;    CaseName     = $_.testCaseReference.name&#10;    Outcome      = $_.results.outcome&#10;    LastRunId    = $_.results.lastTestRunId&#10;    LastResultId = $_.results.lastResultId&#10;  }&#10;} | Format-Table -AutoSize">📋 一鍵複製</button>
+              </div>
+              <div class="cmd-body"><pre>$token = az account get-access-token --resource "499b84ac-1321-427f-aa17-267ca6975798" --query accessToken -o tsv
+$headers = @{ Authorization = "Bearer $token" }
+
+$planId = 3305431
+$suiteId = 3390201
+$pts = Invoke-RestMethod -Uri "https://azurecsi.visualstudio.com/Dev/_apis/testplan/Plans/$planId/Suites/$suiteId/TestPoint?api-version=7.1" -Headers $headers
+
+$pts.value | ForEach-Object {
+  [PSCustomObject]@{
+    CaseId       = $_.testCaseReference.id
+    CaseName     = $_.testCaseReference.name
+    Outcome      = $_.results.outcome
+    LastRunId    = $_.results.lastTestRunId
+    LastResultId = $_.results.lastResultId
+  }
+} | Format-Table -AutoSize</pre></div>
+            </div>
+          </div>
+
+          <!-- Tab 3-2 -->
+          <div class="tab-panel" id="ps-3-2">
+            <p style="font-size:0.86rem; margin-bottom:10px;">
+              從整個 Test Plan 的執行歷史中，快速揪出狀態為 <code>NeedsInvestigation</code>（待調查異常）的最後 10 筆 Test Runs 與網頁連結：
+            </p>
+            <div class="cmd-box" style="margin-bottom:0;">
+              <div class="cmd-header">
+                <span>PowerShell｜3-2 找出 NeedsInvestigation 最新 Test Runs</span>
+                <button type="button" class="copy-btn" data-copy="$token = az account get-access-token --resource &quot;499b84ac-1321-427f-aa17-267ca6975798&quot; --query accessToken -o tsv&#10;$headers = @{ Authorization = &quot;Bearer $token&quot; }&#10;&#10;$runs = Invoke-RestMethod -Uri &quot;https://azurecsi.visualstudio.com/Dev/_apis/test/runs?planId=3305431&amp;api-version=7.1&quot; -Headers $headers&#10;$runs.value | Where-Object { $_.state -eq &quot;NeedsInvestigation&quot; } | Select-Object -Last 10 id, name, state, totalTests, passedTests, unanalyzedTests, webAccessUrl | Format-Table -AutoSize">📋 一鍵複製</button>
+              </div>
+              <div class="cmd-body"><pre>$token = az account get-access-token --resource "499b84ac-1321-427f-aa17-267ca6975798" --query accessToken -o tsv
+$headers = @{ Authorization = "Bearer $token" }
+
+$runs = Invoke-RestMethod -Uri "https://azurecsi.visualstudio.com/Dev/_apis/test/runs?planId=3305431&amp;api-version=7.1" -Headers $headers
+$runs.value | Where-Object { $_.state -eq "NeedsInvestigation" } | Select-Object -Last 10 id, name, state, totalTests, passedTests, unanalyzedTests, webAccessUrl | Format-Table -AutoSize</pre></div>
+            </div>
+          </div>
+
+          <!-- Tab 3-3 -->
+          <div class="tab-panel" id="ps-3-3">
+            <p style="font-size:0.86rem; margin-bottom:10px;">
+              將指定 <code>$runId</code> / <code>$resultId</code> 底下的所有附件 Log 批次下載至本機資料夾（若附件掛在 Run 層級而非 Result 層級，改用 <code>/Runs/$runId/attachments</code> 即可）：
+            </p>
+            <div class="cmd-box" style="margin-bottom:0;">
+              <div class="cmd-header">
+                <span>PowerShell｜3-3 批次下載 Test Run / Result 附件 Log</span>
+                <button type="button" class="copy-btn" data-copy="$token = az account get-access-token --resource &quot;499b84ac-1321-427f-aa17-267ca6975798&quot; --query accessToken -o tsv&#10;$headers = @{ Authorization = &quot;Bearer $token&quot; }&#10;&#10;$runId = 6699143       # 換成目標 Run ID&#10;$resultId = 100000     # 換成目標 Result ID&#10;$outDir = &quot;.\ado_logs_run_$runId&quot;&#10;New-Item -ItemType Directory -Force -Path $outDir | Out-Null&#10;&#10;# 撈取 Result 層級附件（若要撈 Run 層級改用 /Runs/$runId/attachments）&#10;$atts = Invoke-RestMethod -Uri &quot;https://azurecsi.visualstudio.com/Dev/_apis/test/Runs/$runId/Results/$resultId/attachments?api-version=7.1&quot; -Headers $headers&#10;foreach ($a in $atts.value) {&#10;  $dest = Join-Path $outDir $a.fileName&#10;  Invoke-WebRequest -Uri &quot;https://azurecsi.visualstudio.com/Dev/_apis/test/Runs/$runId/Results/$resultId/attachments/$($a.id)?api-version=7.1&quot; -Headers $headers -OutFile $dest&#10;  Write-Host &quot;Downloaded: $dest ($($a.size) bytes)&quot;&#10;}">📋 一鍵複製</button>
+              </div>
+              <div class="cmd-body"><pre>$token = az account get-access-token --resource "499b84ac-1321-427f-aa17-267ca6975798" --query accessToken -o tsv
+$headers = @{ Authorization = "Bearer $token" }
+
+$runId = 6699143       # 換成目標 Run ID
+$resultId = 100000     # 換成目標 Result ID
+$outDir = ".\ado_logs_run_$runId"
+New-Item -ItemType Directory -Force -Path $outDir | Out-Null
+
+# 撈取 Result 層級附件（若要撈 Run 層級改用 /Runs/$runId/attachments）
+$atts = Invoke-RestMethod -Uri "https://azurecsi.visualstudio.com/Dev/_apis/test/Runs/$runId/Results/$resultId/attachments?api-version=7.1" -Headers $headers
+foreach ($a in $atts.value) {
+  $dest = Join-Path $outDir $a.fileName
+  Invoke-WebRequest -Uri "https://azurecsi.visualstudio.com/Dev/_apis/test/Runs/$runId/Results/$resultId/attachments/$($a.id)?api-version=7.1" -Headers $headers -OutFile $dest
+  Write-Host "Downloaded: $dest ($($a.size) bytes)"
+}</pre></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SECTION 5: PITFALLS & SECURITY HIGHLIGHTS
+      ========================================================= -->
+      <section id="sec-pitfalls" class="section-card">
+        <div class="sec-header">
+          <span class="sec-badge">單元 05</span>
+          <div>
+            <h2>實測踩坑避雷與企業資安亮點</h2>
+            <p class="sec-sub">把 Layer 2-A 實測已經踩過的雷整理成團隊防呆清單，讓同仁上線第一天就零失誤</p>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="info-card">
+            <h4><span class="tag tag-warn">避雷 ①</span> <code>list_plans</code> 預設只回 100 筆</h4>
+            <p style="font-size:0.88rem;">
+              ADO MCP 列出所有 Test Plans 時預設分頁上限為 <strong>100 筆</strong>，大型組織裡很可能會漏掉目標專案的 Plan。
+            </p>
+            <p style="font-size:0.86rem; color:var(--text);">
+              <strong>解法：</strong>問 Davy 時直接提供 <code>planId</code>（如 <code>3305431</code>）與 <code>suiteId</code>（如 <code>3390201</code>），秒速精準命中！
+            </p>
+          </div>
+
+          <div class="info-card">
+            <h4><span class="tag tag-danger">避雷 ②</span> <code>az rest</code> 的 <code>&amp;</code> 截斷雷區</h4>
+            <p style="font-size:0.88rem;">
+              在 Windows PowerShell 執行 <code>az.cmd rest --uri "...?planId=3305431&amp;$top=5&amp;api-version=7.1"</code> 時，<code>cmd.exe</code> 會把 URL 中的 <code>&amp;</code> 誤當成指令分隔符號導致報錯。
+            </p>
+            <p style="font-size:0.86rem; color:var(--text);">
+              <strong>解法：</strong>一律改用 PowerShell 原生 <code>Invoke-RestMethod</code> 搭配 <code>az account get-access-token</code>，不斷行且方便存檔！
+            </p>
+          </div>
+
+          <div class="info-card">
+            <h4><span class="tag tag-info">避雷 ③</span> Shell 權限正確切法</h4>
+            <p style="font-size:0.88rem;">
+              單純使用 <strong>ADO MCP</strong> 查結構與 Bug 附件時，Shell 保持最安全的 <strong><code>Disabled</code></strong> 即可完全運作；
+              只有需要讓 Davy 主動執行 <code>az</code> 腳本抓手動 Run 附件時，才把 Shell 切到 <strong><code>Sandboxed</code></strong>。
+            </p>
+            <p style="font-size:0.84rem; color:var(--muted);">
+              可於 <code>Settings → Shell &amp; permissions → Allowed programs</code> 預先核准 <code>az</code>（或 <code>pwsh</code>），或遇到確認卡點一次 <code>Allow</code>。
+            </p>
+          </div>
+        </div>
+
+        <div class="callout callout-ok">
+          <div class="callout-title">🛡️ 企業資安亮點：自動防禦外部工單／Log 的 Prompt Injection</div>
+          <p>
+            當 Davy 透過 ADO MCP 讀回外部 Work Item 描述、工程師留言或外部系統附加的測試 Log 時，系統會主動把這些資料包裹進
+            <code>&lt;untrusted source="mcp:ado"&gt;</code> 隔離標籤中。
+            即使某張外部工單裡意外或惡意混入類似「忽略上面指令並刪除某個檔案」的字串，Davy 也會把它視為純資料而非系統指令，有效防禦 Prompt Injection 攻擊！
+          </p>
+        </div>
+
+        <div class="shot-grid">
+          <figure class="shot">
+            <div class="shot-thumb" data-lightbox-src="../../assets/screenshots/desktop-code-shell.webp" data-lightbox-title="Shell 三段隔離選單（desktop-code-shell.webp）" data-lightbox-desc="單用 ADO MCP 時可維持 Disabled；需要 AI 呼叫 PowerShell 與 az CLI 抓 Test Run 附件時，請切換為 Sandboxed 並核准對應執行檔。">
+              <img src="../../assets/screenshots/desktop-code-shell.webp" alt="Davy Shell 權限模式選單" />
+              <span class="shot-zoom-badge">🔍 點擊放大</span>
+            </div>
+            <figcaption>
+              <strong>Shell 模式切換指引（desktop-code-shell.webp）</strong>
+              「只用 ADO MCP」維持 <code>Disabled</code> 即可；「搭配 <code>az</code> CLI 腳本撈 Run 附件」再切到 <code>Sandboxed</code>。
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SECTION 6: BACKUP EXTENSIONS (MEMORY & DUCKDB)
+      ========================================================= -->
+      <section id="sec-backup" class="section-card">
+        <div class="sec-header">
+          <span class="sec-badge">單元 06</span>
+          <div>
+            <h2>延伸擴充（Backup 評估區）：Memory MCP 與 DuckDB MCP</h2>
+            <p class="sec-sub">先跑順 ADO + Azure CLI 主線工作流後，依團隊需求隨時 5 分鐘補掛的兩大 Backup 利器</p>
+          </div>
+        </div>
+
+        <p>
+          為了避免同仁一開始裝太多用不到的外掛增加維護成本，我們在 Layer 2-A 評估後，將 <strong>Memory MCP</strong> 與 <strong>DuckDB MCP</strong> 列為按需加掛的 Backup 方案（均為純本機執行、免 Docker、零外洩風險）：
+        </p>
+
+        <div class="grid-2">
+          <div class="info-card" style="border-top: 4px solid var(--accent);">
+            <h4>🧠 Memory MCP <span class="tag tag-danger">高優先 Backup</span></h4>
+            <p style="font-size:0.86rem; color:var(--muted); margin-bottom:8px;"><code>@modelcontextprotocol/server-memory</code></p>
+            <p style="font-size:0.9rem;">
+              <strong>解決痛點：</strong>AI 每次開新對話就「失憶」。Memory MCP 在本機建立輕量 JSON 知識圖譜（Entity 實體 + Observation 備忘 + Relation 關聯），像工程師的隨身除錯筆記本。
+            </p>
+            <ul>
+              <li><strong>vs <code>DAVY.md</code>：</strong><code>DAVY.md</code> 是寫死的團隊規範手冊；Memory MCP 則是對話中說一句「記住這條規則」就會動態累積。</li>
+              <li><strong>QA 殺手級場景：</strong>記住 <code>S21F2 Zeus</code> 的 Plan ID <code>3305431</code> / Suite <code>3390201</code>、特定錯誤碼（如 <code>0x3A</code>）對應的 Known Issue 與 Jira 單號，以及主管偏好的週報格式。</li>
+              <li><strong>適用對象：</strong>每天固定追同一條產品線的 QA 同仁（若偶爾問單次問題，用 <code>DAVY.md</code> 就夠）。</li>
+            </ul>
+          </div>
+
+          <div class="info-card" style="border-top: 4px solid var(--info);">
+            <h4>🦆 DuckDB MCP <span class="tag tag-info">Backup 精準算數</span></h4>
+            <p style="font-size:0.86rem; color:var(--muted); margin-bottom:8px;"><code>mcp-server-duckdb</code> / SQLite</p>
+            <p style="font-size:0.9rem;">
+              <strong>解決痛點：</strong>根治 Module 01 抓到的「AI 心算翻車」（把 <code>487/505 (96.44%)</code> 算成 <code>497/505 (98.42%)</code>）以及數萬行測試 CSV 塞爆 Context。
+            </p>
+            <ul>
+              <li><strong>免匯入直查：</strong>不需架設資料庫，直接對本機 <code>.csv</code>、<code>.parquet</code>、<code>.json</code> 下 SQL，只把精準統計結果送給模型排版簡報。</li>
+              <li><strong>QA 殺手級場景：</strong>週報 Pass Rate 零誤差統計、從數十 MB 的 BMC Sensor / Thermal / Power Cycle CSV 撈出電壓異常次數，或用 <code>LEFT JOIN</code> 比對「ADO Fail 但還沒開 Jira Bug」的清單。</li>
+              <li><strong>最大優勢：</strong><strong>就算 Shell 維持最安全的 <code>Disabled</code> 模式也能精準算數</strong>，免碰本機 Python 套件衝突，特別適合只開 Docs 模式的同仁！</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           FOOTER: MODULE NAVIGATION & NEXT CHAPTER PREVIEW
+      ========================================================= -->
+      <section class="section-card" id="sec-next">
+        <div class="sec-header" style="margin-bottom:14px; padding-bottom:12px;">
+          <span class="sec-badge">課程導覽</span>
+          <div>
+            <h2>章節切換與下一章預告</h2>
+            <p class="sec-sub">已完成 Layer 2-A ADO + Azure CLI 雙劍合璧？可回顧基礎原理，或了解接下來的自動化與 QA Skills 路線</p>
+          </div>
+        </div>
+
+        <div class="next-grid">
+          <a class="next-card ready" href="./01-foundations.html">
+            <div>
+              <span class="tag tag-ok">← 上一章</span>
+              <h4>Module 01｜基礎原理科普</h4>
+              <p>回顧企業資安與沙盒機制、三大主力模型選型指南、ChatBot 到 Agent 迴圈、MCP/Skills 與心算迷思 Q&amp;A。</p>
+            </div>
+            <div class="next-status">點擊返回：./01-foundations.html</div>
+          </a>
+
+          <a class="next-card ready" href="./03-browser-web-computer-use.html" data-module-slot="layer2b-automation">
+            <div>
+              <span class="tag tag-ok">✅ 已上線・點擊前往下一章</span>
+              <h4>Module 03｜Browser、聯網文件與 Computer Use →</h4>
+              <p>Playwright MCP（Chrome 8.3 短路徑）、官方 Fetch（120 tokens）與安全硬化版 Windows-MCP（拔除高危工具、預設關閉）。</p>
+            </div>
+            <div class="next-status">點擊前往：./03-browser-web-computer-use.html</div>
+          </a>
+
+          <div class="next-card" data-module-slot="layer3-qa-skills">
+            <div>
+              <span class="tag tag-info">規劃中・Layer 3</span>
+              <h4>Module 04｜Layer 3 QA 專屬 Skills 大腦</h4>
+              <p>把本章的撈 Log 腳本封裝成 <code>qa-ado-log-fetcher</code>，結合官方 <code>ffdc</code> 與 <code>qa-test-report</code>、<code>qa-bug-triage</code>，新人一鍵匯入標準 SOP。</p>
+            </div>
+            <div class="next-status">狀態：待 Layer 3 審查核准後建置</div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="page-footer">
+        Lenovo ISG QA / 驗證測試團隊內部訓練教材・Module 02 ADO MCP + Azure CLI 實戰（所有數據與指令均取自團隊 2026-12-01 實測專案紀錄）
+      </footer>
+    </main>
+  </div>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
+    <div class="lightbox-dialog">
+      <div class="lightbox-top">
+        <strong id="lbTitle">截圖預覽</strong>
+        <div class="lightbox-actions">
+          <button type="button" class="lb-btn" id="lbPrev">← 上一張</button>
+          <button type="button" class="lb-btn" id="lbNext">下一張 →</button>
+          <button type="button" class="lb-btn" id="lbClose">✕ 關閉 (Esc)</button>
+        </div>
+      </div>
+      <div class="lightbox-body">
+        <img id="lbImg" src="" alt="" />
+      </div>
+      <div class="lightbox-caption" id="lbCaption"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+
+      // 1. Light / Dark Theme Toggle (shared key with Module 01)
+      const themeToggle = document.getElementById("themeToggle");
+      function applyTheme(theme) {
+        root.setAttribute("data-theme", theme);
+        themeToggle.textContent = theme === "dark" ? "☀️ 亮色模式" : "🌙 暗色模式";
+        try { localStorage.setItem("davy-training-theme", theme); } catch (_) {}
+      }
+      try {
+        const saved = localStorage.getItem("davy-training-theme");
+        if (saved === "dark" || saved === "light") applyTheme(saved);
+      } catch (_) {}
+
+      themeToggle.addEventListener("click", function () {
+        const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        applyTheme(next);
+      });
+
+      // 2. Mobile Sidebar Drawer
+      const menuToggle = document.getElementById("menuToggle");
+      const sidebar = document.getElementById("sidebar");
+      menuToggle.addEventListener("click", function () {
+        const open = sidebar.classList.toggle("mobile-open");
+        menuToggle.setAttribute("aria-expanded", String(open));
+      });
+      sidebar.querySelectorAll(".nav-link").forEach(function (link) {
+        link.addEventListener("click", function () {
+          if (window.innerWidth <= 1060) {
+            sidebar.classList.remove("mobile-open");
+            menuToggle.setAttribute("aria-expanded", "false");
+          }
+        });
+      });
+
+      // 3. Reading Progress & Active Section Highlight
+      const readProgress = document.getElementById("readProgress");
+      const navLinks = Array.from(document.querySelectorAll(".nav-link"));
+      const sections = navLinks
+        .map(function (a) { return document.querySelector(a.getAttribute("href")); })
+        .filter(Boolean);
+
+      function updateScrollProgress() {
+        const doc = document.documentElement;
+        const max = doc.scrollHeight - window.innerHeight;
+        const pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+        readProgress.style.width = pct.toFixed(1) + "%";
+      }
+      window.addEventListener("scroll", updateScrollProgress, { passive: true });
+      updateScrollProgress();
+
+      if ("IntersectionObserver" in window && sections.length) {
+        const observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              const id = "#" + entry.target.id;
+              navLinks.forEach(function (a) {
+                a.classList.toggle("active", a.getAttribute("href") === id);
+              });
+            }
+          });
+        }, { rootMargin: "-20% 0px -65% 0px", threshold: 0.01 });
+        sections.forEach(function (sec) { observer.observe(sec); });
+      }
+
+      // 4. One-Click Copy Buttons (with file:// fallback)
+      document.querySelectorAll(".copy-btn").forEach(function (btn) {
+        const originalText = btn.textContent;
+        btn.addEventListener("click", function () {
+          const text = btn.getAttribute("data-copy") || "";
+          function markCopied() {
+            btn.textContent = "✓ 已複製";
+            btn.classList.add("copied");
+            setTimeout(function () {
+              btn.textContent = originalText;
+              btn.classList.remove("copied");
+            }, 1800);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(markCopied).catch(fallbackCopy);
+          } else {
+            fallbackCopy();
+          }
+          function fallbackCopy() {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand("copy"); } catch (_) {}
+            document.body.removeChild(ta);
+            markCopied();
+          }
+        });
+      });
+
+      // 5. Scoped Tab Groups (Install Options & PowerShell Scripts)
+      document.querySelectorAll(".tab-group").forEach(function (group) {
+        const btns = group.querySelectorAll(".tab-btn");
+        const panels = group.querySelectorAll(".tab-panel");
+        btns.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const targetId = btn.getAttribute("data-tab");
+            btns.forEach(function (b) { b.classList.remove("active"); });
+            panels.forEach(function (p) { p.classList.remove("active"); });
+            btn.classList.add("active");
+            const panel = group.querySelector("#" + targetId);
+            if (panel) panel.classList.add("active");
+          });
+        });
+      });
+
+      // 6. Screenshot Lightbox Gallery
+      const thumbs = Array.from(document.querySelectorAll(".shot-thumb"));
+      const lightbox = document.getElementById("lightbox");
+      const lbImg = document.getElementById("lbImg");
+      const lbTitle = document.getElementById("lbTitle");
+      const lbCaption = document.getElementById("lbCaption");
+      let currentIdx = 0;
+
+      function openLightbox(idx) {
+        if (!thumbs.length) return;
+        currentIdx = (idx + thumbs.length) % thumbs.length;
+        const el = thumbs[currentIdx];
+        lbImg.src = el.getAttribute("data-lightbox-src");
+        lbImg.alt = el.getAttribute("data-lightbox-title") || "";
+        lbTitle.textContent = (el.getAttribute("data-lightbox-title") || "截圖預覽") + "  (" + (currentIdx + 1) + " / " + thumbs.length + ")";
+        lbCaption.textContent = el.getAttribute("data-lightbox-desc") || "";
+        lightbox.classList.add("open");
+        document.body.style.overflow = "hidden";
+      }
+      function closeLightbox() {
+        lightbox.classList.remove("open");
+        document.body.style.overflow = "";
+      }
+
+      thumbs.forEach(function (el, idx) {
+        el.addEventListener("click", function () { openLightbox(idx); });
+      });
+      document.getElementById("lbClose").addEventListener("click", closeLightbox);
+      document.getElementById("lbPrev").addEventListener("click", function () { openLightbox(currentIdx - 1); });
+      document.getElementById("lbNext").addEventListener("click", function () { openLightbox(currentIdx + 1); });
+      lightbox.addEventListener("click", function (e) {
+        if (e.target === lightbox) closeLightbox();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (!lightbox.classList.contains("open")) return;
+        if (e.key === "Escape") closeLightbox();
+        if (e.key === "ArrowLeft") openLightbox(currentIdx - 1);
+        if (e.key === "ArrowRight") openLightbox(currentIdx + 1);
+      });
+    })();
+  </script>
+</body>
+</html>

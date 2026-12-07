@@ -1,0 +1,1753 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Module 03｜Browser、聯網文件與 Computer Use 實戰 — Lenovo ISG QA 內部訓練</title>
+  <style>
+    :root {
+      --accent: #E2231A;
+      --accent-dark: #B81C15;
+      --accent-soft: rgba(226, 35, 26, 0.09);
+      --accent-border: rgba(226, 35, 26, 0.30);
+
+      --bg: #F4F5F7;
+      --surface: #FFFFFF;
+      --surface-alt: #F8F9FB;
+      --surface-elevated: #FFFFFF;
+      --border: #E2E5EA;
+      --border-strong: #CBD1DA;
+
+      --text: #16181D;
+      --text-secondary: #4A5160;
+      --muted: #6C7382;
+
+      --code-bg: #181B20;
+      --code-text: #F0F3F8;
+      --inline-code-bg: #ECEFF4;
+      --inline-code-text: #C41E17;
+
+      --ok: #137333;
+      --ok-bg: rgba(19, 115, 51, 0.10);
+      --warn: #B06000;
+      --warn-bg: rgba(176, 96, 0, 0.10);
+      --info: #1A5FB4;
+      --info-bg: rgba(26, 95, 180, 0.10);
+
+      --shadow-sm: 0 1px 3px rgba(16, 20, 28, 0.06);
+      --shadow-md: 0 8px 24px rgba(16, 20, 28, 0.08);
+      --shadow-lg: 0 18px 42px rgba(16, 20, 28, 0.16);
+
+      --radius: 12px;
+      --radius-sm: 8px;
+      --sidebar-w: 272px;
+      --topbar-h: 64px;
+
+      --font-sans: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-mono: "Cascadia Code", "JetBrains Mono", Consolas, ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0E1014;
+      --surface: #161920;
+      --surface-alt: #1D212A;
+      --surface-elevated: #222732;
+      --border: #2B303C;
+      --border-strong: #3C4352;
+
+      --text: #ECEFF4;
+      --text-secondary: #B8C0CE;
+      --muted: #8E97A8;
+
+      --code-bg: #0B0D11;
+      --code-text: #E6EAF0;
+      --inline-code-bg: #242934;
+      --inline-code-text: #FF7870;
+
+      --ok: #5FD38D;
+      --ok-bg: rgba(95, 211, 141, 0.12);
+      --warn: #F7B955;
+      --warn-bg: rgba(247, 185, 85, 0.13);
+      --info: #78B4FF;
+      --info-bg: rgba(120, 180, 255, 0.13);
+
+      --accent-soft: rgba(226, 35, 26, 0.16);
+      --accent-border: rgba(226, 35, 26, 0.45);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.40);
+      --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.60);
+    }
+
+    * { box-sizing: border-box; }
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: calc(var(--topbar-h) + 24px);
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.7;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* Top Navigation Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      height: var(--topbar-h);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+    }
+    .topbar-inner {
+      max-width: 1400px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .brand-logo-wrap {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .brand-logo-wrap img {
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
+    }
+    .logo-dark { display: none; }
+    html[data-theme="dark"] .logo-light { display: none; }
+    html[data-theme="dark"] .logo-dark { display: block; }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+      min-width: 0;
+    }
+    .brand-title {
+      font-weight: 700;
+      font-size: 0.96rem;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-ghost:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .menu-toggle { display: none; }
+
+    .read-progress {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 3px;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.08s linear;
+    }
+
+    /* Page Shell */
+    .layout {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+      display: grid;
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+      gap: 32px;
+      align-items: start;
+    }
+
+    /* Sidebar Navigation */
+    .sidebar {
+      position: sticky;
+      top: calc(var(--topbar-h) + 22px);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .sidebar-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      padding: 0 10px 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      text-decoration: none;
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      font-weight: 500;
+      line-height: 1.35;
+      border-left: 3px solid transparent;
+      transition: all 0.15s ease;
+    }
+    .nav-link:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+    .nav-link.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+      border-left-color: var(--accent);
+    }
+    .nav-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 0.74rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      font-family: var(--font-mono);
+    }
+    .nav-link.active .nav-num {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+    .sidebar-prev {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    .sidebar-prev:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .sidebar-footer {
+      margin-top: 14px;
+      padding: 12px 10px 2px;
+      border-top: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .sidebar-footer strong { color: var(--text); }
+
+    /* Main Content Column */
+    .main-col {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    /* Section Card Base */
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Hero Section */
+    .hero-card {
+      background: linear-gradient(135deg, #121418 0%, #1C2028 60%, #261618 100%);
+      color: #F4F6F9;
+      border: 1px solid #2D323E;
+      border-top: 6px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 36px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      right: -60px;
+      top: -60px;
+      width: 280px;
+      height: 280px;
+      background: radial-gradient(circle, rgba(226, 35, 26, 0.22) 0%, rgba(226, 35, 26, 0) 70%);
+      pointer-events: none;
+    }
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .hero-brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #FFFFFF;
+    }
+    .hero-brand-pill img {
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
+    }
+    .hero-nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .hero-back-link {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #F4F6F9;
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 5px 11px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      transition: all 0.15s ease;
+    }
+    .hero-back-link:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .hero-meta-tag {
+      font-size: 0.78rem;
+      font-family: var(--font-mono);
+      color: #B8C0CE;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 5px 11px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+    }
+    .hero-card h1 {
+      margin: 0 0 12px;
+      font-size: clamp(1.65rem, 2.8vw, 2.25rem);
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+    }
+    .hero-lead {
+      margin: 0 0 24px;
+      font-size: 1.03rem;
+      color: #CBD2DF;
+      max-width: 840px;
+    }
+
+    /* Weapon Matrix Cards inside Hero */
+    .weapon-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 8px;
+    }
+    .weapon-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-top: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .weapon-card.w-fetch { border-top-color: #5FD38D; }
+    .weapon-card.w-win { border-top-color: #F7B955; }
+    .weapon-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .weapon-name {
+      font-weight: 700;
+      font-size: 1rem;
+      color: #FFFFFF;
+    }
+    .weapon-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #F4F6F9;
+    }
+    .weapon-desc {
+      font-size: 0.85rem;
+      color: #CBD2DF;
+      line-height: 1.5;
+    }
+    .weapon-metrics {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.10);
+      font-size: 0.78rem;
+      font-family: var(--font-mono);
+      color: #B8C0CE;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    /* Section Headings */
+    .sec-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sec-badge {
+      padding: 5px 11px;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      letter-spacing: 0.03em;
+      flex-shrink: 0;
+      margin-top: 4px;
+    }
+    .sec-header h2 {
+      margin: 0 0 4px;
+      font-size: 1.45rem;
+      line-height: 1.3;
+      color: var(--text);
+    }
+    .sec-sub {
+      margin: 0;
+      font-size: 0.93rem;
+      color: var(--muted);
+    }
+
+    h3 {
+      margin: 26px 0 12px;
+      font-size: 1.12rem;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    h3::before {
+      content: "";
+      display: inline-block;
+      width: 4px;
+      height: 18px;
+      border-radius: 2px;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+    p { margin: 0 0 12px; color: var(--text-secondary); }
+    strong { color: var(--text); }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: var(--inline-code-bg);
+      color: var(--inline-code-text);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    /* Code Blocks with Copy Button */
+    .cmd-box {
+      background: var(--code-bg);
+      color: var(--code-text);
+      border: 1px solid #2D333F;
+      border-radius: var(--radius-sm);
+      margin: 14px 0;
+      overflow: hidden;
+    }
+    .cmd-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+      font-size: 0.78rem;
+      color: #9CA6B8;
+      font-family: var(--font-mono);
+    }
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: #F4F6F9;
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+    .copy-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .copy-btn.copied {
+      background: #137333;
+      border-color: #137333;
+      color: #FFFFFF;
+    }
+    .cmd-body {
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      line-height: 1.65;
+    }
+    .cmd-body pre {
+      margin: 0;
+      font-family: inherit;
+      white-space: pre;
+    }
+    .cmd-comment { color: #7C879B; }
+
+    /* Grids & Cards */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin: 14px 0;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin: 14px 0;
+    }
+    .info-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 18px;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .info-card h4 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .info-card p:last-child, .info-card ul:last-child { margin-bottom: 0; }
+    .info-card ul {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      color: var(--text-secondary);
+      font-size: 0.91rem;
+    }
+    .info-card li { margin: 4px 0; }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+    .tag-ok { background: var(--ok-bg); color: var(--ok); }
+    .tag-warn { background: var(--warn-bg); color: var(--warn); }
+    .tag-danger { background: var(--accent-soft); color: var(--accent); }
+    .tag-info { background: var(--info-bg); color: var(--info); }
+
+    /* Callouts */
+    .callout {
+      border-radius: var(--radius-sm);
+      padding: 16px 18px;
+      margin: 16px 0;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      background: var(--surface-alt);
+    }
+    .callout.callout-danger {
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+    }
+    .callout.callout-ok {
+      border-left-color: var(--ok);
+      background: var(--ok-bg);
+    }
+    .callout.callout-info {
+      border-left-color: var(--info);
+      background: var(--info-bg);
+    }
+    .callout-title {
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .callout p:last-child { margin-bottom: 0; }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 14px 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+    th {
+      background: var(--surface-alt);
+      color: var(--text);
+      font-weight: 700;
+      padding: 12px 14px;
+      border-bottom: 2px solid var(--border-strong);
+      white-space: nowrap;
+    }
+    td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-secondary);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    /* SVG Diagram Container */
+    .diagram-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 18px;
+      margin: 16px 0;
+      overflow-x: auto;
+    }
+    .diagram-caption {
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-align: center;
+    }
+    .diagram-box svg {
+      display: block;
+      margin: 0 auto;
+      max-width: 100%;
+      height: auto;
+    }
+
+    /* Tabs */
+    .tab-group { margin: 14px 0; }
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .tab-btn {
+      padding: 7px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+    .tab-panel {
+      display: none;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+    }
+    .tab-panel.active { display: block; }
+
+    /* Token Bar Chart */
+    .token-panel {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 18px;
+      margin: 16px 0;
+    }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 220px 1fr 150px;
+      align-items: center;
+      gap: 14px;
+      margin: 10px 0;
+    }
+    .bar-label {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .bar-track {
+      height: 22px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      padding-left: 10px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+    .bar-val {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text);
+      text-align: right;
+    }
+
+    /* Screenshots & Lightbox */
+    .shot-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin: 16px 0;
+    }
+    figure.shot {
+      margin: 0;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    figure.shot:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    .shot-thumb {
+      position: relative;
+      background: #111318;
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      cursor: zoom-in;
+    }
+    .shot-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center;
+      display: block;
+      transition: transform 0.25s ease;
+    }
+    .shot-thumb.shot-tall img {
+      object-fit: cover;
+      object-position: top center;
+    }
+    figure.shot:hover .shot-thumb img {
+      transform: scale(1.02);
+    }
+    .shot-zoom-badge {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: rgba(15, 17, 22, 0.84);
+      color: #FFFFFF;
+      font-size: 0.74rem;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      pointer-events: none;
+    }
+    figure.shot figcaption {
+      padding: 11px 14px;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      border-top: 1px solid var(--border);
+    }
+    figure.shot figcaption strong {
+      display: block;
+      font-size: 0.88rem;
+      margin-bottom: 2px;
+      color: var(--text);
+    }
+
+    /* Footer & Navigation Cards */
+    .next-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 14px;
+    }
+    .next-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .next-card.ready { border-top-color: var(--accent); }
+    a.next-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    .next-card h4 { margin: 4px 0 6px; font-size: 1rem; color: var(--text); }
+    .next-card p { font-size: 0.86rem; margin: 0; }
+    .next-status {
+      font-size: 0.78rem;
+      font-family: var(--font-mono);
+      color: var(--muted);
+    }
+    a.next-card .next-status {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .page-footer {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      padding-top: 12px;
+    }
+
+    /* Lightbox Modal */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(10, 12, 16, 0.88);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-dialog {
+      max-width: 1120px;
+      width: 100%;
+      max-height: 92vh;
+      background: #161920;
+      border: 1px solid #303644;
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-lg);
+    }
+    .lightbox-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      border-bottom: 1px solid #2A2F3B;
+      color: #F4F6F9;
+      font-size: 0.9rem;
+    }
+    .lightbox-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .lb-btn {
+      background: #242934;
+      color: #FFFFFF;
+      border: 1px solid #384050;
+      border-radius: 6px;
+      padding: 5px 11px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .lb-btn:hover, .lb-btn.active { background: var(--accent); border-color: var(--accent); }
+    .lightbox-body {
+      padding: 16px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      overflow: auto;
+      background: #0D0F13;
+      flex: 1;
+    }
+    .lightbox-body img {
+      max-width: 100%;
+      max-height: 74vh;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+    .lightbox-body.zoom-width img {
+      max-height: none;
+      width: min(100%, 960px);
+    }
+    .lightbox-caption {
+      padding: 10px 18px 14px;
+      color: #B8C0CE;
+      font-size: 0.85rem;
+      border-top: 1px solid #2A2F3B;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1060px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+      .menu-toggle { display: inline-flex; }
+      .sidebar {
+        position: static;
+        display: none;
+      }
+      .sidebar.mobile-open { display: block; }
+      .weapon-grid, .next-grid, .grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 680px) {
+      .topbar-inner, .layout { padding-left: 14px; padding-right: 14px; }
+      .section-card, .hero-card { padding: 20px; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .bar-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+      .bar-val { text-align: left; }
+      .pill-badge { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo-wrap">
+          <img class="logo-light" src="../../assets/screenshots/davy-mark-light.png" alt="Davy Logo" />
+          <img class="logo-dark" src="../../assets/screenshots/davy-mark-dark.png" alt="Davy Logo" />
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">Lenovo ISG QA｜Davy AI 內部訓練</span>
+          <span class="brand-sub">Module 03：Browser、聯網文件與 Computer Use 實戰</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <a class="btn-ghost" href="./02-ado-and-cli.html">← 上一章：Module 02</a>
+        <span class="pill-badge">Layer 2-B 自動化</span>
+        <button type="button" class="btn-ghost menu-toggle" id="menuToggle" aria-expanded="false">☰ 章節目錄</button>
+        <button type="button" class="btn-ghost" id="themeToggle" aria-label="切換亮色或暗色模式">🌙 暗色模式</button>
+      </div>
+    </div>
+    <div class="read-progress" id="readProgress"></div>
+  </header>
+
+  <div class="layout">
+    <!-- Left Sticky Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-label">
+        <span>章節導覽</span>
+        <span>6 大單元</span>
+      </div>
+      <nav aria-label="章節目錄">
+        <ul class="nav-list">
+          <li><a class="nav-link active" href="#sec-hero"><span class="nav-num">01</span>三種自動化武器選型矩陣</a></li>
+          <li><a class="nav-link" href="#sec-playwright"><span class="nav-num">02</span>2B-1 Browser Use (Playwright)</a></li>
+          <li><a class="nav-link" href="#sec-fetch"><span class="nav-num">03</span>2B-2 聯網精讀與搜尋規範</a></li>
+          <li><a class="nav-link" href="#sec-computer-use"><span class="nav-num">04</span>2B-3 Windows-MCP 安全硬化</a></li>
+          <li><a class="nav-link" href="#sec-troubleshoot"><span class="nav-num">05</span>QA 筆電專屬踩坑排錯室</a></li>
+          <li><a class="nav-link" href="#sec-o365"><span class="nav-num">06</span>Backup：Office 365 替代方案</a></li>
+        </ul>
+      </nav>
+      <a class="sidebar-prev" href="./02-ado-and-cli.html">← 回到 Module 02：ADO + CLI</a>
+      <div class="sidebar-footer">
+        <div><strong>實測基準：</strong>2026-12-01 環境驗證</div>
+        <div style="margin-top:4px;"><strong>已連線：</strong><code>playwright</code>、<code>fetch</code>（<code>windows-mcp</code> 硬化待命）</div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-col">
+
+      <!-- =========================================================
+           SECTION 1: HERO & THREE WEAPONS MATRIX
+      ========================================================= -->
+      <section id="sec-hero" class="hero-card">
+        <div class="hero-top">
+          <div class="hero-brand-pill">
+            <img src="../../assets/screenshots/davy-mark-dark.png" alt="Davy Dark Mark" />
+            <span>Layer 2-B｜Browser, Fetch &amp; Computer Use</span>
+          </div>
+          <div class="hero-nav-right">
+            <a class="hero-back-link" href="./02-ado-and-cli.html">← 上一章：Module 02 ADO &amp; CLI</a>
+            <span class="hero-meta-tag">Module 03｜Automation</span>
+          </div>
+        </div>
+
+        <h1>三種自動化武器選型矩陣：網頁操控、技術文件精讀與桌面 GUI</h1>
+        <p class="hero-lead">
+          不是每個 QA 自動化任務都要動用「螢幕截圖點擊」這種重型武器！根據我們在公司 Windows 11 筆電的實測，把任務分給
+          <strong>Playwright MCP</strong>、<strong>官方 Fetch MCP</strong> 與 <strong>安全硬化版 Windows-MCP</strong>，既能避開企業防火牆與反爬蟲，又能把 Token 消耗與資安風險壓到最低。
+        </p>
+
+        <div class="weapon-grid">
+          <!-- Weapon 1: Playwright -->
+          <div class="weapon-card">
+            <div class="weapon-head">
+              <span class="weapon-name">🌐 Playwright MCP</span>
+              <span class="weapon-pill">Level 2 標配</span>
+            </div>
+            <div class="weapon-desc">
+              <strong>用途：</strong>操控 BMC Web UI、測試網頁表單、抓 Accessibility Tree 與產出全頁截圖／E2E 腳本。<br />
+              <strong>狀態：</strong><code>✅ connected</code>（36.42s 通過無頭實測）
+            </div>
+            <div class="weapon-metrics">
+              <span>工具數：25 工具</span>
+              <span>延遲載入：3,081 tokens</span>
+              <span>瀏覽器：本機 Chrome 8.3 短路徑</span>
+            </div>
+          </div>
+
+          <!-- Weapon 2: Fetch -->
+          <div class="weapon-card w-fetch">
+            <div class="weapon-head">
+              <span class="weapon-name">📄 官方 Fetch MCP</span>
+              <span class="weapon-pill">Level 2 標配</span>
+            </div>
+            <div class="weapon-desc">
+              <strong>用途：</strong>精讀已知網址的公開技術文件（如 <code>kernel.org</code>、RFC、Driver 手冊）並轉為乾淨 Markdown。<br />
+              <strong>狀態：</strong><code>✅ connected</code>（33.42s 解析 PCIe AER）
+            </div>
+            <div class="weapon-metrics">
+              <span>工具數：1 工具（極輕量）</span>
+              <span>延遲載入：僅 120 tokens</span>
+              <span>安全：免 Key、唯讀抓檔</span>
+            </div>
+          </div>
+
+          <!-- Weapon 3: Windows-MCP -->
+          <div class="weapon-card w-win">
+            <div class="weapon-head">
+              <span class="weapon-name">🖥️ Windows-MCP</span>
+              <span class="weapon-pill">Level 3 進階選配</span>
+            </div>
+            <div class="weapon-desc">
+              <strong>用途：</strong>操控無 REST API 的傳統桌面測試工具、燒錄程式或儀器軟體 GUI。<br />
+              <strong>狀態：</strong><code>⏸️ disabled</code>（硬化預設關閉、按需開啟）
+            </div>
+            <div class="weapon-metrics">
+              <span>工具數：16 純 GUI 工具（拔除 4 高危）</span>
+              <span>延遲載入：2,452 tokens</span>
+              <span>限制：需前景解鎖 Davy Desktop</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="token-panel" style="background: var(--surface); border-color: var(--border); margin-top:20px; margin-bottom:0;">
+          <div style="font-weight:700; margin-bottom:10px; color:var(--text);">📊 實測比較：三種自動化外掛的 <code>defer: auto</code> Token 開銷（越低越省記憶空間）</div>
+          <div class="bar-row">
+            <div class="bar-label">fetch (1 工具)</div>
+            <div class="bar-track"><div class="bar-fill" style="width: 3.9%; background: #137333;"></div></div>
+            <div class="bar-val">120 tokens <span class="tag tag-ok">超輕量</span></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label">windows-mcp (16 工具)</div>
+            <div class="bar-track"><div class="bar-fill" style="width: 79.6%; background: #B06000;">停用時 0 佔用</div></div>
+            <div class="bar-val">2,452 tokens</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label">playwright (25 工具)</div>
+            <div class="bar-track"><div class="bar-fill" style="width: 100%; background: var(--accent);">完整 Web 自動化</div></div>
+            <div class="bar-val">3,081 tokens</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SECTION 2: 2B-1 PLAYWRIGHT MCP
+      ========================================================= -->
+      <section id="sec-playwright" class="section-card">
+        <div class="sec-header">
+          <span class="sec-badge">2B-1</span>
+          <div>
+            <h2>Browser Use：Playwright MCP 實戰與公司筆電避雷</h2>
+            <p class="sec-sub">補齊 Davy 原生 Edge 無頭啟動受限的缺口，用 Chrome 8.3 短路徑實現穩定的網頁結構讀取與全頁截圖</p>
+          </div>
+        </div>
+
+        <h3>1. 為什麼改用微軟官方 <code>@playwright/mcp</code>？</h3>
+        <p>
+          在 Layer 1 實測中，Davy 內建的無頭 <code>browser</code> 工具在公司筆電啟動獨立 Edge Profile 時遇上 exit code 1 退出。
+          改掛微軟官方 <strong><code>@playwright/mcp</code></strong>（25 個工具，經 <code>defer: auto</code> 僅佔 <code>3,081</code> tokens）後，實測 <strong>36.42s</strong> 即完成無頭開頁、讀取頁面 Accessibility Tree 並儲存 <code>1.77 MB</code> 完整截圖！
+        </p>
+
+        <div class="callout callout-danger">
+          <div class="callout-title">🚧 公司筆電兩大隱藏雷區 → Windows 8.3 短路徑一次破解！</div>
+          <p style="font-size:0.9rem;">
+            <strong>雷區 A（找不到瀏覽器）：</strong><code>@playwright/mcp --browser chrome</code> 預設只會去使用者目錄 <code>%LOCALAPPDATA%\Google\Chrome</code> 找瀏覽器，但公司電腦的 Chrome 統一裝在系統層 <code>C:\Program Files\Google\Chrome\Application\chrome.exe</code>。<br />
+            <strong>雷區 B（空白字元斷裂）：</strong>如果直接把 <code>--executable-path "C:\Program Files\..."</code> 傳給 <code>npx.cmd</code>，Windows <code>cmd</code> 會把 <code>Program Files</code> 中間的空白當成分隔符號切斷參數，導致 MCP initialize 直接斷線！<br />
+            <strong>完美解法：</strong>用 PowerShell FSO 取得無空白的 <strong>Windows 8.3 短路徑</strong>（如 <code>C:\PROGRA~1\Google\Chrome\APPLIC~1\chrome.exe</code>），而且直接復用本機 Chrome，免額外下載 300MB 瀏覽器！
+          </p>
+        </div>
+
+        <h3>2. 一鍵複製安裝指令（無頭模式 vs 可視視窗切換）</h3>
+        <div class="tab-group" data-tab-group="pw-mode">
+          <div class="tabs-bar" role="tablist">
+            <button type="button" class="tab-btn active" data-tab="pw-headless">🕶️ 無頭背景模式（預設推薦・抓資料/截圖）</button>
+            <button type="button" class="tab-btn" data-tab="pw-headed">👀 可視視窗模式（看 AI 點擊 / 先手動登入 SSO）</button>
+          </div>
+
+          <div class="tab-panel active" id="pw-headless">
+            <div class="cmd-box" style="margin:0;">
+              <div class="cmd-header">
+                <span>PowerShell｜Playwright MCP + Chrome 8.3 短路徑（--headless）</span>
+                <button type="button" class="copy-btn" data-copy="$fso = New-Object -ComObject Scripting.FileSystemObject&#10;$chromeShort = $fso.GetFile(&quot;C:\Program Files\Google\Chrome\Application\chrome.exe&quot;).ShortPath&#10;&#10;davy mcp add playwright --global --force --command &quot;npx -y @playwright/mcp@latest --executable-path $chromeShort --headless&quot;">📋 一鍵複製</button>
+              </div>
+              <div class="cmd-body"><pre><span class="cmd-comment"># 1. 取得公司本機 Chrome 的 Windows 8.3 短路徑（避免 npx 空白字元斷裂）</span>
+$fso = New-Object -ComObject Scripting.FileSystemObject
+$chromeShort = $fso.GetFile("C:\Program Files\Google\Chrome\Application\chrome.exe").ShortPath
+
+<span class="cmd-comment"># 2. 掛載至 Davy 全域設定（無頭模式，不額外下載 300MB 瀏覽器）</span>
+davy mcp add playwright --global --force --command "npx -y @playwright/mcp@latest --executable-path $chromeShort --headless"</pre></div>
+            </div>
+          </div>
+
+          <div class="tab-panel" id="pw-headed">
+            <p style="font-size:0.87rem; margin-bottom:10px;">
+              如果需要親眼監督 AI 操作過程，或遇到公司內部 SSO 網頁需要先手動點登入驗證，只要把指令最後的 <code>--headless</code> 拿掉即可切換為可視視窗模式：
+            </p>
+            <div class="cmd-box" style="margin:0;">
+              <div class="cmd-header">
+                <span>PowerShell｜Playwright MCP 可視視窗模式（移除 --headless）</span>
+                <button type="button" class="copy-btn" data-copy="$fso = New-Object -ComObject Scripting.FileSystemObject&#10;$chromeShort = $fso.GetFile(&quot;C:\Program Files\Google\Chrome\Application\chrome.exe&quot;).ShortPath&#10;&#10;davy mcp add playwright --global --force --command &quot;npx -y @playwright/mcp@latest --executable-path $chromeShort&quot;">📋 一鍵複製</button>
+              </div>
+              <div class="cmd-body"><pre>$fso = New-Object -ComObject Scripting.FileSystemObject
+$chromeShort = $fso.GetFile("C:\Program Files\Google\Chrome\Application\chrome.exe").ShortPath
+
+davy mcp add playwright --global --force --command "npx -y @playwright/mcp@latest --executable-path $chromeShort"</pre></div>
+            </div>
+          </div>
+        </div>
+
+        <h3>3. 實機成果截圖與 3 大 QA 應用場景</h3>
+        <div class="grid-3">
+          <div class="info-card">
+            <h4>🖥️ BMC Web UI 狀態檢查</h4>
+            <p style="font-size:0.87rem;">開啟伺服器 BMC Web UI，利用 Accessibility Tree 精準檢查 Sensor 頁、Event Log 表格與版本號，免靠肉眼對座標。</p>
+          </div>
+          <div class="info-card">
+            <h4>📝 自動化填表與證據截圖</h4>
+            <p style="font-size:0.87rem;">自動填寫測試參數表單、觸發查詢動作並存出高解析 PNG 截圖（附進 Bug 單或週報當作驗證證據）。</p>
+          </div>
+          <div class="info-card">
+            <h4>🧪 協助產出 E2E 回歸腳本</h4>
+            <p style="font-size:0.87rem;">先由 Playwright MCP 探測網頁真實節點定位與元素 Role，再請 Davy 寫出穩定可重複執行的自動化測試腳本。</p>
+          </div>
+        </div>
+
+        <div class="shot-grid">
+          <figure class="shot">
+            <div class="shot-thumb shot-tall" data-lightbox-src="../../docs/layer2-demo/playwright_davy_desktop.png" data-lightbox-title="Playwright MCP 無頭實機截圖（playwright_davy_desktop.png, 1.77 MB）" data-lightbox-desc="使用 Windows 8.3 短路徑驅動本機 Chrome 無頭開啟 Davy Desktop 官方說明頁並完成整頁截圖。此為超長全頁截圖，可於上方點擊「依視窗寬度展開」細看各區塊。">
+              <img src="../../docs/layer2-demo/playwright_davy_desktop.png" alt="Playwright 無頭實機全頁截圖" />
+              <span class="shot-zoom-badge">🔍 點擊放大（1.77 MB 全頁）</span>
+            </div>
+            <figcaption>
+              <strong>Playwright 無頭實機截圖（../../docs/layer2-demo/playwright_davy_desktop.png）</strong>
+              耗時 <code>36.42s</code> 成功抓回頁面 Accessibility Tree 並存出 1.77 MB 完整長截圖（點擊燈箱可切換寬度捲動瀏覽）。
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SECTION 3: 2B-2 FETCH & WEB SEARCH COMPLIANCE
+      ========================================================= -->
+      <section id="sec-fetch" class="section-card">
+        <div class="sec-header">
+          <span class="sec-badge">2B-2</span>
+          <div>
+            <h2>聯網與文件精讀：為什麼棄用爬蟲搜尋、改採 Fetch + 正規 API？</h2>
+            <p class="sec-sub">公司共用對外 IP 撞反爬蟲的真實教訓，以及零 API Key、僅 120 tokens 的官方 Fetch 神器</p>
+          </div>
+        </div>
+
+        <div class="callout callout-danger">
+          <div class="callout-title">🚫 實測踩雷與企業合規紅線：為什麼移除了 <code>duckduckgo-mcp-server</code>？</div>
+          <p style="font-size:0.9rem;">
+            在 Layer 2-B 實測中，免 API Key 的爬蟲式搜尋外掛 <code>duckduckgo-mcp-server</code> 雖然成功連上，但在公司共用對外 IP 環境下，
+            <strong>連續 4 次查詢全數遭 DuckDuckGo 反機器人偵測（Bot Detection）攔截並回傳空結果</strong>。
+            秉持企業合規原則，我們<strong>絕不嘗試偽造瀏覽器指紋或繞過反爬蟲／CAPTCHA 驗證</strong>，而是改採以下兩條正規穩定的管線：
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <div class="info-card" style="border-top: 4px solid var(--ok);">
+            <h4>管線 A｜已知技術文件網址精讀 → <code>mcp-server-fetch</code></h4>
+            <ul>
+              <li><strong>極致省 Token：</strong>只有 <strong>1 個工具</strong>，經 Davy <code>defer: auto</code> 僅佔 <strong>120 tokens</strong>，零 API Key。</li>
+              <li><strong>實測成績：</strong><strong>33.42s</strong> 成功從 <code>kernel.org</code> 拉取並精準總結 Linux PCIe AER 規格文件，自動轉為乾淨 Markdown。</li>
+              <li><strong>適用場景：</strong>閱讀官方 Chipset/Kernel 文件、RFC、GitHub Release Notes 或貼上特定 Errata 網址摘要。</li>
+            </ul>
+          </div>
+
+          <div class="info-card" style="border-top: 4px solid var(--info);">
+            <h4>管線 B｜關鍵字聯網搜尋 → 內部 SearXNG 或正規 API</h4>
+            <ul>
+              <li><strong>首選方案（內網 SearXNG）：</strong>確認公司內部是否有架設 <strong>SearXNG</strong>，直接將網址填入 Davy Desktop <code>Settings → External sources → Web search</code> 即可。</li>
+              <li><strong>備選方案（正規 API MCP）：</strong>若需跨網際網路搜尋未知錯誤碼，申請合法免費額度的 <strong>Tavily</strong> 或 <strong>Brave Search API MCP</strong>，穩定不被共用 IP 封鎖。</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3>官方 Fetch MCP 一鍵安裝指令（獨立 Python 3.12）</h3>
+        <div class="cmd-box">
+          <div class="cmd-header">
+            <span>PowerShell｜安裝與掛載 mcp-server-fetch（1 工具 / 120 deferred tokens）</span>
+            <button type="button" class="copy-btn" data-copy="uv tool install --python 3.12 --force mcp-server-fetch&#10;davy mcp add fetch --global --force --command &quot;mcp-server-fetch&quot;">📋 一鍵複製</button>
+          </div>
+          <div class="cmd-body"><pre><span class="cmd-comment"># 1. 透過 uv 安裝乾淨獨立的 Python 3.12 執行檔（約 1 秒完成、免 Admin）</span>
+uv tool install --python 3.12 --force mcp-server-fetch
+
+<span class="cmd-comment"># 2. 掛載至 Davy 全域設定（僅 1 個工具、120 deferred tokens）</span>
+davy mcp add fetch --global --force --command "mcp-server-fetch"</pre></div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SECTION 4: 2B-3 WINDOWS-MCP HARDENING
+      ========================================================= -->
+      <section id="sec-computer-use" class="section-card">
+        <div class="sec-header">
+          <span class="sec-badge">2B-3</span>
+          <div>
+            <h2>Computer Use：Windows-MCP 安全硬化與安全紅線</h2>
+            <p class="sec-sub">面對沒有 API 的傳統桌面測試工具怎麼辦？先拔除 4 個高危系統權限工具，並設為預設關閉！</p>
+          </div>
+        </div>
+
+        <p>
+          <code>CursorTouch/Windows-MCP</code> 讓 AI 能讀取 Windows 視窗介面樹（UIA）並模擬滑鼠與鍵盤操作。但<strong>千萬不能直接開預設設定！</strong>
+          因為預設狀態會暴露 <code>PowerShell</code>、<code>Registry</code>、<code>FileSystem</code>、<code>Process</code>，等於開了一道後門直接繞過 Davy 的 OS Sandbox！
+        </p>
+
+        <!-- SVG: Hardening Before vs After -->
+        <div class="diagram-box">
+          <svg viewBox="0 0 880 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Windows-MCP 安全硬化前後對比圖">
+            <defs>
+              <marker id="arr-hard" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ok)" />
+              </marker>
+            </defs>
+
+            <!-- Left: Unhardened -->
+            <rect x="16" y="20" width="360" height="210" rx="12" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.8" />
+            <text x="196" y="48" text-anchor="middle" font-size="14" font-weight="700" fill="var(--accent)">❌ 未硬化預設版（20 工具・危險！）</text>
+            <rect x="34" y="64" width="324" height="62" rx="8" fill="var(--surface-alt)" stroke="var(--border)" />
+            <text x="196" y="88" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)">16 個純 GUI 自動化工具</text>
+            <text x="196" y="108" text-anchor="middle" font-size="11" fill="var(--text-secondary)">Snapshot / Click / Type / Scroll / Shortcut…</text>
+
+            <rect x="34" y="138" width="324" height="74" rx="8" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+            <text x="196" y="160" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent)">⚠️ 內含 4 個高危系統控制工具</text>
+            <text x="196" y="180" text-anchor="middle" font-size="11.5" font-family="monospace" fill="var(--text)">PowerShell · Registry · FileSystem · Process</text>
+            <text x="196" y="200" text-anchor="middle" font-size="11" fill="var(--accent)">會直接繞過 Davy OS Sandbox！（禁止這樣裝）</text>
+
+            <!-- Center Arrow -->
+            <line x1="386" y1="125" x2="492" y2="125" stroke="var(--ok)" stroke-width="2.4" marker-end="url(#arr-hard)" />
+            <rect x="394" y="84" width="90" height="32" rx="6" fill="var(--code-bg)" />
+            <text x="439" y="99" text-anchor="middle" font-size="10" font-family="monospace" fill="#F4F6F9">--exclude-tools</text>
+            <text x="439" y="111" text-anchor="middle" font-size="10" font-family="monospace" fill="#5FD38D">+ --disabled</text>
+
+            <!-- Right: Hardened -->
+            <rect x="502" y="20" width="362" height="210" rx="12" fill="var(--surface)" stroke="var(--ok)" stroke-width="2" />
+            <text x="683" y="48" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ok)">✅ 安全硬化 QA 版（16 工具・預設關閉）</text>
+            <rect x="520" y="64" width="326" height="62" rx="8" fill="var(--ok-bg)" stroke="var(--ok)" />
+            <text x="683" y="88" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)">僅保留 16 個純 GUI 視覺/UIA 工具</text>
+            <text x="683" y="108" text-anchor="middle" font-size="11" fill="var(--text-secondary)">2,452 deferred tokens｜22.02s 實測探測通過</text>
+
+            <rect x="520" y="138" width="326" height="74" rx="8" fill="var(--surface-alt)" stroke="var(--border)" />
+            <text x="683" y="160" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)">⏸️ 平時保持 disabled（預設不佔資源）</text>
+            <text x="683" y="180" text-anchor="middle" font-size="11" fill="var(--text-secondary)">需操作傳統桌面工具時，再到 Davy Desktop</text>
+            <text x="683" y="198" text-anchor="middle" font-size="11" font-weight="600" fill="var(--info)">Settings → External sources 一鍵切 On，用完切 Off</text>
+          </svg>
+          <div class="diagram-caption">圖：安全硬化後的 Windows-MCP 徹底移除底層指令與登錄檔寫入權限，且平時處於停用待命狀態。</div>
+        </div>
+
+        <h3>1. 安全硬化安裝與全部 MCP 狀態檢查指令</h3>
+        <div class="cmd-box">
+          <div class="cmd-header">
+            <span>PowerShell｜安裝安全硬化版 windows-mcp 並檢視所有 MCP 狀態</span>
+            <button type="button" class="copy-btn" data-copy="uv tool install --python 3.12 --force windows-mcp&#10;davy mcp add windows-mcp --global --force --disabled --command &quot;windows-mcp serve --exclude-tools PowerShell,Registry,FileSystem,Process&quot;&#10;davy mcp list">📋 一鍵複製</button>
+          </div>
+          <div class="cmd-body"><pre><span class="cmd-comment"># 1. 透過 uv 安裝乾淨獨立的 windows-mcp 執行檔</span>
+uv tool install --python 3.12 --force windows-mcp
+
+<span class="cmd-comment"># 2. 以「安全硬化 + 預設停用」掛載至 Davy（拔除 PowerShell/Registry/FileSystem/Process）</span>
+davy mcp add windows-mcp --global --force --disabled --command "windows-mcp serve --exclude-tools PowerShell,Registry,FileSystem,Process"
+
+<span class="cmd-comment"># 3. 一次檢查所有 MCP 連線狀態</span>
+davy mcp list
+<span class="cmd-comment"># 正常輸出：</span>
+<span class="cmd-comment"># ✓ ado connected        (44 工具)</span>
+<span class="cmd-comment"># ✓ playwright connected (25 工具)</span>
+<span class="cmd-comment"># ✓ fetch connected      (1 工具)</span>
+<span class="cmd-comment"># ○ windows-mcp disabled (16 個安全硬化純 GUI 工具，備用待命)</span></pre></div>
+        </div>
+
+        <h3>2. 實測驗證的兩大 Windows 實務限制</h3>
+        <div class="grid-2">
+          <div class="info-card">
+            <h4><span class="tag tag-warn">限制 ①</span> 必須在「前景已解鎖桌面」執行</h4>
+            <p style="font-size:0.88rem;">
+              實測在背景無頭 CLI 執行 <code>Snapshot</code> 時，系統只能看到一個空的 <code>desktop</code> 節點（0 個視窗），但我們在互動實測確實已成功讀取螢幕解析度（<code>1920x1200</code> / <code>1.5x</code> DPI）與虛擬桌面。
+              因此使用 Computer Use <strong>務必在已登入解鎖的前景 Davy Desktop GUI 視窗中操作</strong>！
+            </p>
+          </div>
+          <div class="info-card">
+            <h4><span class="tag tag-danger">限制 ②</span> Windows UIPI 隔離與高風險確認</h4>
+            <p style="font-size:0.88rem;">
+              受 Windows <strong>UIPI（User Interface Privilege Isolation）</strong>安全機制保護，一般權限的代理人<strong>無法點擊「以系統管理員身分執行」的視窗或 UAC 提權彈窗</strong>。
+              同時任何敏感寫入操作仍應搭配 Davy 權限確認卡把關，用完立即在設定頁將 <code>windows-mcp</code> 切回 <code>Off</code>。
+            </p>
+          </div>
+        </div>
+
+        <div class="shot-grid">
+          <figure class="shot">
+            <div class="shot-thumb" data-lightbox-src="../../assets/screenshots/desktop-settings-sources.webp" data-lightbox-title="Settings → External sources 一鍵開關（desktop-settings-sources.webp）" data-lightbox-desc="平時設為 --disabled 的 windows-mcp 可在此處由 QA 同仁手動切為 On 啟用，操作完傳統桌面測試工具後再切回 Off。同時 Web search 欄位可填入公司內部 SearXNG 網址。">
+              <img src="../../assets/screenshots/desktop-settings-sources.webp" alt="Davy External sources 介面" />
+              <span class="shot-zoom-badge">🔍 點擊放大</span>
+            </div>
+            <figcaption>
+              <strong>按需開關 MCP 與設定 SearXNG（desktop-settings-sources.webp）</strong>
+              在 <code>MCP servers</code> 隨時切換 <code>windows-mcp</code> 的 <code>On / Off</code>；下方 <code>Web search</code> 可填公司內部 SearXNG。
+            </figcaption>
+          </figure>
+
+          <figure class="shot">
+            <div class="shot-thumb" data-lightbox-src="../../assets/screenshots/desktop-code-ask.webp" data-lightbox-title="高風險動作人工確認卡（desktop-code-ask.webp）" data-lightbox-desc="當自動化或指令觸及高風險動作時，Davy 會跳出確認卡讓工程師決定 Deny / Deny with feedback / Allow，守護最後一道安全紅線。">
+              <img src="../../assets/screenshots/desktop-code-ask.webp" alt="Davy 權限確認卡畫面" />
+              <span class="shot-zoom-badge">🔍 點擊放大</span>
+            </div>
+            <figcaption>
+              <strong>最後一道安全紅線（desktop-code-ask.webp）</strong>
+              無論使用哪種自動化外掛，高風險動作皆需保留人工審核確認，不讓代理人無人值守放飛。
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SECTION 5: HARDWARE/FW QA LAPTOP TROUBLESHOOTING
+      ========================================================= -->
+      <section id="sec-troubleshoot" class="section-card">
+        <div class="sec-header">
+          <span class="sec-badge">排錯室</span>
+          <div>
+            <h2>硬體 / 韌體 QA 筆電專屬踩坑排錯室（超實用！）</h2>
+            <p class="sec-sub">這兩顆地雷只在研發與驗證測試工程師的 Windows 筆電上出現，先看懂直接省下兩小時除錯時間</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="info-card" style="border-top: 4px solid var(--accent);">
+            <h4>💥 雷區 ① Intel System Debugger Python 衝突（<code>0xC0000142</code>）</h4>
+            <ul>
+              <li><strong>現象：</strong>在筆電直接執行 <code>uvx duckduckgo-mcp-server</code> 或其他 Python MCP 時瞬間閃退，回報 <code>0xC0000142</code>（<code>STATUS_DLL_INIT_FAILED</code>）。</li>
+              <li><strong>根因：</strong>硬體／韌體測試工程師筆電常預裝 <strong>Intel System Debugger</strong>（如 <code>C:\IntelSWTools\system_debugger\...\python310</code>），導致 <code>uvx</code> 誤抓該特製版 Python DLL 初始化失敗。</li>
+              <li><strong>完美解法：</strong>全部 Python MCP 一律改用 <strong><code>uv tool install --python 3.12 &lt;package&gt;</code></strong>！<code>uv</code> 會免 Admin 自動拉取乾淨隔離的 20MB CPython 3.12，直接編譯成獨立 <code>.exe</code> 放進 <code>%USERPROFILE%\.local\bin\</code>，啟動快 10 倍且徹底隔離衝突！</li>
+            </ul>
+          </div>
+
+          <div class="info-card" style="border-top: 4px solid var(--warn);">
+            <h4>💣 雷區 ② PowerShell 5.1 編輯 <code>davy.json</code> 寫入 UTF-8 BOM</h4>
+            <ul>
+              <li><strong>現象：</strong>手動用 Windows 內建 PowerShell 5.1 的 <code>Set-Content -Encoding UTF8</code> 修改 <code>%APPDATA%\davy\davy.json</code> 後，Davy 啟動讀取設定檔直接失敗。</li>
+              <li><strong>根因：</strong>PowerShell 5.1 的 <code>-Encoding UTF8</code> 預設會在檔案開頭偷塞入 <strong>UTF-8 BOM</strong> 位元組，破壞嚴格 JSON 解析。</li>
+              <li><strong>完美解法：</strong>新增或更新 MCP 一律使用官方 <code>davy mcp add ... --global --force</code> 指令管理，不要自己用 PowerShell 5.1 直接覆寫 <code>davy.json</code>（若非得程式寫入，必須採用無 BOM UTF-8）。</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SECTION 6: BACKUP OFFICE 365
+      ========================================================= -->
+      <section id="sec-o365" class="section-card">
+        <div class="sec-header">
+          <span class="sec-badge">Backup</span>
+          <div>
+            <h2>Backup 專區：Office 365（Outlook / Teams / SharePoint / OneDrive）</h2>
+            <p class="sec-sub">原生 O365 MCP 尚待 IT 提供企業應用程式註冊資訊，但 QA 團隊今天就能用本機同步夾零等待開工！</p>
+          </div>
+        </div>
+
+        <div class="callout callout-info" style="margin-top:0;">
+          <div class="callout-title">📦 目前狀態與零等待務實替代方案</div>
+          <p style="font-size:0.93rem;">
+            <strong>現況說明：</strong>原生 <code>o365</code> / M365 MCP 需要 IT 管理員核發企業 Entra ID <code>tenant</code> 與 <code>client_id</code> 註冊資訊，目前尚未取得，因此暫時歸入 <strong>Backup 候選項目</strong>。<br /><br />
+            <strong>短期零等待解法：</strong>如果你需要讓 Davy 分析放在 OneDrive 或團隊 SharePoint 上的測試報表、規格書或會議紀錄，
+            只要直接在 Windows 將該 <strong>OneDrive / SharePoint 文件庫同步成本機資料夾</strong>，接著在 Davy Desktop 點擊左側 <strong><code>Open folder…</code></strong> 選取該同步資料夾，
+            就能立刻讓 Davy 讀取裡面所有文件、交給 Docs 模式產出週報簡報，完全不用等 IT 開放 MCP！
+          </p>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           FOOTER: MODULE NAVIGATION & NEXT CHAPTER PREVIEW
+      ========================================================= -->
+      <section class="section-card" id="sec-next">
+        <div class="sec-header" style="margin-bottom:14px; padding-bottom:12px;">
+          <span class="sec-badge">課程導覽</span>
+          <div>
+            <h2>章節切換與下一章預告</h2>
+            <p class="sec-sub">Layer 2 外掛能力已全數打通，下一階段將把實測精華封裝成 QA 團隊專屬 Skills 大腦！</p>
+          </div>
+        </div>
+
+        <div class="next-grid">
+          <a class="next-card" href="./01-foundations.html">
+            <div>
+              <span class="tag tag-info">Module 01</span>
+              <h4>基礎原理科普</h4>
+              <p>回顧企業資安與沙盒機制、三大主力模型實測選型、Agent 迴圈、MCP/Skills 原理與心算迷思 Q&amp;A。</p>
+            </div>
+            <div class="next-status">點擊前往：./01-foundations.html</div>
+          </a>
+
+          <a class="next-card ready" href="./02-ado-and-cli.html">
+            <div>
+              <span class="tag tag-ok">← 上一章</span>
+              <h4>Module 02｜ADO MCP + Azure CLI</h4>
+              <p>回顧 Zero-PAT 單一登入、80/20 分工表、防誤觸瘦身版安裝指令與 PowerShell 撈 Test Run 附件腳本。</p>
+            </div>
+            <div class="next-status">點擊返回：./02-ado-and-cli.html</div>
+          </a>
+
+          <div class="next-card" data-module-slot="04-layer3-qa-skills">
+            <div>
+              <span class="tag tag-warn">下一章預告・待 Review 開工</span>
+              <h4>Module 04｜Layer 3 QA 專屬 Skills 大腦</h4>
+              <p>打包官方 <code>ffdc</code> 與自製 QA Skills（<code>qa-test-report</code>、<code>qa-bug-triage</code>、<code>qa-ado-log-fetcher</code> 等），讓同仁一鍵匯入標準 SOP！</p>
+            </div>
+            <div class="next-status">狀態：待 Layer 3 審查核准後建置</div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="page-footer">
+        Lenovo ISG QA / 驗證測試團隊內部訓練教材・Module 03 Browser、聯網文件與 Computer Use 實戰（所有數據與截圖均取自團隊 2026-12-01 實測專案紀錄）
+      </footer>
+    </main>
+  </div>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
+    <div class="lightbox-dialog">
+      <div class="lightbox-top">
+        <strong id="lbTitle">截圖預覽</strong>
+        <div class="lightbox-actions">
+          <button type="button" class="lb-btn" id="lbZoomWidth">⤢ 依視窗寬度展開</button>
+          <button type="button" class="lb-btn" id="lbPrev">← 上一張</button>
+          <button type="button" class="lb-btn" id="lbNext">下一張 →</button>
+          <button type="button" class="lb-btn" id="lbClose">✕ 關閉 (Esc)</button>
+        </div>
+      </div>
+      <div class="lightbox-body" id="lbBody">
+        <img id="lbImg" src="" alt="" />
+      </div>
+      <div class="lightbox-caption" id="lbCaption"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+
+      // 1. Light / Dark Theme Toggle (shared key across modules)
+      const themeToggle = document.getElementById("themeToggle");
+      function applyTheme(theme) {
+        root.setAttribute("data-theme", theme);
+        themeToggle.textContent = theme === "dark" ? "☀️ 亮色模式" : "🌙 暗色模式";
+        try { localStorage.setItem("davy-training-theme", theme); } catch (_) {}
+      }
+      try {
+        const saved = localStorage.getItem("davy-training-theme");
+        if (saved === "dark" || saved === "light") applyTheme(saved);
+      } catch (_) {}
+
+      themeToggle.addEventListener("click", function () {
+        const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        applyTheme(next);
+      });
+
+      // 2. Mobile Sidebar Drawer
+      const menuToggle = document.getElementById("menuToggle");
+      const sidebar = document.getElementById("sidebar");
+      menuToggle.addEventListener("click", function () {
+        const open = sidebar.classList.toggle("mobile-open");
+        menuToggle.setAttribute("aria-expanded", String(open));
+      });
+      sidebar.querySelectorAll(".nav-link").forEach(function (link) {
+        link.addEventListener("click", function () {
+          if (window.innerWidth <= 1060) {
+            sidebar.classList.remove("mobile-open");
+            menuToggle.setAttribute("aria-expanded", "false");
+          }
+        });
+      });
+
+      // 3. Reading Progress & Active Section Highlight
+      const readProgress = document.getElementById("readProgress");
+      const navLinks = Array.from(document.querySelectorAll(".nav-link"));
+      const sections = navLinks
+        .map(function (a) { return document.querySelector(a.getAttribute("href")); })
+        .filter(Boolean);
+
+      function updateScrollProgress() {
+        const doc = document.documentElement;
+        const max = doc.scrollHeight - window.innerHeight;
+        const pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+        readProgress.style.width = pct.toFixed(1) + "%";
+      }
+      window.addEventListener("scroll", updateScrollProgress, { passive: true });
+      updateScrollProgress();
+
+      if ("IntersectionObserver" in window && sections.length) {
+        const observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              const id = "#" + entry.target.id;
+              navLinks.forEach(function (a) {
+                a.classList.toggle("active", a.getAttribute("href") === id);
+              });
+            }
+          });
+        }, { rootMargin: "-20% 0px -65% 0px", threshold: 0.01 });
+        sections.forEach(function (sec) { observer.observe(sec); });
+      }
+
+      // 4. One-Click Copy Buttons (with file:// fallback)
+      document.querySelectorAll(".copy-btn").forEach(function (btn) {
+        const originalText = btn.textContent;
+        btn.addEventListener("click", function () {
+          const text = btn.getAttribute("data-copy") || "";
+          function markCopied() {
+            btn.textContent = "✓ 已複製";
+            btn.classList.add("copied");
+            setTimeout(function () {
+              btn.textContent = originalText;
+              btn.classList.remove("copied");
+            }, 1800);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(markCopied).catch(fallbackCopy);
+          } else {
+            fallbackCopy();
+          }
+          function fallbackCopy() {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand("copy"); } catch (_) {}
+            document.body.removeChild(ta);
+            markCopied();
+          }
+        });
+      });
+
+      // 5. Scoped Tab Groups
+      document.querySelectorAll(".tab-group").forEach(function (group) {
+        const btns = group.querySelectorAll(".tab-btn");
+        const panels = group.querySelectorAll(".tab-panel");
+        btns.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const targetId = btn.getAttribute("data-tab");
+            btns.forEach(function (b) { b.classList.remove("active"); });
+            panels.forEach(function (p) { p.classList.remove("active"); });
+            btn.classList.add("active");
+            const panel = group.querySelector("#" + targetId);
+            if (panel) panel.classList.add("active");
+          });
+        });
+      });
+
+      // 6. Screenshot Lightbox Gallery (with tall-image width-fit toggle)
+      const thumbs = Array.from(document.querySelectorAll(".shot-thumb"));
+      const lightbox = document.getElementById("lightbox");
+      const lbBody = document.getElementById("lbBody");
+      const lbImg = document.getElementById("lbImg");
+      const lbTitle = document.getElementById("lbTitle");
+      const lbCaption = document.getElementById("lbCaption");
+      const lbZoomWidth = document.getElementById("lbZoomWidth");
+      let currentIdx = 0;
+
+      function openLightbox(idx) {
+        if (!thumbs.length) return;
+        currentIdx = (idx + thumbs.length) % thumbs.length;
+        const el = thumbs[currentIdx];
+        const isTall = el.classList.contains("shot-tall");
+        lbBody.classList.toggle("zoom-width", isTall);
+        lbZoomWidth.classList.toggle("active", isTall);
+        lbImg.src = el.getAttribute("data-lightbox-src");
+        lbImg.alt = el.getAttribute("data-lightbox-title") || "";
+        lbTitle.textContent = (el.getAttribute("data-lightbox-title") || "截圖預覽") + "  (" + (currentIdx + 1) + " / " + thumbs.length + ")";
+        lbCaption.textContent = el.getAttribute("data-lightbox-desc") || "";
+        lightbox.classList.add("open");
+        document.body.style.overflow = "hidden";
+      }
+      function closeLightbox() {
+        lightbox.classList.remove("open");
+        document.body.style.overflow = "";
+      }
+
+      thumbs.forEach(function (el, idx) {
+        el.addEventListener("click", function () { openLightbox(idx); });
+      });
+      lbZoomWidth.addEventListener("click", function () {
+        const active = lbBody.classList.toggle("zoom-width");
+        lbZoomWidth.classList.toggle("active", active);
+      });
+      document.getElementById("lbClose").addEventListener("click", closeLightbox);
+      document.getElementById("lbPrev").addEventListener("click", function () { openLightbox(currentIdx - 1); });
+      document.getElementById("lbNext").addEventListener("click", function () { openLightbox(currentIdx + 1); });
+      lightbox.addEventListener("click", function (e) {
+        if (e.target === lightbox) closeLightbox();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (!lightbox.classList.contains("open")) return;
+        if (e.key === "Escape") closeLightbox();
+        if (e.key === "ArrowLeft") openLightbox(currentIdx - 1);
+        if (e.key === "ArrowRight") openLightbox(currentIdx + 1);
+      });
+    })();
+  </script>
+</body>
+</html>

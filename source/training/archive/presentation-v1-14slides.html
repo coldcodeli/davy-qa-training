@@ -1,0 +1,2661 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lenovo ISG QA × Davy AI 實戰導入｜30 分鐘主講簡報</title>
+  <style>
+    :root {
+      --red: #E2231A;
+      --red-dark: #B81C15;
+      --red-soft: rgba(226, 35, 26, 0.09);
+      --red-border: rgba(226, 35, 26, 0.30);
+
+      --stage-bg: #E8EBF0;
+      --slide-bg: #FFFFFF;
+      --surface: #F7F8FA;
+      --surface-2: #EFF2F6;
+      --hud-bg: rgba(255, 255, 255, 0.94);
+      --border: #DFE3EA;
+      --border-strong: #C8CFD9;
+
+      --text: #15181E;
+      --text-2: #434B59;
+      --muted: #6A7384;
+
+      --code-bg: #151921;
+      --code-text: #EDF1F7;
+      --inline-code-bg: #ECEFF5;
+      --inline-code-text: #C41E17;
+
+      --ok: #137333;
+      --ok-bg: rgba(19, 115, 51, 0.10);
+      --ok-border: rgba(19, 115, 51, 0.30);
+      --warn: #B06000;
+      --warn-bg: rgba(176, 96, 0, 0.11);
+      --warn-border: rgba(176, 96, 0, 0.32);
+      --info: #1A5FB4;
+      --info-bg: rgba(26, 95, 180, 0.10);
+      --info-border: rgba(26, 95, 180, 0.30);
+
+      --shadow-slide: 0 20px 56px rgba(15, 20, 30, 0.16), 0 2px 8px rgba(15, 20, 30, 0.08);
+      --shadow-card: 0 4px 14px rgba(15, 20, 30, 0.06);
+      --shadow-modal: 0 28px 72px rgba(10, 14, 22, 0.32);
+
+      --font-sans: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-mono: "Cascadia Code", "JetBrains Mono", Consolas, ui-monospace, SFMono-Regular, monospace;
+
+      --hud-h: 52px;
+      --notes-h: 174px;
+    }
+
+    html[data-theme="dark"] {
+      --stage-bg: #0A0C10;
+      --slide-bg: #141821;
+      --surface: #1B202C;
+      --surface-2: #232A38;
+      --hud-bg: rgba(20, 24, 33, 0.94);
+      --border: #2B3242;
+      --border-strong: #3B4459;
+
+      --text: #F0F3F8;
+      --text-2: #BCC4D4;
+      --muted: #8A94A8;
+
+      --code-bg: #0B0E14;
+      --code-text: #E9EEF6;
+      --inline-code-bg: #252C3B;
+      --inline-code-text: #FF827A;
+
+      --ok: #5FD38D;
+      --ok-bg: rgba(95, 211, 141, 0.13);
+      --ok-border: rgba(95, 211, 141, 0.36);
+      --warn: #F7B955;
+      --warn-bg: rgba(247, 185, 85, 0.14);
+      --warn-border: rgba(247, 185, 85, 0.38);
+      --info: #78B4FF;
+      --info-bg: rgba(120, 180, 255, 0.14);
+      --info-border: rgba(120, 180, 255, 0.36);
+
+      --red-soft: rgba(226, 35, 26, 0.18);
+      --red-border: rgba(226, 35, 26, 0.48);
+
+      --shadow-slide: 0 24px 64px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.05);
+      --shadow-card: 0 6px 18px rgba(0, 0, 0, 0.32);
+      --shadow-modal: 0 32px 84px rgba(0, 0, 0, 0.72);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--stage-bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: var(--inline-code-bg);
+      color: var(--inline-code-text);
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+
+    /* ================= TOP HUD ================= */
+    .hud {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--hud-h);
+      background: var(--hud-bg);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      gap: 12px;
+      z-index: 100;
+      user-select: none;
+    }
+    .hud-progress {
+      position: absolute;
+      left: 0; bottom: -1px;
+      height: 3px;
+      background: var(--red);
+      transition: width 0.25s ease;
+    }
+    .hud-left, .hud-center, .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .hud-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: 0.2px;
+      color: var(--text);
+    }
+    .hud-brand-tag {
+      background: var(--red);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 4px;
+      letter-spacing: 0.6px;
+    }
+    .hud-counter {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-2);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      min-width: 74px;
+      text-align: center;
+    }
+    .hud-timer {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 10px 3px 12px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-2);
+    }
+    .hud-timer.warn { color: var(--warn); border-color: var(--warn-border); background: var(--warn-bg); }
+    .hud-timer.over { color: var(--red); border-color: var(--red-border); background: var(--red-soft); }
+    .timer-btn {
+      border: none;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      font-size: 13px;
+      padding: 2px 4px;
+      border-radius: 4px;
+      line-height: 1;
+    }
+    .timer-btn:hover { background: var(--surface-2); }
+
+    .hud-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .hud-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-2);
+    }
+    .hud-btn.active {
+      border-color: var(--red);
+      color: var(--red);
+      background: var(--red-soft);
+    }
+    .hud-btn-cta {
+      background: var(--red);
+      border-color: var(--red);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(226, 35, 26, 0.28);
+    }
+    .hud-btn-cta:hover {
+      background: var(--red-dark);
+      border-color: var(--red-dark);
+      color: #fff;
+    }
+    .kbd-hint {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      opacity: 0.72;
+      padding: 1px 4px;
+      border-radius: 4px;
+      background: rgba(128, 128, 128, 0.16);
+    }
+    .hud-btn-cta .kbd-hint { background: rgba(255, 255, 255, 0.22); opacity: 0.95; }
+
+    /* ================= 16:9 STAGE ================= */
+    .stage-wrap {
+      position: fixed;
+      top: var(--hud-h);
+      left: 0; right: 0; bottom: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 48px;
+      transition: bottom 0.22s ease;
+    }
+    body.notes-open .stage-wrap {
+      bottom: var(--notes-h);
+    }
+    .stage-scaler {
+      position: relative;
+      width: 1280px;
+      height: 720px;
+      transform-origin: center center;
+      flex-shrink: 0;
+    }
+    .nav-arrow {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 38px;
+      height: 64px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--hud-bg);
+      color: var(--text-2);
+      font-size: 24px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 80;
+      opacity: 0.45;
+      transition: all 0.18s ease;
+    }
+    .nav-arrow:hover { opacity: 1; border-color: var(--red); color: var(--red); }
+    .nav-arrow:disabled { opacity: 0.12; cursor: default; pointer-events: none; }
+    .nav-prev { left: 8px; }
+    .nav-next { right: 8px; }
+
+    /* ================= SLIDE CANVAS (1280x720) ================= */
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: 1280px;
+      height: 720px;
+      background: var(--slide-bg);
+      border-radius: 16px;
+      box-shadow: var(--shadow-slide);
+      padding: 36px 52px 26px 52px;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .slide.active {
+      display: flex;
+      animation: slideIn 0.22s ease;
+    }
+    @keyframes slideIn {
+      from { opacity: 0.35; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .slide::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, var(--red) 0%, #FF4D43 32%, transparent 100%);
+    }
+
+    .slide-header {
+      margin-bottom: 18px;
+      flex-shrink: 0;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: var(--red);
+      margin-bottom: 5px;
+    }
+    .eyebrow-pill {
+      background: var(--red-soft);
+      border: 1px solid var(--red-border);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+    .slide-title {
+      margin: 0;
+      font-size: 33px;
+      font-weight: 800;
+      line-height: 1.22;
+      color: var(--text);
+      letter-spacing: -0.3px;
+    }
+    .slide-sub {
+      margin: 5px 0 0;
+      font-size: 15.5px;
+      color: var(--text-2);
+      line-height: 1.4;
+    }
+
+    .slide-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .slide-foot {
+      margin-top: 12px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .slide-foot strong { color: var(--text-2); }
+
+    /* ================= LAYOUT UTILITIES ================= */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; flex: 1; min-height: 0; }
+    .grid-2-wide-left { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 22px; flex: 1; min-height: 0; }
+    .grid-2-wide-right { display: grid; grid-template-columns: 0.86fr 1.14fr; gap: 22px; flex: 1; min-height: 0; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .grid-2x2 { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 16px; flex: 1; min-height: 0; }
+    .col-stack { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .card-red { border-color: var(--red-border); background: linear-gradient(180deg, var(--red-soft) 0%, var(--surface) 48%); }
+    .card-ok  { border-color: var(--ok-border);  background: linear-gradient(180deg, var(--ok-bg) 0%, var(--surface) 48%); }
+    .card-info { border-color: var(--info-border); background: linear-gradient(180deg, var(--info-bg) 0%, var(--surface) 48%); }
+    .card-warn { border-color: var(--warn-border); background: linear-gradient(180deg, var(--warn-bg) 0%, var(--surface) 48%); }
+
+    .card-title {
+      margin: 0 0 8px;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge-red  { background: var(--red-soft); color: var(--red); border: 1px solid var(--red-border); }
+    .badge-ok   { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok-border); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-border); }
+    .badge-info { background: var(--info-bg); color: var(--info); border: 1px solid var(--info-border); }
+    .badge-neutral { background: var(--surface-2); color: var(--text-2); border: 1px solid var(--border); }
+
+    .bullet-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .bullet-list li {
+      position: relative;
+      padding-left: 20px;
+      font-size: 15px;
+      line-height: 1.48;
+      color: var(--text-2);
+    }
+    .bullet-list li::before {
+      content: "▸";
+      position: absolute;
+      left: 2px;
+      top: 0;
+      color: var(--red);
+      font-weight: 800;
+    }
+    .bullet-list li strong { color: var(--text); }
+
+    .callout-bar {
+      padding: 12px 18px;
+      border-radius: 11px;
+      border-left: 4px solid var(--red);
+      background: var(--red-soft);
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.52;
+      color: var(--text);
+      display: block;
+      flex-shrink: 0;
+    }
+    .callout-bar.info { border-left-color: var(--info); background: var(--info-bg); }
+    .callout-bar.ok   { border-left-color: var(--ok); background: var(--ok-bg); }
+
+    /* ================= SCREENSHOT FRAME + ZOOM ================= */
+    .shot-card {
+      position: relative;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      overflow: hidden;
+      cursor: zoom-in;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      flex: 1;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .shot-card:hover { border-color: var(--red); }
+    .shot-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+      min-height: 0;
+      flex: 1;
+    }
+    .shot-card.contain img { object-fit: contain; background: #0D1017; }
+    .shot-cap {
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-2);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .shot-zoom-tag {
+      font-size: 11px;
+      color: var(--red);
+      font-weight: 800;
+    }
+
+    /* ================= COVER SLIDE (S01) ================= */
+    .slide-cover {
+      padding: 46px 56px 32px 56px;
+      background:
+        radial-gradient(circle at 88% 18%, rgba(226, 35, 26, 0.13) 0%, transparent 44%),
+        radial-gradient(circle at 12% 88%, rgba(26, 95, 180, 0.08) 0%, transparent 40%),
+        var(--slide-bg);
+    }
+    .cover-grid {
+      display: grid;
+      grid-template-columns: 1.28fr 0.72fr;
+      gap: 36px;
+      flex: 1;
+      align-items: center;
+    }
+    .cover-logo-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .brand-mark { height: 48px; width: auto; display: block; }
+    html[data-theme="light"] .mark-dark { display: none; }
+    html[data-theme="dark"] .mark-light { display: none; }
+
+    .cover-h1 {
+      margin: 0 0 14px;
+      font-size: 46px;
+      font-weight: 900;
+      line-height: 1.15;
+      letter-spacing: -0.6px;
+      color: var(--text);
+    }
+    .cover-h1 span { color: var(--red); }
+    .cover-sub {
+      margin: 0 0 24px;
+      font-size: 19px;
+      line-height: 1.5;
+      color: var(--text-2);
+    }
+    .cover-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 26px;
+    }
+    .cover-badge {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 800;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+    }
+    .cover-badge.red { background: var(--red); border-color: var(--red); color: #fff; }
+    .cover-meta {
+      font-size: 14px;
+      color: var(--muted);
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .cover-meta strong { color: var(--text-2); }
+
+    .agenda-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 24px;
+      box-shadow: var(--shadow-card);
+    }
+    .agenda-box h3 {
+      margin: 0 0 16px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--red);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    .agenda-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 11px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+    .agenda-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .agenda-num {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 800;
+      color: #fff;
+      background: var(--red);
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .agenda-text strong { display: block; font-size: 15px; color: var(--text); margin-bottom: 2px; }
+    .agenda-text span { font-size: 13px; color: var(--muted); }
+
+    /* ================= BENCHMARK BARS (S05) ================= */
+    .bench-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 13px 16px;
+      border-radius: 11px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .bench-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .bench-name {
+      font-family: var(--font-mono);
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .bench-time {
+      font-family: var(--font-mono);
+      font-size: 17px;
+      font-weight: 900;
+    }
+    .bench-track {
+      height: 16px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bench-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+    .bench-meta {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--text-2);
+    }
+
+    /* ================= MATH HALLUCINATION COMPARE (S06) ================= */
+    .vs-grid {
+      display: grid;
+      grid-template-columns: 1fr 64px 1fr;
+      gap: 12px;
+      align-items: stretch;
+      flex: 1;
+      min-height: 0;
+    }
+    .vs-circle {
+      align-self: center;
+      justify-self: center;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--text);
+      color: var(--slide-bg);
+      font-weight: 900;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .kpi-big {
+      font-family: var(--font-mono);
+      font-size: 54px;
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -1.5px;
+      margin: 10px 0 6px;
+    }
+    .kpi-frac {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    /* ================= COMPACT TABLE (S09) ================= */
+    .clean-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14.5px;
+      background: var(--surface);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .clean-table th {
+      text-align: left;
+      padding: 10px 14px;
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 800;
+      border-bottom: 1px solid var(--border);
+      font-size: 13.5px;
+    }
+    .clean-table td {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-2);
+      vertical-align: middle;
+    }
+    .clean-table tr:last-child td { border-bottom: none; }
+    .clean-table td strong { color: var(--text); }
+
+    /* ================= DEMO PROMPT & SAFETY NET (S10, S11) ================= */
+    .prompt-box {
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: 11px;
+      padding: 13px 15px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .prompt-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #9BA7BC;
+    }
+    .prompt-text {
+      font-size: 13.8px;
+      line-height: 1.5;
+      color: #F4F7FC;
+      font-family: var(--font-sans);
+      margin: 0;
+    }
+    .copy-btn {
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.09);
+      color: #fff;
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .copy-btn:hover { background: var(--red); border-color: var(--red); }
+    .copy-btn.copied { background: #137333; border-color: #137333; }
+
+    .toggle-tabs {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 4px;
+      margin-bottom: 10px;
+      align-self: flex-start;
+    }
+    .toggle-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-2);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 6px 13px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .toggle-tab.active {
+      background: var(--red);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(226, 35, 26, 0.28);
+    }
+    .panel-view { display: none; flex-direction: column; gap: 10px; flex: 1; min-height: 0; }
+    .panel-view.active { display: flex; }
+
+    /* ================= ACTION HUB (S14) ================= */
+    .cta-hero {
+      background: linear-gradient(120deg, #B81C15 0%, #E2231A 58%, #F04B42 100%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 26px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      box-shadow: 0 12px 30px rgba(226, 35, 26, 0.28);
+    }
+    .cta-hero h3 { margin: 0 0 6px; font-size: 25px; font-weight: 900; }
+    .cta-hero p { margin: 0; font-size: 15px; opacity: 0.94; line-height: 1.45; }
+    .cta-hero-btn {
+      background: #fff;
+      color: var(--red-dark);
+      border: none;
+      border-radius: 11px;
+      padding: 15px 24px;
+      font-family: var(--font-sans);
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+      transition: transform 0.15s ease;
+    }
+    .cta-hero-btn:hover { transform: translateY(-2px); }
+
+    .handbook-link {
+      text-decoration: none;
+      color: inherit;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: all 0.16s ease;
+    }
+    .handbook-link:hover {
+      border-color: var(--red);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-card);
+    }
+    .handbook-link h4 { margin: 4px 0 4px; font-size: 17px; font-weight: 800; color: var(--text); }
+    .handbook-link p { margin: 0; font-size: 13.5px; color: var(--text-2); line-height: 1.45; }
+    .handbook-go { font-size: 13px; font-weight: 800; color: var(--red); }
+
+    /* ================= SPEAKER NOTES DRAWER ================= */
+    .notes-drawer {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      height: var(--notes-h);
+      background: var(--hud-bg);
+      border-top: 2px solid var(--red);
+      backdrop-filter: blur(12px);
+      transform: translateY(100%);
+      transition: transform 0.22s ease;
+      z-index: 95;
+      display: flex;
+      flex-direction: column;
+    }
+    body.notes-open .notes-drawer { transform: translateY(0); }
+    .notes-head {
+      padding: 8px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .notes-body {
+      padding: 10px 24px 14px;
+      overflow-y: auto;
+      font-size: 14.5px;
+      line-height: 1.62;
+      color: var(--text-2);
+    }
+    .notes-body ul { margin: 0; padding-left: 20px; }
+    .notes-body li { margin-bottom: 4px; }
+    .notes-body strong { color: var(--text); }
+
+    /* ================= MODALS (GRID / CHEATSHEET / LIGHTBOX) ================= */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 13, 20, 0.72);
+      backdrop-filter: blur(6px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .overlay.open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 1120px;
+      max-height: 90vh;
+      background: var(--slide-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow-modal);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-head {
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      flex-shrink: 0;
+    }
+    .modal-head h2 { margin: 0; font-size: 20px; font-weight: 900; color: var(--text); }
+    .modal-body {
+      padding: 20px 24px 28px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    /* Slide Grid Overview */
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 14px;
+    }
+    .ov-card {
+      text-align: left;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 11px;
+      padding: 14px 15px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      font-family: var(--font-sans);
+    }
+    .ov-card:hover { border-color: var(--red); transform: translateY(-2px); }
+    .ov-card.current { border-color: var(--red); background: var(--red-soft); }
+    .ov-num { font-family: var(--font-mono); font-size: 12px; font-weight: 800; color: var(--red); margin-bottom: 4px; }
+    .ov-title { font-size: 14.5px; font-weight: 800; color: var(--text); margin-bottom: 4px; line-height: 1.35; }
+    .ov-meta { font-size: 12px; color: var(--muted); }
+
+    /* Take-Home Setup Cheat Sheet */
+    .stage-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .stage-tab {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-2);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 800;
+      padding: 7px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .stage-tab:hover { border-color: var(--red); color: var(--red); }
+    .stage-tab.active { background: var(--red); border-color: var(--red); color: #fff; }
+
+    .cs-stage {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 18px 22px;
+      margin-bottom: 16px;
+    }
+    .cs-stage.hidden { display: none; }
+    .cs-stage h3 {
+      margin: 0 0 10px;
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cs-stage p, .cs-stage li {
+      font-size: 14.2px;
+      line-height: 1.58;
+      color: var(--text-2);
+    }
+    .cs-stage strong { color: var(--text); }
+    .cs-code-wrap {
+      background: var(--code-bg);
+      border-radius: 10px;
+      margin: 10px 0 12px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .cs-code-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 12px;
+      background: rgba(255, 255, 255, 0.05);
+      font-size: 12px;
+      font-weight: 700;
+      color: #9BA7BC;
+    }
+    .cs-code-wrap pre {
+      margin: 0;
+      padding: 11px 14px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 12.8px;
+      line-height: 1.55;
+      color: var(--code-text);
+    }
+    .cs-alert {
+      padding: 10px 14px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      margin: 10px 0;
+      border-left: 4px solid var(--warn);
+      background: var(--warn-bg);
+      color: var(--text);
+    }
+    .cs-alert.red { border-left-color: var(--red); background: var(--red-soft); }
+    .cs-alert.info { border-left-color: var(--info); background: var(--info-bg); }
+    .cs-trouble-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .cs-trouble-item {
+      background: var(--slide-bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 11px 13px;
+      font-size: 13.2px;
+      line-height: 1.48;
+      color: var(--text-2);
+    }
+    .cs-trouble-item strong { display: block; color: var(--red); margin-bottom: 3px; }
+
+    /* Lightbox */
+    .lightbox-box {
+      max-width: 92vw;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .lightbox-box img {
+      max-width: 90vw;
+      max-height: 82vh;
+      border-radius: 12px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: #0D1017;
+    }
+    .lightbox-cap {
+      color: #F0F3F8;
+      font-size: 14px;
+      font-weight: 700;
+      background: rgba(20, 24, 33, 0.88);
+      padding: 6px 16px;
+      border-radius: 999px;
+    }
+
+    /* ================= PRINT CHEAT SHEET ================= */
+    @media print {
+      html, body { height: auto !important; overflow: visible !important; background: #fff !important; color: #111 !important; }
+      .hud, .stage-wrap, .nav-arrow, .notes-drawer, #overviewModal, #lightboxModal { display: none !important; }
+      #cheatsheetModal {
+        position: static !important;
+        display: block !important;
+        background: #fff !important;
+        padding: 0 !important;
+      }
+      #cheatsheetModal .modal-box {
+        max-width: 100% !important;
+        max-height: none !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      #cheatsheetModal .modal-head .hud-btn, .stage-tabs, .copy-btn { display: none !important; }
+      .cs-stage { display: block !important; break-inside: avoid; border-color: #ccc !important; }
+      .cs-code-wrap { background: #f4f5f7 !important; border: 1px solid #ccc !important; }
+      .cs-code-wrap pre { color: #111 !important; white-space: pre-wrap; word-break: break-all; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= TOP PRESENTER HUD ================= -->
+  <header class="hud">
+    <div class="hud-left">
+      <div class="hud-brand">
+        <span class="hud-brand-tag">LENOVO ISG QA</span>
+        <span>Davy AI 實戰導入</span>
+      </div>
+      <span class="hud-counter" id="slideCounter">01 / 14</span>
+    </div>
+
+    <div class="hud-center">
+      <div class="hud-timer" id="timerBox" title="30 分鐘主講計時器">
+        <span>⏱</span>
+        <span id="timerDisplay">00:00 / 30:00</span>
+        <button class="timer-btn" id="timerToggle" title="開始 / 暫停">▶</button>
+        <button class="timer-btn" id="timerReset" title="歸零">↺</button>
+      </div>
+    </div>
+
+    <div class="hud-right">
+      <button class="hud-btn" id="notesBtn" title="切換講者備忘稿 (N 或 S)">🗒️ 備忘稿 <span class="kbd-hint">N</span></button>
+      <button class="hud-btn" id="gridBtn" title="投影片總覽 (G)">⊞ 總覽 <span class="kbd-hint">G</span></button>
+      <button class="hud-btn" id="themeBtn" title="切換深色 / 淺色主題">🌙 深色</button>
+      <button class="hud-btn" id="fsBtn" title="全螢幕 (F)">⛶ <span class="kbd-hint">F</span></button>
+      <button class="hud-btn hud-btn-cta" id="cheatBtn" title="開啟課後自助安裝手冊 (C)">📋 課後自助安裝手冊 <span class="kbd-hint">C</span></button>
+    </div>
+    <div class="hud-progress" id="hudProgress" style="width: 7.14%"></div>
+  </header>
+
+  <!-- ================= SIDE ARROWS ================= -->
+  <button class="nav-arrow nav-prev" id="prevBtn" aria-label="上一頁">‹</button>
+  <button class="nav-arrow nav-next" id="nextBtn" aria-label="下一頁">›</button>
+
+  <!-- ================= 16:9 SLIDE STAGE ================= -->
+  <main class="stage-wrap" id="stageWrap">
+    <div class="stage-scaler" id="stageScaler">
+
+      <!-- ==================== SLIDE 01: COVER ==================== -->
+      <section class="slide slide-cover active" data-title="封面｜Lenovo ISG QA × Davy AI 實戰導入" data-min="1">
+        <div class="cover-grid">
+          <div>
+            <div class="cover-logo-row">
+              <img class="brand-mark mark-light" src="../assets/screenshots/davy-mark-light.png" alt="Davy Logo" />
+              <img class="brand-mark mark-dark" src="../assets/screenshots/davy-mark-dark.png" alt="Davy Logo" />
+              <span class="badge badge-red">30 分鐘實戰精華版</span>
+            </div>
+            <h1 class="cover-h1">Lenovo ISG QA<br/><span>× Davy AI</span> 實戰導入</h1>
+            <p class="cover-sub">免申請帳號、免 Admin 權限——從開箱原生 Jira / Confluence / Lenovo 報告，到 ADO Test Plan 撈 Log 與自動化實測全解析。</p>
+            <div class="cover-badges">
+              <span class="cover-badge red">✓ 公司內網合規</span>
+              <span class="cover-badge">✓ 免 Admin 權限</span>
+              <span class="cover-badge">✓ 雙 Live Demo 實機演練</span>
+              <span class="cover-badge">✓ 附 6 階段課後自助安裝手冊</span>
+            </div>
+            <div class="cover-meta">
+              <span><strong>場次：</strong>ISG QA 團隊內部導入分享</span>
+              <span><strong>實測驗證：</strong>Windows 11（免 Admin）全鏈路實測</span>
+            </div>
+          </div>
+
+          <div class="agenda-box">
+            <h3>30-Minute Agenda</h3>
+            <div class="agenda-item">
+              <div class="agenda-num">01</div>
+              <div class="agenda-text">
+                <strong>核心原理與選型心法 (11 min)</strong>
+                <span>內網安全、Docs/Code 雙模式、3 模型實測、絕不心算鐵則</span>
+              </div>
+            </div>
+            <div class="agenda-item">
+              <div class="agenda-num">02</div>
+              <div class="agenda-text">
+                <strong>Layer 1 原生能力 (4 min)</strong>
+                <span>免外掛先解 60% 痛點：Jira / Confluence / Lenovo 模板</span>
+              </div>
+            </div>
+            <div class="agenda-item">
+              <div class="agenda-num">03</div>
+              <div class="agenda-text">
+                <strong>Layer 2 雙 Live Demo (10 min)</strong>
+                <span>ADO Plan 3305431 追異常 + Playwright 截圖 / Fetch 讀規格</span>
+              </div>
+            </div>
+            <div class="agenda-item">
+              <div class="agenda-num">04</div>
+              <div class="agenda-text">
+                <strong>4 大避雷 &amp; 回座位立刻開工 (5 min)</strong>
+                <span>硬體 QA 筆電踩坑解方 + 6 階段自助安裝手冊</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span><strong>Lenovo ISG QA</strong> · Davy AI 內部訓練簡報</span>
+          <span>快捷鍵：<code>→</code> 下一頁 · <code>N</code> 備忘稿 · <code>G</code> 總覽 · <code>C</code> 課後安裝手冊</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 02: WHY DAVY ==================== -->
+      <section class="slide" data-title="Why Davy? 內網合規與資安架構" data-min="2">
+        <div class="slide-header">
+          <div class="eyebrow"><span class="eyebrow-pill">01 · WHY DAVY</span> 企業合規底線</div>
+          <h2 class="slide-title">為什麼用 Davy？而不是外部公開 AI</h2>
+          <p class="slide-sub">QA 手上的 BMC Log、BIOS 規格與未發布機種資料絕不能外流——Davy 把整條 AI 管線留在公司內網。</p>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-2-wide-left">
+            <div class="col-stack">
+              <div class="card" style="border-color: var(--border-strong);">
+                <div class="card-title">❌ 外部公開 AI（ChatGPT / 公開網頁版）</div>
+                <ul class="bullet-list">
+                  <li><strong>機密外洩風險：</strong>貼入未上市伺服器 Log、Bug 截圖即違反資安規範。</li>
+                  <li><strong>帳密難管理：</strong>各自買帳號、API Key 明文散落各處。</li>
+                  <li><strong>無法直連內網：</strong>進不去公司內網 Jira、Confluence、ADO 或本機檔案。</li>
+                </ul>
+              </div>
+              <div class="card card-red" style="flex:1;">
+                <div class="card-title">✅ Lenovo Davy（內網專屬 AI 平台）</div>
+                <ul class="bullet-list">
+                  <li><strong>全程走 DavyAPI Gateway：</strong>零資料外流，<strong>首次開啟免申請帳號</strong>即自動接通。</li>
+                  <li><strong>本機 AES-256-GCM 憑證保險箱：</strong>所有 Token 鎖在 <code>vault.json</code>，與設定檔 <code>davy.json</code> 分離。</li>
+                  <li><strong>內建 <code>&lt;untrusted&gt;</code> 防注入標籤：</strong>外部工單/Log 自動隔離，防惡意 Prompt Injection 劫持操作。</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="card" style="justify-content:center; align-items:center; padding:16px;">
+              <div style="font-size:13px; font-weight:800; color:var(--muted); margin-bottom:10px; align-self:flex-start;">Davy 內網安全資料流架構圖</div>
+              <svg viewBox="0 0 460 390" width="100%" height="100%" style="max-height:390px;" aria-label="Davy 內網安全架構圖">
+                <defs>
+                  <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#E2231A"/>
+                  </marker>
+                  <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#1A5FB4"/>
+                  </marker>
+                </defs>
+                <!-- Intranet boundary -->
+                <rect x="8" y="8" width="444" height="374" rx="16" fill="none" stroke="#E2231A" stroke-width="2" stroke-dasharray="7 5" opacity="0.65"/>
+                <text x="24" y="31" font-size="12" font-weight="800" fill="#E2231A">LENOVO 企業內網邊界（資料不出外網）</text>
+
+                <!-- QA Laptop -->
+                <rect x="26" y="48" width="408" height="104" rx="12" fill="var(--slide-bg)" stroke="var(--border-strong)" stroke-width="1.5"/>
+                <text x="42" y="72" font-size="14" font-weight="800" fill="var(--text)">💻 QA 筆電本機（免 Admin）</text>
+                <rect x="42" y="84" width="176" height="54" rx="8" fill="var(--red-soft)" stroke="#E2231A" stroke-width="1.2"/>
+                <text x="54" y="106" font-size="13" font-weight="800" fill="var(--text)">Davy Desktop / CLI</text>
+                <text x="54" y="125" font-size="11.5" fill="var(--text-2)">共用 davy.json + davy.db</text>
+
+                <rect x="234" y="84" width="184" height="54" rx="8" fill="var(--ok-bg)" stroke="#137333" stroke-width="1.2"/>
+                <text x="246" y="106" font-size="13" font-weight="800" fill="var(--text)">🔐 vault.json 保險箱</text>
+                <text x="246" y="125" font-size="11.5" fill="var(--text-2)">AES-256-GCM 加密存憑證</text>
+
+                <!-- Arrows down -->
+                <line x1="130" y1="152" x2="130" y2="196" stroke="#E2231A" stroke-width="2.5" marker-end="url(#arrRed)"/>
+                <line x1="326" y1="152" x2="326" y2="196" stroke="#1A5FB4" stroke-width="2.5" marker-end="url(#arrBlue)"/>
+
+                <!-- Gateway -->
+                <rect x="26" y="200" width="204" height="78" rx="12" fill="#E2231A"/>
+                <text x="42" y="227" font-size="14" font-weight="800" fill="#FFFFFF">🏛️ DavyAPI Gateway</text>
+                <text x="42" y="247" font-size="11.5" fill="rgba(255,255,255,0.92)">Mistral / Nemotron / Laguna</text>
+                <text x="42" y="264" font-size="11.5" fill="rgba(255,255,255,0.92)">內網託管模型 · 零外洩</text>
+
+                <!-- Untrusted shield -->
+                <rect x="244" y="200" width="190" height="78" rx="12" fill="var(--info-bg)" stroke="#1A5FB4" stroke-width="1.5"/>
+                <text x="258" y="226" font-size="13.5" font-weight="800" fill="var(--text)">🛡️ &lt;untrusted&gt; 隔離層</text>
+                <text x="258" y="246" font-size="11.5" fill="var(--text-2)">Jira / Confluence / ADO /</text>
+                <text x="258" y="263" font-size="11.5" fill="var(--text-2)">Web 內容自動標記防注入</text>
+
+                <!-- Bottom enterprise systems -->
+                <line x1="339" y1="278" x2="339" y2="310" stroke="#1A5FB4" stroke-width="2" marker-end="url(#arrBlue)"/>
+                <rect x="26" y="314" width="408" height="52" rx="10" fill="var(--surface-2)" stroke="var(--border-strong)"/>
+                <text x="230" y="345" text-anchor="middle" font-size="11.8" font-weight="800" fill="var(--text)">Jira 內網 · Confluence Cloud · Azure DevOps (Zero-PAT) · 本機 Log</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-foot">
+          <span><strong>關鍵記憶：</strong>設定放 <code>%APPDATA%\davy\davy.json</code>，機密鎖在 <code>%LOCALAPPDATA%\davy\vault.json</code></span>
+          <span>02 / 14</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 03: DOCS VS CODE ==================== -->
+      <section class="slide" data-title="Davy Desktop 雙工作區：Docs vs Code" data-min="2">
+        <div class="slide-header">
+          <div class="eyebrow"><span class="eyebrow-pill">02 · WORKSPACES</span> 3 分鐘認識介面</div>
+          <h2 class="slide-title">Davy Desktop 雙工作區：寫報告切 Docs，查 Log 用 Code</h2>
+          <p class="slide-sub">實測確認兩者工具權限不同——切換對的工作區，才能呼叫 Word / PPT / Excel 與 Lenovo 官方模板。</p>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card card-red" style="gap:10px;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div class="card-title" style="margin:0;">📄 Docs 工作區（文件與簡報產出）</div>
+                <span class="badge badge-red">內建 Lenovo 模板</span>
+              </div>
+              <ul class="bullet-list">
+                <li><strong>獨佔 Office 工具：</strong>僅 Docs 模式開放 Word / PPT / Excel（<code>create_document/presentation/spreadsheet</code>）。</li>
+                <li><strong>左右雙欄 Canvas：</strong>左邊對話修正，右邊即時預覽紅黑簡報與試算表公式。</li>
+              </ul>
+              <div class="shot-card" data-lightbox="../assets/screenshots/desktop-docs-deck.webp" data-caption="Docs 工作區：左邊對話修改、右邊即時預覽 Lenovo 紅黑簡報與備忘稿">
+                <img src="../assets/screenshots/desktop-docs-deck.webp" alt="Davy Docs Deck" />
+                <div class="shot-cap"><span>Docs 模式即時產出 Lenovo 簡報</span><span class="shot-zoom-tag">🔍 點擊放大</span></div>
+              </div>
+            </div>
+
+            <div class="card card-info" style="gap:10px;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div class="card-title" style="margin:0;">💻 Code 工作區（Log 與自動化腳本）</div>
+                <span class="badge badge-info">支援 Child Agents</span>
+              </div>
+              <ul class="bullet-list">
+                <li><strong>貼近專案目錄：</strong>讀取本機萬行 Log、寫 Python/PowerShell 腳本、呼叫 MCP 與 CLI。</li>
+                <li><strong>工具差異提醒：</strong>Code 模式只開 HTML 報告，不含 Word/PPT/Excel 產出器。</li>
+              </ul>
+              <div class="shot-card" data-lightbox="../assets/screenshots/desktop-tour.webp" data-caption="首次啟動 Quick Tour：側邊欄頂部一鍵切換 Code | Docs 雙工作區">
+                <img src="../assets/screenshots/desktop-tour.webp" alt="Davy Quick Tour" />
+                <div class="shot-cap"><span>左上角一鍵切換 Code｜Docs 工作區</span><span class="shot-zoom-tag">🔍 點擊放大</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="callout-bar">
+            💡 <strong>快速上手提醒：</strong>Davy Desktop 與 Davy Code CLI 共用同一份 <code>davy.json</code> 與對話歷史資料庫（<code>davy.db</code>），介面可在 <code>Settings → General</code> 一鍵切繁體中文。
+          </div>
+        </div>
+
+        <div class="slide-foot">
+          <span><strong>實測確認：</strong>Word / PPT / Excel 產出請務必切至 Docs 工作區</span>
+          <span>03 / 14</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 04: SECURITY & SANDBOX ==================== -->
+      <section class="slide" data-title="安全紅線與真實護盤案例" data-min="2">
+        <div class="slide-header">
+          <div class="eyebrow"><span class="eyebrow-pill">03 · SECURITY</span> OS Sandbox 實戰防線</div>
+          <h2 class="slide-title">安全紅線：Davy Sandbox 真實救了你的 Edge 視窗</h2>
+          <p class="slide-sub">給 AI 執行指令的能力不等於交出整台電腦——三段隔離模式＋高風險權限確認卡把關每一步。</p>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-2-wide-left">
+            <div class="col-stack">
+              <div class="card">
+                <div class="card-title">🛡️ 三段 Shell 安全隔離模式</div>
+                <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:4px;">
+                  <div style="padding:10px 12px; border-radius:9px; background:var(--ok-bg); border:1px solid var(--ok-border);">
+                    <div style="font-weight:800; font-size:14px; color:var(--ok);">1. Disabled</div>
+                    <div style="font-size:12.5px; color:var(--text-2); margin-top:3px;">最安全！純對話、查 Jira/ADO MCP 免開 Shell。</div>
+                  </div>
+                  <div style="padding:10px 12px; border-radius:9px; background:var(--info-bg); border:1px solid var(--info-border);">
+                    <div style="font-weight:800; font-size:14px; color:var(--info);">2. Sandboxed ★</div>
+                    <div style="font-size:12.5px; color:var(--text-2); margin-top:3px;"><strong>預設推薦</strong>！寫入鎖定專案夾，高危指令必攔截。</div>
+                  </div>
+                  <div style="padding:10px 12px; border-radius:9px; background:var(--red-soft); border:1px solid var(--red-border);">
+                    <div style="font-weight:800; font-size:14px; color:var(--red);">3. Full system</div>
+                    <div style="font-size:12.5px; color:var(--text-2); margin-top:3px;">高權限慎用，<strong>沒事切忌亂開 YOLO 模式</strong>！</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card card-red" style="flex:1; justify-content:center;">
+                <div class="card-title">🚨 Layer 1 真實護盤案例（不是演練！）</div>
+                <p style="margin:0 0 10px; font-size:15px; color:var(--text-2); line-height:1.52;">
+                  實測 Davy 原生 Edge 無頭啟動失敗（exit code 1）時，AI 為了排除障礙，主動嘗試執行：
+                </p>
+                <div class="prompt-box" style="padding:10px 14px; margin-bottom:10px;">
+                  <code style="background:none; color:#FF827A; font-size:15px; padding:0;">taskkill /IM msedge.exe /F</code>
+                </div>
+                <p style="margin:0; font-size:15px; font-weight:800; color:var(--ok);">
+                  ✅ 結果：Davy OS Sandbox 當場攔截拒絕！沒有把工程師正在看的公司網頁分頁全部強制關掉。
+                </p>
+              </div>
+            </div>
+
+            <div class="col-stack">
+              <div class="shot-card" data-lightbox="../assets/screenshots/desktop-code-shell.webp" data-caption="Shell 三段隔離模式選單：Disabled / Sandboxed / Full system">
+                <img src="../assets/screenshots/desktop-code-shell.webp" alt="Shell Modes" />
+                <div class="shot-cap"><span>底部一鍵切換 Shell 隔離等級</span><span class="shot-zoom-tag">🔍 放大</span></div>
+              </div>
+              <div class="shot-card" data-lightbox="../assets/screenshots/desktop-code-ask.webp" data-caption="高風險操作權限確認卡：Deny / Deny with feedback / Allow">
+                <img src="../assets/screenshots/desktop-code-ask.webp" alt="Permission Ask Card" />
+                <div class="shot-cap"><span>高風險操作必跳權限確認卡</span><span class="shot-zoom-tag">🔍 放大</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-foot">
+          <span><strong>實測提醒：</strong><code>Allowed programs</code> 白名單與 YOLO 模式於 Davy Desktop 重啟後會自動歸零重置</span>
+          <span>04 / 14</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 05: MODEL BENCHMARK ==================== -->
+      <section class="slide" data-title="公司三大主力模型 QA 實測選型" data-min="2">
+        <div class="slide-header">
+          <div class="eyebrow"><span class="eyebrow-pill">04 · MODELS</span> 同題 QA 實測</div>
+          <h2 class="slide-title">公司三大主力模型 QA 實測：速度差近 5 倍，這樣選！</h2>
+          <p class="slide-sub">同份伺服器 BMC VCCIN 0.42V + MRC Training Fail + Watchdog Log，限定繁中 180 字輸出根因、蒐證與回歸測試。</p>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-2-wide-left">
+            <div class="col-stack" style="justify-content:center;">
+              <div class="bench-row" style="border-color: var(--ok-border);">
+                <div class="bench-top">
+                  <span class="bench-name">davy/laguna-s-2.1</span>
+                  <span class="bench-time" style="color:var(--ok);">7.72 s <span class="badge badge-ok">⚡ 最快近 5x</span></span>
+                </div>
+                <div class="bench-track"><div class="bench-fill" style="width:20.1%; background:linear-gradient(90deg,#137333,#34A853);"></div></div>
+                <div class="bench-meta">
+                  <span>Context: <strong>256K</strong></span> · <span>純文字</span> · <span>工具呼叫深度調校</span>
+                </div>
+              </div>
+
+              <div class="bench-row" style="border-color: var(--info-border);">
+                <div class="bench-top">
+                  <span class="bench-name">davy/nemotron-3.5-super-vl</span>
+                  <span class="bench-time" style="color:var(--info);">30.83 s <span class="badge badge-info">👁 512K + 看圖</span></span>
+                </div>
+                <div class="bench-track"><div class="bench-fill" style="width:80.4%; background:linear-gradient(90deg,#1A5FB4,#4D90FE);"></div></div>
+                <div class="bench-meta">
+                  <span>Context: <strong>512K 全場最大</strong></span> · <span>✅ 支援看圖</span> · <span>邏輯工整</span>
+                </div>
+              </div>
+
+              <div class="bench-row" style="border-color: var(--red-border);">
+                <div class="bench-top">
+                  <span class="bench-name">davy/mistral-large-4</span>
+                  <span class="bench-time" style="color:var(--red);">38.34 s <span class="badge badge-red">🏆 專業度最高</span></span>
+                </div>
+                <div class="bench-track"><div class="bench-fill" style="width:100%; background:linear-gradient(90deg,#B81C15,#E2231A);"></div></div>
+                <div class="bench-meta">
+                  <span>Context: <strong>256K</strong></span> · <span>✅ 支援看圖</span> · <span>⭐⭐⭐⭐⭐ 繁中與伺服器專業術語最佳</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-stack" style="justify-content:center;">
+              <div class="card card-ok">
+                <div class="card-title">① 日常快查與工具鏈 → laguna-s-2.1</div>
+                <p style="margin:0; font-size:14.5px; color:var(--text-2);">批查 Jira / Confluence / ADO、寫腳本，7.7 秒神速回覆不卡頓。</p>
+              </div>
+              <div class="card card-info">
+                <div class="card-title">② 萬行長 Log + 多截圖 → nemotron-3.5-super-vl</div>
+                <p style="margin:0; font-size:14.5px; color:var(--text-2);">全場最大 <strong>512K</strong> 上下文＋視覺理解，跨檔綜合診斷首選。</p>
+              </div>
+              <div class="card card-red">
+                <div class="card-title">③ 深度根因與正式報告 → mistral-large-4</div>
+                <p style="margin:0; font-size:14.5px; color:var(--text-2);">唯一主動點出<strong>示波器量 VCCIN、DIMM 換槽交叉測、BIOS 80 碼與冷開機 100 次回歸</strong>。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-foot">
+          <span><strong>彩蛋：</strong>內網另提供 <code>llama-embed-nemotron-8b</code> + <code>bge-reranker-v2-m3</code>，未來可建純離線 QA RAG</span>
+          <span>05 / 14</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 06: NEVER LET LLM DO MENTAL MATH ==================== -->
+      <section class="slide" data-title="QA 必看血淚鐵則：絕不讓 LLM 心算數據" data-min="2">
+        <div class="slide-header">
+          <div class="eyebrow"><span class="eyebrow-pill">05 · GOLDEN RULE</span> Layer 1 現場抓包實證</div>
+          <h2 class="slide-title">QA 必看血淚鐵則：絕不讓 LLM 心算測試數據！</h2>
+          <p class="slide-sub">在實測 <code>qa_sample_results.csv</code> 產出週報時，連最強的 <code>mistral-large-4</code> 直接心算都出包！</p>
+        </div>
+
+        <div class="slide-body">
+          <div class="vs-grid">
+            <div class="card card-red" style="justify-content:center; align-items:center; text-align:center;">
+              <span class="badge badge-red">❌ LLM 直接心算（幻覺實證）</span>
+              <div class="kpi-big" style="color:var(--red);">98.42%</div>
+              <div class="kpi-frac" style="color:var(--text);">497 / 505 Passed</div>
+              <p style="margin:0; font-size:15px; color:var(--text-2); max-width:420px; line-height:1.55;">
+                加總 <code>116 + 90 + 60 + 74 + 147</code> 竟憑空多算 10 筆，<strong>Pass Rate 虛高近 +2%</strong>！<br/>若直接交給主管或客戶，整份 QA 報告信用歸零。
+              </p>
+            </div>
+
+            <div class="vs-circle">VS</div>
+
+            <div class="card card-ok" style="justify-content:center; align-items:center; text-align:center;">
+              <span class="badge badge-ok">✅ 工具 / 腳本精算（正確實值）</span>
+              <div class="kpi-big" style="color:var(--ok);">96.44%</div>
+              <div class="kpi-frac" style="color:var(--text);">487 / 505 Passed</div>
+              <p style="margin:0; font-size:15px; color:var(--text-2); max-width:420px; line-height:1.55;">
+                由 <strong>Python / Excel <code>=SUM()</code> / DuckDB</strong> 精確計算數字，AI 只負責把驗證後的正確數據解讀並排成 Lenovo 紅黑報告。
+              </p>
+            </div>
+          </div>
+
+          <div class="callout-bar ok" style="font-size:16.5px; text-align:center;">
+            ⚖️ <strong>QA 黃金分工鐵則：「統計與算數一律交給工具／腳本，文字解讀與排版才交給 AI！」</strong>
+          </div>
+        </div>
+
+        <div class="slide-foot">
+          <span><strong>落地做法：</strong>Layer 3 <code>qa-test-report</code> Skill 將強制規定「先跑腳本算數、再產報表」</span>
+          <span>06 / 14</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 07: AGENT / MCP / SKILLS ==================== -->
+      <section class="slide" data-title="Agent、MCP 與 Skills 10 秒看懂" data-min="2">
+        <div class="slide-header">
+          <div class="eyebrow"><span class="eyebrow-pill">06 · CONCEPTS</span> 10 秒架構圖</div>
+          <h2 class="slide-title">Agent、MCP 與 Skills：10 秒看懂 AI 協作架構</h2>
+          <p class="slide-sub">不用背名詞——只要記住「大腦＋USB-C 轉接頭＋部門 SOP」，再搭配 Davy 延遲載入省一半以上 Token。</p>
+        </div>
+
+        <div class="slide-body">
+          <div class="card" style="padding:18px 22px;">
+            <svg viewBox="0 0 1120 215" width="100%" height="196" aria-label="Agent MCP Skills 架構圖">
+              <defs>
+                <marker id="arrGray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#E2231A"/>
+                </marker>
+              </defs>
+              <!-- Box 1: Agent -->
+              <rect x="10" y="16" width="320" height="184" rx="14" fill="var(--red-soft)" stroke="#E2231A" stroke-width="2"/>
+              <text x="34" y="54" font-size="22" font-weight="900" fill="var(--text)">🧠 Agent（代理）</text>
+              <text x="34" y="84" font-size="16" font-weight="800" fill="#E2231A">= 大腦 ＋ 執行雙手</text>
+              <text x="34" y="116" font-size="14" fill="var(--text-2)">負責拆解目標、呼叫工具、</text>
+              <text x="34" y="138" font-size="14" fill="var(--text-2)">看結果修正（Plan → Act → Verify）</text>
+              <text x="34" y="176" font-size="13" font-weight="700" fill="var(--muted)">例：Davy Main Agent / Child Agents</text>
+
+              <line x1="336" y1="108" x2="394" y2="108" stroke="#E2231A" stroke-width="3" marker-end="url(#arrGray)"/>
+
+              <!-- Box 2: MCP -->
+              <rect x="400" y="16" width="320" height="184" rx="14" fill="var(--info-bg)" stroke="#1A5FB4" stroke-width="2"/>
+              <text x="424" y="54" font-size="22" font-weight="900" fill="var(--text)">🔌 MCP（外掛協定）</text>
+              <text x="424" y="84" font-size="16" font-weight="800" fill="#1A5FB4">= USB-C 萬用轉接頭</text>
+              <text x="424" y="116" font-size="14" fill="var(--text-2)">用統一標準介面即插即用：</text>
+              <text x="424" y="138" font-size="14" fill="var(--text-2)">接通 ADO、Playwright、Fetch、桌面</text>
+              <text x="424" y="176" font-size="13" font-weight="700" fill="var(--muted)">例：@azure-devops/mcp、@playwright/mcp</text>
+
+              <line x1="726" y1="108" x2="784" y2="108" stroke="#E2231A" stroke-width="3" marker-end="url(#arrGray)"/>
+
+              <!-- Box 3: Skills -->
+              <rect x="790" y="16" width="320" height="184" rx="14" fill="var(--ok-bg)" stroke="#137333" stroke-width="2"/>
+              <text x="814" y="54" font-size="22" font-weight="900" fill="var(--text)">📘 Skills（技能包）</text>
+              <text x="814" y="84" font-size="16" font-weight="800" fill="#137333">= QA 部門標準 SOP</text>
+              <text x="814" y="116" font-size="14" fill="var(--text-2)">把驗證過的查案流程＋腳本打包，</text>
+              <text x="814" y="138" font-size="14" fill="var(--text-2)">新人一鍵匯入就能重現資深 QA 水準</text>
+              <text x="814" y="176" font-size="13" font-weight="700" fill="var(--muted)">例：qa-ado-log-fetcher、qa-test-report</text>
+            </svg>
+          </div>
+
+          <div class="grid-2" style="flex:1;">
+            <div class="card" style="justify-content:center;">
+              <div class="card-title">⚡ 掛這麼多 MCP 會不會爆 Token 變慢？</div>
+              <p style="margin:0; font-size:15px; color:var(--text-2); line-height:1.58;">
+                Davy 內建 <strong><code>defer: auto</code> 延遲載入機制</strong>：平常只載入極簡摘要，模型真正需要呼叫某個工具時才展開完整規格，完全不浪費上下文空間！
+              </p>
+            </div>
+
+            <div class="card card-ok" style="justify-content:center; gap:10px;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div class="card-title" style="margin:0;">📉 ADO MCP 44 工具實測省 55% Token</div>
+                <span class="badge badge-ok">-55.2%</span>
+              </div>
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700; margin-bottom:4px;">
+                  <span>未延遲（44 工具全載）</span><span style="font-family:var(--font-mono);">19,273 tokens</span>
+                </div>
+                <div class="bench-track" style="height:13px;"><div class="bench-fill" style="width:100%; background:#8E97A8;"></div></div>
+              </div>
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:800; color:var(--ok); margin-bottom:4px;">
+                  <span>Davy defer: auto 實測</span><span style="font-family:var(--font-mono);">8,639 tokens</span>
+                </div>
+                <div class="bench-track" style="height:13px;"><div class="bench-fill" style="width:44.8%; background:#137333;"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-foot">
+          <span><strong>口訣：</strong>Agent 想辦法 → MCP 連系統 → Skills 定 SOP</span>
+          <span>07 / 14</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 08: LAYER 1 NATIVE ==================== -->
+      <section class="slide" data-title="Layer 1 原生能力：免外掛先解 60% 痛點" data-min="2">
+        <div class="slide-header">
+          <div class="eyebrow"><span class="eyebrow-pill">07 · LAYER 1 NATIVE</span> 開箱即戰力</div>
+          <h2 class="slide-title">Layer 1 原生能力：免裝任何外掛先解 60% 痛點</h2>
+          <p class="slide-sub">新手第一天不必碰命令列——光是 Davy Desktop 原生介面就已接通公司三大日常場景。</p>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-2-wide-left">
+            <div class="col-stack">
+              <div class="card">
+                <div class="card-title">🎫 原生 Jira 整合 <span class="badge badge-ok">唯讀零誤寫風險</span></div>
+                <ul class="bullet-list">
+                  <li>站點：<code>https://jira1.labs.lenovo.com</code>（貼 PAT 連線）。</li>
+                  <li>支援搜尋 Issue、讀留言、查專案與抓附件，快速整理 Bug 歷史脈絡。</li>
+                </ul>
+              </div>
+              <div class="card">
+                <div class="card-title">📚 原生 Confluence Cloud <span class="badge badge-info">讀寫 + 寫前 Diff</span></div>
+                <ul class="bullet-list">
+                  <li>站點：<code>https://lenovo-pa-fw.atlassian.net/wiki</code>（須填 Email + Cloud Token）。</li>
+                  <li>實測 25.7 秒跨空間查回 13 篇文件；更新頁面<strong>強制先秀 Diff 確認</strong>。</li>
+                </ul>
+              </div>
+              <div class="card card-red">
+                <div class="card-title">📊 Docs Lenovo 官方報表模板</div>
+                <ul class="bullet-list">
+                  <li>一鍵生成 Word 計畫書、PPT 週報、Excel 試算表（含 <code>=SUM()</code> 公式）。</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="col-stack">
+              <div class="shot-card" data-lightbox="../assets/screenshots/desktop-settings-sources.webp" data-caption="Settings → External sources：一站式管理 Jira、Confluence、MCP 與 Web Search">
+                <img src="../assets/screenshots/desktop-settings-sources.webp" alt="External Sources" />
+                <div class="shot-cap"><span>GUI 一站式設定 Jira / Confluence</span><span class="shot-zoom-tag">🔍 放大</span></div>
+              </div>
+              <div class="shot-card" data-lightbox="../assets/screenshots/desktop-docs-sheet.webp" data-caption="Docs 模式 Excel 試算表：內建 =SUM() 公式與 Lenovo 紅黑表頭">
+                <img src="../assets/screenshots/desktop-docs-sheet.webp" alt="Docs Sheet" />
+                <div class="shot-cap"><span>Docs 直接產出帶公式的 Lenovo 試算表</span><span class="shot-zoom-tag">🔍 放大</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-foot">
+          <span><strong>注意：</strong>Confluence 無 CLI 子指令，GUI 逐欄設定對照表已收錄在課後手冊 Stage 2（按 <code>C</code>）</span>
+          <span>08 / 14</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 09: LAYER 2-A ADO + AZ CLI ==================== -->
+      <section class="slide" data-title="Layer 2-A：ADO MCP + Azure CLI 80/20 雙劍合璧" data-min="2">
+        <div class="slide-header">
+          <div class="eyebrow"><span class="eyebrow-pill">08 · LAYER 2-A</span> Azure DevOps 實戰</div>
+          <h2 class="slide-title">Layer 2-A：ADO MCP + Azure CLI 80/20 雙劍合璧</h2>
+          <p class="slide-sub">微軟官方 <code>@azure-devops/mcp</code> 負責 80% 結構與附件查詢，Azure CLI 精準補齊手動 Test Point / Run 附件缺口。</p>
+        </div>
+
+        <div class="slide-body" style="gap:12px;">
+          <div class="callout-bar info">
+            🔑 <strong>Zero-PAT 單一登入：</strong>只需跑一次 <code>az login --tenant 72f988bf-... --allow-no-subscriptions</code>，ADO MCP 與 <code>az</code> CLI 共用 Entra ID Token，從此免手動申請與續期 PAT！
+          </div>
+
+          <table class="clean-table">
+            <thead>
+              <tr>
+                <th style="width:42%;">QA 日常查案與撈 Log 任務</th>
+                <th style="width:19%;">ADO MCP</th>
+                <th style="width:19%;">Azure CLI</th>
+                <th style="width:20%;">最佳分工</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>查 Test Plan / Suite 階層與 Test Cases</strong></td>
+                <td>✅ <code>ado_testplan</code></td>
+                <td>✅ REST API</td>
+                <td><span class="badge badge-info">80% ADO MCP</span></td>
+              </tr>
+              <tr>
+                <td><strong>查 Bug / WIQL 與下載 Bug 附件 Log</strong></td>
+                <td>✅ <code>ado_wit_*</code></td>
+                <td>✅ <code>az boards</code></td>
+                <td><span class="badge badge-info">80% ADO MCP</span></td>
+              </tr>
+              <tr>
+                <td><strong>撈 Pipeline Build Console Log &amp; Artifacts</strong></td>
+                <td>✅ <code>ado_pipelines_*</code></td>
+                <td>✅ <code>az pipelines</code></td>
+                <td><span class="badge badge-info">80% ADO MCP</span></td>
+              </tr>
+              <tr>
+                <td><strong>查「手動 Test Points」最新 Pass/Fail + RunId</strong></td>
+                <td>❌ 未提供</td>
+                <td>✅ <code>TestPoint</code> API</td>
+                <td><span class="badge badge-red">20% Azure CLI</span></td>
+              </tr>
+              <tr>
+                <td><strong>篩 <code>NeedsInvestigation</code> Run &amp; 下載 Run/Result 附件</strong></td>
+                <td>❌ 未提供</td>
+                <td>✅ <code>test/runs</code> API</td>
+                <td><span class="badge badge-red">20% Azure CLI</span></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="callout-bar">
+            🛡️ <strong>QA 防誤觸瘦身版推薦：</strong>掛載時加上 <code>-d core work-items test-plans pipelines search wiki</code>，主動排除 Repos / AdvSec 工具，更省 Token 又杜絕誤改程式碼！
+          </div>
+        </div>
+
+        <div class="slide-foot">
+          <span><strong>一句話口訣：</strong>結構、Bug 附件、Build Log 交給 ADO MCP；手動 Test Point &amp; Test Run 附件交給 Azure CLI</span>
+          <span>09 / 14</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 10: LIVE DEMO 1 (ADO) ==================== -->
+      <section class="slide" data-title="Live Demo ①｜ADO 查 Test Plan 3305431 & 撈異常" data-min="4">
+        <div class="slide-header">
+          <div class="eyebrow"><span class="eyebrow-pill">09 · LIVE DEMO ①</span> 實機操作 · 目標 azurecsi / Dev</div>
+          <h2 class="slide-title">🎬 Live Demo ①｜ADO 查 Test Plan (<code>3305431</code>) &amp; 撈異常</h2>
+          <p class="slide-sub">左邊一鍵複製現場示範 Prompt，右邊內建「實測安全網」——就算會議室網路卡頓也能無縫秀出真實回傳數據！</p>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="col-stack">
+              <div class="prompt-box">
+                <div class="prompt-head">
+                  <span>PROMPT 1A｜ADO MCP 查 Suite 階層與 Test Cases（Shell 可維持 Disabled）</span>
+                  <button class="copy-btn" data-copy="幫我用 ado 查 Dev 專案 Test Plan 3305431、Suite 3390201 底下的所有 Test Cases，整理成表格。">📋 複製</button>
+                </div>
+                <p class="prompt-text">幫我用 ado 查 Dev 專案 Test Plan 3305431、Suite 3390201 底下的所有 Test Cases，整理成表格。</p>
+              </div>
+
+              <div class="prompt-box">
+                <div class="prompt-head">
+                  <span>PROMPT 1B｜Azure CLI 補位：查手動 Test Points &amp; NeedsInvestigation Runs</span>
+                  <button class="copy-btn" data-copy="請用 PowerShell 搭配 az account get-access-token（resource 499b84ac-1321-427f-aa17-267ca6975798）查詢 azurecsi/Dev Test Plan 3305431、Suite 3390201 的 Test Points 最新結果，並找出同 Plan 狀態為 NeedsInvestigation 的最新 5 筆 Test Runs。">📋 複製</button>
+                </div>
+                <p class="prompt-text">請用 PowerShell 搭配 az account get-access-token（resource 499b84ac-1321-427f-aa17-267ca6975798）查詢 azurecsi/Dev Test Plan 3305431、Suite 3390201 的 Test Points 最新結果，並找出同 Plan 狀態為 NeedsInvestigation 的最新 5 筆 Test Runs。</p>
+              </div>
+
+              <div class="callout-bar info">
+                💡 <strong>避開分頁陷阱：</strong><code>list_plans</code> 預設只回傳前 100 筆，查特定 Plan 務必直接給 <code>planId=3305431</code> 與 <code>suiteId=3390201</code>，命中率 100%！
+              </div>
+            </div>
+
+            <div class="card" style="padding:16px 18px;">
+              <div class="toggle-tabs" data-tab-group="demo1">
+                <button class="toggle-tab active" data-target="d1-live">🎯 現場觀察重點</button>
+                <button class="toggle-tab" data-target="d1-backup">🛡️ 備用實測安全網</button>
+              </div>
+
+              <div class="panel-view active" id="d1-live">
+                <ul class="bullet-list" style="gap:12px;">
+                  <li><strong>看點 ① 免開 Shell 查 ADO：</strong>執行 Prompt 1A 時，Shell 維持最安全的 <code>Disabled</code> 也能讀出 Test Cases。</li>
+                  <li><strong>看點 ② 防注入保護：</strong>回傳資料會自動包在 <code>&lt;untrusted source="mcp:ado"&gt;</code> 裡。</li>
+                  <li><strong>看點 ③ 80/20 無縫接棒：</strong>切換 Shell 為 <code>Sandboxed</code> 跑 Prompt 1B，一次抓出手動 Test Point 與 <code>NeedsInvestigation</code> 清單。</li>
+                  <li><strong>看點 ④ 遇斷網免慌：</strong>點擊上方 <strong>「🛡️ 備用實測安全網」</strong> 立即切出實測回傳的真實數據！</li>
+                </ul>
+              </div>
+
+              <div class="panel-view" id="d1-backup">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span class="badge badge-ok">✅ 已驗證實測輸出（2026-12-01）</span>
+                  <span style="font-size:12px; color:var(--muted); font-family:var(--font-mono);">laguna-s-2.1 · 58.36s</span>
+                </div>
+                <div style="background:var(--slide-bg); border:1px solid var(--border); border-radius:9px; padding:11px 13px; font-size:13.2px; line-height:1.5;">
+                  <div><strong>Plan 3305431：</strong><code>S21F2-DV/PV Test Plan</code> → <code>RAS - Li</code> → Suite <code>3390201</code> (<strong>EMMC</strong>)</div>
+                  <div style="margin-top:5px;"><strong>Test Cases：</strong><code>3390229 EMMC Errors</code>、<code>3390232</code>、<code>3390233</code>、<code>3390234</code>、<code>3390235</code> 等共 10 筆</div>
+                  <div style="margin-top:5px; color:var(--ok); font-weight:800;">✅ Test Points 結果：10 / 10 Passed（LastRunId: 5208943 / 5338247 / 5338248，0 Bug / 0 附件）</div>
+                </div>
+                <div style="background:var(--warn-bg); border:1px solid var(--warn-border); border-radius:9px; padding:11px 13px; font-size:13.2px; line-height:1.5;">
+                  <div style="font-weight:800; color:var(--warn);">⚠️ 同 Plan 異常追查（全 Plan 共 911 筆 Test Runs）</div>
+                  <div style="margin-top:4px; color:var(--text);">快速篩出 <code>state == NeedsInvestigation</code> 異常 Run：<code>Run #6699143</code>、<code>Run #6699421</code> → 可直接用腳本下載 Result 附件 Log 給 AI 判讀根因！</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-foot">
+          <span><strong>實戰價值：</strong>把原本手動點 20 層網頁抓附件的苦工，縮成 1 句話完成</span>
+          <span>10 / 14</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 11: LAYER 2-B + LIVE DEMO 2 ==================== -->
+      <section class="slide" data-title="Layer 2-B + Live Demo ②｜Playwright × Fetch × 硬化桌面操控" data-min="4">
+        <div class="slide-header">
+          <div class="eyebrow"><span class="eyebrow-pill">10 · LAYER 2-B &amp; LIVE DEMO ②</span> 網頁、文件與桌面自動化</div>
+          <h2 class="slide-title">🎬 Live Demo ②｜Playwright 截圖 × Fetch 讀規格 × 硬化桌面操控</h2>
+          <p class="slide-sub">三把武器各司其職，精準補齊原生 Edge 無頭失敗與無 API 傳統測試工具的自動化缺口。</p>
+        </div>
+
+        <div class="slide-body" style="gap:13px;">
+          <div class="grid-3">
+            <div class="card card-info" style="padding:12px 15px;">
+              <div class="card-title" style="font-size:15.5px; margin-bottom:4px;">🌐 Playwright MCP <span class="badge badge-ok">25 工具</span></div>
+              <p style="margin:0; font-size:13px; color:var(--text-2); line-height:1.45;">走本機 Chrome <strong>8.3 短路徑</strong>無頭開頁、點按鈕、BMC Web 介面巡檢與高解析截圖。</p>
+            </div>
+            <div class="card card-ok" style="padding:12px 15px;">
+              <div class="card-title" style="font-size:15.5px; margin-bottom:4px;">📄 Fetch MCP <span class="badge badge-ok">120 tok</span></div>
+              <p style="margin:0; font-size:13px; color:var(--text-2); line-height:1.45;">零 Key 讀公開規格轉 Markdown。<strong>已淘汰 DuckDuckGo</strong>（公司共用 IP 必撞反爬蟲）。</p>
+            </div>
+            <div class="card card-warn" style="padding:12px 15px;">
+              <div class="card-title" style="font-size:15.5px; margin-bottom:4px;">🖥️ Windows-MCP <span class="badge badge-warn">預設關閉</span></div>
+              <p style="margin:0; font-size:13px; color:var(--text-2); line-height:1.45;"><code>--exclude-tools</code> <strong>拔 4 高危工具</strong>（剩 16 純 GUI），需在前景解鎖桌面使用，受 UIPI 保護。</p>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="col-stack">
+              <div class="prompt-box">
+                <div class="prompt-head">
+                  <span>DEMO 2A｜Playwright 無頭開頁並截圖（⚠️ 務必指明 Playwright MCP）</span>
+                  <button class="copy-btn" data-copy="請使用 Playwright MCP 開啟 http://davy.labs.lenovo.com/code/desktop/ 並存下完整頁面截圖。">📋 複製</button>
+                </div>
+                <p class="prompt-text">請使用 Playwright MCP 開啟 http://davy.labs.lenovo.com/code/desktop/ 並存下完整頁面截圖。</p>
+              </div>
+              <div class="prompt-box">
+                <div class="prompt-head">
+                  <span>DEMO 2B｜Fetch 精讀 kernel.org PCIe AER 規格</span>
+                  <button class="copy-btn" data-copy="請用 fetch 讀取 https://docs.kernel.org/PCI/pcieaer-howto.html，用繁體中文 3 點總結伺服器 QA 必查的 PCIe AER 錯誤類型。">📋 複製</button>
+                </div>
+                <p class="prompt-text">請用 fetch 讀取 https://docs.kernel.org/PCI/pcieaer-howto.html，用繁體中文 3 點總結伺服器 QA 必查的 PCIe AER 錯誤類型。</p>
+              </div>
+            </div>
+
+            <div class="card" style="padding:13px 16px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <div class="toggle-tabs" data-tab-group="demo2" style="margin-bottom:0;">
+                  <button class="toggle-tab active" data-target="d2-shot">🛡️ 備用實機截圖 (Playwright)</button>
+                  <button class="toggle-tab" data-target="d2-fetch">📄 Fetch &amp; Win-MCP 實測</button>
+                </div>
+                <span style="font-size:11.5px; color:var(--muted); font-family:var(--font-mono);">36.42s · 1.77 MB</span>
+              </div>
+
+              <div class="panel-view active" id="d2-shot">
+                <div class="shot-card" data-lightbox="../docs/layer2-demo/playwright_davy_desktop.png" data-caption="Playwright MCP 無頭實機截圖：使用本機 Chrome 8.3 短路徑成功擷取 (1.77 MB, 36.42s)">
+                  <img src="../docs/layer2-demo/playwright_davy_desktop.png" alt="Playwright Captured Screenshot" />
+                  <div class="shot-cap"><span>實機輸出：playwright_davy_desktop.png</span><span class="shot-zoom-tag">🔍 點擊全圖放大</span></div>
+                </div>
+              </div>
+
+              <div class="panel-view" id="d2-fetch">
+                <div style="background:var(--slide-bg); border:1px solid var(--border); border-radius:9px; padding:10px 13px; font-size:13px; line-height:1.5;">
+                  <strong style="color:var(--ok);">✅ Fetch 實測（33.42s｜kernel.org PCIe AER）：</strong><br/>
+                  ① <strong>Correctable Errors</strong>（硬體自動修正，高頻代表訊號衰退）<br/>
+                  ② <strong>Uncorrectable Non-Fatal</strong>（特定交易失效但連結仍存活）<br/>
+                  ③ <strong>Uncorrectable Fatal</strong>（連結崩潰需重置，伺服器 QA 必追根因）
+                </div>
+                <div style="background:var(--warn-bg); border:1px solid var(--warn-border); border-radius:9px; padding:10px 13px; font-size:13px; line-height:1.5;">
+                  <strong style="color:var(--warn);">🛡️ Windows-MCP 硬化驗證（22.02s）：</strong><br/>
+                  已拔除 <code>PowerShell / Registry / FileSystem / Process</code> 4 大高危工具，唯讀探測確認螢幕 <code>1920×1200 (1.5x DPI)</code>，平時維持 <code>disabled</code>！
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-foot">
+          <span><strong>聯網搜尋合規原則：</strong>不用爬蟲式免費搜尋；關鍵字搜尋請串內網 SearXNG 或合法 API Key（Tavily / Brave）</span>
+          <span>11 / 14</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 12: TOP 4 QA LAPTOP PITFALLS ==================== -->
+      <section class="slide" data-title="QA 筆電 4 大避雷精華" data-min="2">
+        <div class="slide-header">
+          <div class="eyebrow"><span class="eyebrow-pill">11 · GOTCHAS</span> 實測踩坑總結</div>
+          <h2 class="slide-title">QA 筆電 4 大避雷精華（這些雷我們已先踩完！）</h2>
+          <p class="slide-sub">硬體 / 韌體 QA 的 Windows 筆電環境特別複雜，記住這 4 招能省下 90% 的環境除錯時間。</p>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-2x2">
+            <div class="card card-red">
+              <div class="card-title"><span>💣 避雷 ①｜Intel Debugger 閃退 <code>0xC0000142</code></span></div>
+              <ul class="bullet-list">
+                <li><strong>踩坑原因：</strong><code>uvx</code> 誤抓筆電裡的 <code>C:\IntelSWTools\...\python310</code> 導致 DLL 崩潰。</li>
+                <li><strong>完美解法：</strong>一律用 <code>uv tool install --python 3.12 &lt;pkg&gt;</code>，自動裝乾淨隔離的 20MB CPython（免 Admin、啟動快 10 倍）。</li>
+              </ul>
+            </div>
+
+            <div class="card card-info">
+              <div class="card-title"><span>💣 避雷 ②｜Playwright Chrome 空白路徑斷裂</span></div>
+              <ul class="bullet-list">
+                <li><strong>踩坑原因：</strong><code>C:\Program Files\...</code> 傳給 <code>npx.cmd</code> 時會被空白字元截斷。</li>
+                <li><strong>完美解法：</strong>轉成 <strong>Windows 8.3 短路徑</strong>（<code>C:\PROGRA~1\...</code>）；課後手冊附自動探測 3 種安裝位置的腳本！</li>
+              </ul>
+            </div>
+
+            <div class="card card-warn">
+              <div class="card-title"><span>💣 避雷 ③｜PS 5.1 UTF-8 BOM 弄壞 <code>davy.json</code></span></div>
+              <ul class="bullet-list">
+                <li><strong>踩坑原因：</strong>用舊版 PowerShell <code>Set-Content -Encoding UTF8</code> 修改設定會偷塞 BOM，Davy 直接讀取失敗。</li>
+                <li><strong>完美解法：</strong>新增或更新 MCP 一律用 <strong><code>davy mcp add</code></strong> 指令，絕不手改 JSON！</li>
+              </ul>
+            </div>
+
+            <div class="card card-ok">
+              <div class="card-title"><span>💣 避雷 ④｜<code>az rest</code> 的 <code>&amp;</code> 被 <code>cmd.exe</code> 截斷</span></div>
+              <ul class="bullet-list">
+                <li><strong>踩坑原因：</strong>URL 含 <code>?planId=3305431&amp;$top=5</code> 呼叫 <code>az.cmd rest</code> 會被當指令分隔符號炸裂。</li>
+                <li><strong>完美解法：</strong>改用 PowerShell 原生 <strong><code>Invoke-RestMethod</code></strong> ＋ <code>az account get-access-token</code>，穩定又能直存附件！</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-foot">
+          <span><strong>全部解法皆已封裝成一鍵複製腳本：</strong>隨時按 <code>C</code> 開啟課後自助安裝手冊</span>
+          <span>12 / 14</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 13: ROLLOUT & ROADMAP ==================== -->
+      <section class="slide" data-title="分級導入 & 下一步 Roadmap" data-min="1.5">
+        <div class="slide-header">
+          <div class="eyebrow"><span class="eyebrow-pill">12 · ROADMAP</span> 團隊導入與下一步</div>
+          <h2 class="slide-title">分級導入藍圖 &amp; 下一步 Roadmap</h2>
+          <p class="slide-sub">不強求所有人一步到位——先 3 分鐘跑通 Level 1，再依工作需求漸進升級至 Layer 3 QA 專屬技能包。</p>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-3">
+            <div class="card card-ok">
+              <span class="badge badge-ok" style="align-self:flex-start; margin-bottom:8px;">Level 1 · 全員 3 分鐘上手</span>
+              <div class="card-title" style="font-size:17px;">Davy Desktop 原生版</div>
+              <p style="margin:0; font-size:13.8px; color:var(--text-2); line-height:1.5;">
+                裝 Desktop → 切繁中 → 接 Jira &amp; Confluence → 用 Docs 產 Lenovo 報告，立刻解 60% 痛點。
+              </p>
+            </div>
+            <div class="card card-red">
+              <span class="badge badge-red" style="align-self:flex-start; margin-bottom:8px;">Level 2 · QA 主力推薦 ★</span>
+              <div class="card-title" style="font-size:17px;">+ ADO / Playwright / Fetch</div>
+              <p style="margin:0; font-size:13.8px; color:var(--text-2); line-height:1.5;">
+                裝 Davy CLI + Zero-PAT <code>az login</code>，一鍵掛載 ADO 精簡版、Playwright 與 Fetch。
+              </p>
+            </div>
+            <div class="card card-warn">
+              <span class="badge badge-warn" style="align-self:flex-start; margin-bottom:8px;">Level 3 · 進階選配</span>
+              <div class="card-title" style="font-size:17px;">+ 硬化 Windows-MCP</div>
+              <p style="margin:0; font-size:13.8px; color:var(--text-2); line-height:1.5;">
+                操作無 API 傳統工具 GUI；拔 4 高危工具且預設停用，需要時再於 Desktop 手動切 <code>On</code>。
+              </p>
+            </div>
+          </div>
+
+          <div class="grid-2" style="flex:1;">
+            <div class="card card-info">
+              <div class="card-title">🚀 下一步重點：Layer 3 QA 專屬 Skills 包</div>
+              <ul class="bullet-list">
+                <li><strong><code>ffdc</code>：</strong>伺服器 FFDC / BMC / SEL Log 結構化根因診斷 SOP。</li>
+                <li><strong><code>qa-ado-log-fetcher</code>：</strong>貼 Test Plan 網址或 Run ID，一鍵撈手動附件並解析異常。</li>
+                <li><strong><code>qa-bug-triage</code>：</strong>自動比對 Jira / ADO 重複 Bug、補齊重現步驟與影響範圍。</li>
+                <li><strong><code>qa-test-report</code>：</strong>強制「先跑腳本算數、再產 Lenovo 紅黑週報」，杜絕心算誤差。</li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <div class="card-title">📦 Backup 進階外掛評估清單</div>
+              <ul class="bullet-list">
+                <li><strong>Memory MCP（優先評估）：</strong>跨對話累積機種踩坑記憶、常見 Errata 與專案環境參數。</li>
+                <li><strong>DuckDB MCP：</strong>直接對數十萬行 CSV / 測試報表下 SQL，零誤差秒級統計。</li>
+                <li><strong>Office 365 MCP（待 IT）：</strong>待提供 Entra ID 註冊資訊；短期先用 <strong>OneDrive 本機同步資料夾</strong>直接給 Davy 讀寫！</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-foot">
+          <span><strong>導入節奏：</strong>本週全員 Level 1 + 志願種子 Level 2 → 下一階段交付 Layer 3 QA Skills</span>
+          <span>13 / 14</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 14: ACTION HUB ==================== -->
+      <section class="slide" data-title="回座位立刻開工（Action Hub）" data-min="1.5">
+        <div class="slide-header">
+          <div class="eyebrow"><span class="eyebrow-pill">13 · ACTION HUB</span> Q&amp;A 與課後自助指南</div>
+          <h2 class="slide-title">回座位立刻開工：6 階段自助安裝 &amp; 深度手冊</h2>
+          <p class="slide-sub">所有安裝指令、GUI 逐欄對照表與 Top 6 排錯都已整理好，直接複製貼上即可完成環境建置！</p>
+        </div>
+
+        <div class="slide-body" style="gap:18px;">
+          <div class="cta-hero">
+            <div>
+              <h3>📋 課後自助安裝手冊（從零到實戰 6 階段）</h3>
+              <p>完整補齊 Windows 前置環境（Node / Azure CLI / uv）、Davy Desktop + CLI、Jira / Confluence Cloud 逐欄設定、ADO Zero-PAT、Playwright 自動探測腳本與新手排錯 Top 6 —— 全部支援一鍵複製與列印。</p>
+            </div>
+            <button class="cta-hero-btn" id="openCheatFromSlide">🚀 立即開啟安裝手冊 (C)</button>
+          </div>
+
+          <div class="grid-3" style="flex:1;">
+            <a class="handbook-link" href="./modules/01-foundations.html" target="_blank" rel="noopener">
+              <div>
+                <span class="badge badge-red">深度參考手冊 01</span>
+                <h4>Davy AI 基礎原理科普</h4>
+                <p>完整涵蓋架構原理、三大模型實測原文回覆、Sandbox 安全機制與 Docs 實作範例。</p>
+              </div>
+              <span class="handbook-go">開啟完整網頁講義 →</span>
+            </a>
+
+            <a class="handbook-link" href="./modules/02-ado-and-cli.html" target="_blank" rel="noopener">
+              <div>
+                <span class="badge badge-info">深度參考手冊 02</span>
+                <h4>ADO MCP + Azure CLI 實戰</h4>
+                <p>Zero-PAT 架構細節、80/20 分工表與完整 PowerShell 撈 Test Point / Run 附件腳本。</p>
+              </div>
+              <span class="handbook-go">開啟完整網頁講義 →</span>
+            </a>
+
+            <a class="handbook-link" href="./modules/03-browser-web-computer-use.html" target="_blank" rel="noopener">
+              <div>
+                <span class="badge badge-ok">深度參考手冊 03</span>
+                <h4>Browser / Fetch / Computer Use</h4>
+                <p>Playwright 截圖設定、Fetch 規格閱讀、反爬蟲避雷與 Windows-MCP 硬化安全指引。</p>
+              </div>
+              <span class="handbook-go">開啟完整網頁講義 →</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="slide-foot">
+          <span><strong>Thank You &amp; Q&amp;A</strong> · 歡迎現場提問或立即按 <code>C</code> 試跑 Stage 0～5</span>
+          <span>14 / 14</span>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ================= SPEAKER NOTES DRAWER ================= -->
+  <aside class="notes-drawer" id="notesDrawer" aria-label="講者備忘稿">
+    <div class="notes-head">
+      <span id="notesHeaderText">🗒️ 講者備忘稿｜Slide 01</span>
+      <span id="notesPaceText" style="font-family:var(--font-mono); color:var(--red);">⏱ 預估 1.0 min｜累計 01.0 / 30.0 min</span>
+    </div>
+    <div class="notes-body" id="notesBody"></div>
+  </aside>
+
+  <!-- ================= SLIDE GRID OVERVIEW MODAL ================= -->
+  <div class="overlay" id="overviewModal" role="dialog" aria-modal="true" aria-label="投影片總覽">
+    <div class="modal-box" style="max-width:1040px;">
+      <div class="modal-head">
+        <h2>⊞ 投影片總覽（14 頁｜30 分鐘節奏）</h2>
+        <button class="hud-btn" data-close="overviewModal">✕ 關閉 (Esc)</button>
+      </div>
+      <div class="modal-body">
+        <div class="overview-grid" id="overviewGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TAKE-HOME SETUP CHEAT SHEET MODAL ================= -->
+  <div class="overlay" id="cheatsheetModal" role="dialog" aria-modal="true" aria-label="課後自助安裝手冊">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2>📋 課後自助安裝手冊（6 階段複製即用 · 全新 Windows 筆電適用）</h2>
+        <div style="display:flex; gap:8px;">
+          <button class="hud-btn" id="printCheatBtn">🖨️ 列印 / 存成 PDF</button>
+          <button class="hud-btn" data-close="cheatsheetModal">✕ 關閉 (Esc)</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="stage-tabs" id="stageTabs">
+          <button class="stage-tab active" data-stage="all">全部顯示</button>
+          <button class="stage-tab" data-stage="s0">Stage 0｜前置環境</button>
+          <button class="stage-tab" data-stage="s1">Stage 1｜裝 Davy</button>
+          <button class="stage-tab" data-stage="s2">Stage 2｜Jira &amp; Confluence</button>
+          <button class="stage-tab" data-stage="s3">Stage 3｜Azure &amp; ADO</button>
+          <button class="stage-tab" data-stage="s4">Stage 4｜Layer 2-B 外掛</button>
+          <button class="stage-tab" data-stage="s5">Stage 5｜驗收與排錯 Top 6</button>
+        </div>
+
+        <!-- STAGE 0 -->
+        <div class="cs-stage" data-stage-id="s0">
+          <h3><span class="badge badge-red">Stage 0</span> Windows 前置環境準備（全新筆電從這裡開始）</h3>
+          <ul>
+            <li><strong>① 確認公司內網 / VPN 已連線：</strong>安裝 Davy 與連接公司 Jira（<code>davy.labs.lenovo.com</code>、<code>jira1.labs.lenovo.com</code>）皆需在公司內網或 VPN 下執行。</li>
+            <li><strong>② 開啟 PowerShell：</strong>按鍵盤 <strong><code>Win + X</code></strong> → 點選「終端機 (Terminal)」或「Windows PowerShell」（<strong>全程免系統管理員權限</strong>）。</li>
+            <li><strong>③ 確認已安裝 Google Chrome：</strong>Playwright 會直接使用本機 Chrome，免額外下載 300MB 瀏覽器。</li>
+          </ul>
+          <div class="cs-code-wrap">
+            <div class="cs-code-bar"><span>PowerShell｜放行本機腳本＋安裝 Node.js 20+、Azure CLI 與 uv</span><button class="copy-btn" data-copy-prev>📋 複製</button></div>
+            <pre>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned -Force
+winget install --id OpenJS.NodeJS.LTS -e --accept-source-agreements --accept-package-agreements
+winget install --id Microsoft.AzureCLI -e --accept-source-agreements --accept-package-agreements
+irm https://astral.sh/uv/install.ps1 | iex
+uv tool update-shell</pre>
+          </div>
+          <div class="cs-alert red">
+            ⚠️ <strong>關鍵必做：</strong>跑完上方安裝後，<strong>務必關閉並重新開啟一個新的 PowerShell 視窗</strong>，讓 <code>node</code>、<code>az</code>、<code>uv</code> 與 <code>%USERPROFILE%\.local\bin</code> 生效於 <code>PATH</code>！
+          </div>
+          <div class="cs-code-wrap">
+            <div class="cs-code-bar"><span>重開 PowerShell 後驗證環境</span><button class="copy-btn" data-copy-prev>📋 複製</button></div>
+            <pre>node -v
+az version
+uv --version</pre>
+          </div>
+        </div>
+
+        <!-- STAGE 1 -->
+        <div class="cs-stage" data-stage-id="s1">
+          <h3><span class="badge badge-red">Stage 1</span> 安裝 Davy Desktop + Davy Code CLI（免 Admin）</h3>
+          <p>兩者共用同一份設定檔（<code>%APPDATA%\davy\davy.json</code>）與加密憑證保險箱（<code>%LOCALAPPDATA%\davy\vault.json</code>）。安裝 CLI 後才能用 <code>davy mcp add</code> 一次掛好進階外掛。</p>
+          <div class="cs-code-wrap">
+            <div class="cs-code-bar"><span>PowerShell｜安裝 Davy Desktop 與 Davy Code CLI</span><button class="copy-btn" data-copy-prev>📋 複製</button></div>
+            <pre># 1. 安裝 Davy Desktop（GUI 主程式）
+irm http://davy.labs.lenovo.com/code/desktop/install.ps1 | iex
+
+# 2. 安裝 Davy Code CLI（供進階 davy mcp add 使用）
+irm http://davy.labs.lenovo.com/code/install-davy-code.ps1 | iex</pre>
+          </div>
+          <p><strong>安裝完重開 PowerShell</strong> 驗收版本，並開啟 Davy Desktop 到 <strong><code>Settings → General</code></strong> 將介面與回覆語言切換為 <strong>繁體中文</strong>（預設免填 API Key 即已連上公司 DavyAPI Gateway）：</p>
+          <div class="cs-code-wrap">
+            <div class="cs-code-bar"><span>驗證 Davy CLI 安裝成功</span><button class="copy-btn" data-copy-prev>📋 複製</button></div>
+            <pre>davy --version</pre>
+          </div>
+        </div>
+
+        <!-- STAGE 2 -->
+        <div class="cs-stage" data-stage-id="s2">
+          <h3><span class="badge badge-info">Stage 2</span> 連接原生 Jira &amp; Confluence Cloud（Desktop GUI 逐欄對照）</h3>
+          <div class="cs-alert info">
+            💡 <strong>注意：</strong>Confluence 目前<strong>沒有</strong> <code>davy confluence</code> CLI 子指令，務必於 Davy Desktop 的 <strong><code>Settings → External sources</code></strong> 介面設定（簡單 MCP 也可於同頁新增）。
+          </div>
+          <table class="clean-table" style="margin:10px 0 12px;">
+            <thead>
+              <tr>
+                <th style="width:20%;">系統</th>
+                <th style="width:22%;">GUI 路徑</th>
+                <th style="width:36%;">必填欄位</th>
+                <th style="width:22%;">憑證與驗證</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Jira（內網唯讀）</strong></td>
+                <td><code>Settings → External sources → Jira</code></td>
+                <td>Name: <code>default</code><br/>URL: <code>https://jira1.labs.lenovo.com</code></td>
+                <td>點 <code>Create a token</code> 貼 PAT → <code>Connect</code></td>
+              </tr>
+              <tr>
+                <td><strong>Confluence Cloud（讀寫+diff）</strong></td>
+                <td><code>Settings → External sources → Confluence</code></td>
+                <td>URL: <code>https://lenovo-pa-fw.atlassian.net/wiki</code>（⚠️ <strong>必含 <code>/wiki</code></strong>）<br/>Email: <strong>Atlassian 帳號 Email（Cloud 必填）</strong></td>
+                <td>點 <code>Create a token</code> 貼 <strong>Cloud API Token</strong> → <code>Connect</code></td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="cs-code-wrap">
+            <div class="cs-code-bar"><span>PowerShell｜驗證 Jira 連線狀態</span><button class="copy-btn" data-copy-prev>📋 複製</button></div>
+            <pre>davy jira status</pre>
+          </div>
+        </div>
+
+        <!-- STAGE 3 -->
+        <div class="cs-stage" data-stage-id="s3">
+          <h3><span class="badge badge-info">Stage 3</span> Zero-PAT 登入 Azure + 掛載 Microsoft ADO MCP</h3>
+          <p><code>azurecsi</code> 組織位於 Microsoft Tenant（<code>72f988bf-86f1-41af-91ab-2d7cd011db47</code>）；務必加上 <strong><code>--allow-no-subscriptions</code></strong>，否則僅有 ADO 權限、沒有 Azure 雲端訂閱的 QA 帳號會登入失敗！</p>
+          <div class="cs-code-wrap">
+            <div class="cs-code-bar"><span>PowerShell｜Zero-PAT 單一登入（自動開瀏覽器 SSO）</span><button class="copy-btn" data-copy-prev>📋 複製</button></div>
+            <pre>az login --tenant 72f988bf-86f1-41af-91ab-2d7cd011db47 --allow-no-subscriptions
+az account show --query "{user:user.name, tenantId:tenantId}" -o table</pre>
+          </div>
+
+          <div class="toggle-tabs" data-tab-group="ado-variant" style="margin-top:8px;">
+            <button class="toggle-tab active" data-target="ado-lean">🛡️ QA 精簡防誤觸版（推薦）</button>
+            <button class="toggle-tab" data-target="ado-full">📦 標準全功能版（44 工具）</button>
+          </div>
+          <div class="panel-view active" id="ado-lean">
+            <p style="margin:0;">只載入 QA 必備的 6 個領域模組（排除 Repos / AdvSec），更省 Token 且杜絕誤改程式碼庫（工具數比標準版少屬正常現象）：</p>
+            <div class="cs-code-wrap">
+              <div class="cs-code-bar"><span>PowerShell｜掛載 ADO MCP（QA 精簡防誤觸版）</span><button class="copy-btn" data-copy-prev>📋 複製</button></div>
+              <pre>davy mcp add ado --global --force --command "npx -y @azure-devops/mcp azurecsi -a azcli -t 72f988bf-86f1-41af-91ab-2d7cd011db47 -d core work-items test-plans pipelines search wiki"</pre>
+            </div>
+          </div>
+          <div class="panel-view" id="ado-full">
+            <p style="margin:0;">載入微軟官方全部 44 個工具（含 Repos 等；Davy 自動啟用 <code>defer: auto</code> 將初始載入從 19,273 降至 8,639 tokens）：</p>
+            <div class="cs-code-wrap">
+              <div class="cs-code-bar"><span>PowerShell｜掛載 ADO MCP（標準全功能版 · 44 工具）</span><button class="copy-btn" data-copy-prev>📋 複製</button></div>
+              <pre>davy mcp add ado --global --force --command "npx -y @azure-devops/mcp azurecsi -a azcli -t 72f988bf-86f1-41af-91ab-2d7cd011db47"</pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- STAGE 4 -->
+        <div class="cs-stage" data-stage-id="s4">
+          <h3><span class="badge badge-ok">Stage 4</span> 掛載 Playwright + Fetch +（選配）硬化 Windows-MCP</h3>
+          <p><strong>4-1 Playwright MCP：</strong>下方腳本自動探測 3 種常見 Chrome 安裝路徑（Program Files / x86 / LocalAppData）並轉成無空白的 Windows 8.3 短路徑，徹底避開 <code>npx</code> 截斷錯誤（⚠️ 對話下達指令時請明確寫 <strong>「使用 Playwright MCP」</strong>，避免模型誤呼叫會失敗的內建 Edge <code>browser</code> 工具）：</p>
+          <div class="cs-code-wrap">
+            <div class="cs-code-bar"><span>PowerShell｜自動探測 Chrome 8.3 短路徑並掛載 Playwright MCP</span><button class="copy-btn" data-copy-prev>📋 複製</button></div>
+            <pre>$candidates = @(
+  "$env:ProgramFiles\Google\Chrome\Application\chrome.exe",
+  "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe",
+  "$env:LOCALAPPDATA\Google\Chrome\Application\chrome.exe"
+)
+$chromePath = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+if (-not $chromePath) { throw "找不到 Google Chrome，請先安裝 Chrome 後再重試！" }
+$chromeShort = (New-Object -ComObject Scripting.FileSystemObject).GetFile($chromePath).ShortPath
+Write-Host "已偵測 Chrome 8.3 短路徑: $chromeShort"
+
+davy mcp add playwright --global --force --command "npx -y @playwright/mcp@latest --executable-path $chromeShort --headless"</pre>
+          </div>
+
+          <p><strong>4-2 Fetch MCP（官方文件轉 Markdown，1 工具 / 120 tokens）：</strong>使用 <code>uv tool install --python 3.12</code> 徹底隔離 Intel System Debugger 衝突：</p>
+          <div class="cs-code-wrap">
+            <div class="cs-code-bar"><span>PowerShell｜安裝並掛載 Fetch MCP</span><button class="copy-btn" data-copy-prev>📋 複製</button></div>
+            <pre>uv tool install --python 3.12 --force mcp-server-fetch
+davy mcp add fetch --global --force --command "mcp-server-fetch"</pre>
+          </div>
+
+          <p><strong>4-3（Level 3 選配）安全硬化 Windows-MCP：</strong>拔除 4 個高危系統工具且預設停用（<code>--disabled</code>），要操作傳統測試軟體 GUI 時再到 Desktop 一鍵切 <code>On</code>：</p>
+          <div class="cs-code-wrap">
+            <div class="cs-code-bar"><span>PowerShell｜安裝並掛載安全硬化版 Windows-MCP（預設停用）</span><button class="copy-btn" data-copy-prev>📋 複製</button></div>
+            <pre>uv tool install --python 3.12 --force windows-mcp
+davy mcp add windows-mcp --global --force --disabled --command "windows-mcp serve --exclude-tools PowerShell,Registry,FileSystem,Process"</pre>
+          </div>
+        </div>
+
+        <!-- STAGE 5 -->
+        <div class="cs-stage" data-stage-id="s5">
+          <h3><span class="badge badge-warn">Stage 5</span> 重啟 Davy Desktop、驗收與排錯 Top 6</h3>
+          <div class="cs-alert red">
+            🔄 <strong>必做同步步驟：</strong>透過 CLI 執行 <code>davy mcp add</code> 後，請<strong>完整關閉（Quit）再重新開啟 Davy Desktop</strong>，新掛載的 MCP 才會同步顯示於 <code>Settings → External sources → MCP servers</code>。<br/>
+            ⚠️ <strong>暫時性設定提醒：</strong>Desktop 中的 <code>Allowed programs</code> 白名單、<code>YOLO mode</code> 與暫停某個 MCP 開關，於 <strong>Davy Desktop 重啟後都會自動恢復預設值</strong>。
+          </div>
+          <div class="cs-code-wrap">
+            <div class="cs-code-bar"><span>PowerShell｜一次驗收全部 MCP 連線狀態</span><button class="copy-btn" data-copy-prev>📋 複製</button></div>
+            <pre>davy mcp list</pre>
+          </div>
+          <p><strong>正常預期對照：</strong> <code>✓ ado connected</code>（標準版 44 工具；精簡版 <code>-d</code> 工具數較少）｜<code>✓ playwright connected</code>（25 工具）｜<code>✓ fetch connected</code>（1 工具）｜<code>○ windows-mcp disabled</code>（16 純 GUI 工具待命）。</p>
+
+          <h4 style="margin:14px 0 6px; font-size:15px; color:var(--text);">🛠️ 新手排錯 Top 6 速查</h4>
+          <div class="cs-trouble-grid">
+            <div class="cs-trouble-item">
+              <strong>1. 找不到 davy / uv / az / node 指令</strong>
+              安裝完未重開終端機！請關掉並重開 PowerShell；若找不到 <code>mcp-server-fetch</code>，補跑 <code>uv tool update-shell</code> 確認 <code>%USERPROFILE%\.local\bin</code> 已在 PATH。
+            </div>
+            <div class="cs-trouble-item">
+              <strong>2. az Token 過期或 ADO 回報 401</strong>
+              重跑 <code>az login --tenant 72f988bf-86f1-41af-91ab-2d7cd011db47 --allow-no-subscriptions</code> 刷新憑證後，重啟 Davy Desktop。
+            </div>
+            <div class="cs-trouble-item">
+              <strong>3. 連不上 davy.labs / jira1.labs</strong>
+              確認已連上公司內網或 VPN；安裝腳本網址請用 <code>http://davy.labs.lenovo.com/...</code>。
+            </div>
+            <div class="cs-trouble-item">
+              <strong>4. Desktop 看不到剛加好的 MCP</strong>
+              不是沒裝好——請從系統匣/視窗完整退出 Davy Desktop 再重新啟動即可同步。
+            </div>
+            <div class="cs-trouble-item">
+              <strong>5. davy upgrade 出現 SHA-256 校驗失敗</strong>
+              Windows 遇 <code>file changed on disk before the exec gate</code> 時，直接重跑 Stage 1 的 <code>irm .../install-davy-code.ps1 | iex</code> 覆蓋升級。
+            </div>
+            <div class="cs-trouble-item">
+              <strong>6. uvx 閃退 0xC0000142 或 davy.json 報錯</strong>
+              閃退是 Intel Debugger Python 衝突 → 改用 <code>uv tool install --python 3.12</code>；JSON 報錯是 PS 5.1 寫入 UTF-8 BOM → 一律改用 <code>davy mcp add</code>。
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= IMAGE LIGHTBOX MODAL ================= -->
+  <div class="overlay" id="lightboxModal" role="dialog" aria-modal="true" aria-label="圖片放大檢視">
+    <div class="lightbox-box">
+      <img id="lightboxImg" src="" alt="" />
+      <div class="lightbox-cap" id="lightboxCap"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const total = slides.length;
+      let current = 0;
+
+      const stageWrap = document.getElementById('stageWrap');
+      const stageScaler = document.getElementById('stageScaler');
+      const slideCounter = document.getElementById('slideCounter');
+      const hudProgress = document.getElementById('hudProgress');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const notesBtn = document.getElementById('notesBtn');
+      const notesHeaderText = document.getElementById('notesHeaderText');
+      const notesPaceText = document.getElementById('notesPaceText');
+      const notesBody = document.getElementById('notesBody');
+
+      /* ===== SPEAKER NOTES (14 SLIDES, SUM = 30.0 MIN) ===== */
+      const speakerNotes = [
+        [
+          '開場定調：今天用 30 分鐘帶大家看 Lenovo ISG QA 導入 Davy AI 的全貌——所有內容都已在免 Admin 的 Windows 11 筆電上端對端實測驗證。',
+          '特別提醒同仁：今天現場不用急著背指令，右上角紅色「課後自助安裝手冊」與最後一頁都有一鍵複製的 6 階段清單，大家聽懂觀念、看兩場 Live Demo 就值回票價！'
+        ],
+        [
+          '先破題為什麼不能用外面公開的 AI：我們手上都是未上市伺服器 Log、BIOS 規格與客戶問題，資料絕不能出內網。',
+          '指右側架構圖說明三大防線：① 全程走公司 DavyAPI Gateway 且開箱免申請帳號；② Token 全部 AES-256-GCM 鎖在 vault.json；③ 外部工單與 Log 會自動包 &lt;untrusted&gt; 防止 Prompt Injection。'
+        ],
+        [
+          '剛打開 Davy Desktop 最容易搞混的就是左上角「Code | Docs」雙工作區。',
+          '實測抓到的重點：Word、PPT、Excel 跟 Lenovo 紅黑模板「只在 Docs 模式開放」；寫腳本、查本機萬行 Log 或叫 MCP 則切到 Code 模式。兩個介面共用設定與對話歷史，無縫切換。'
+        ],
+        [
+          '很多人擔心 AI 會不會亂下指令把電腦搞壞？這頁講我們 Layer 1 親身遇到的真實案例！',
+          '當時原生 Edge 無頭啟動失敗，AI 竟然自己想下 taskkill /IM msedge.exe /F 來排除故障——還好 Davy 的 OS Sandbox 當場攔截！所以平時查 MCP 維持 Disabled，需要跑腳本用 Sandboxed，千萬不要亂開 YOLO 模式。'
+        ],
+        [
+          '平台內建多個模型，我們拿同一份伺服器 BMC VCCIN 0.42V + MRC Fail Log 做盲測，結果非常明顯。',
+          '帶過三句選型口訣：日常快查與跑工具鏈用 laguna-s-2.1（7.7 秒快近 5 倍）；萬行長 Log 加截圖用 nemotron-3.5-super-vl（全場最大 512K）；寫深度根因與報告找 mistral-large-4（專業度最高，主動點出 80 碼與示波器量測）。'
+        ],
+        [
+          '這頁是全場 QA 必記的血淚教訓！我們讓最強的 mistral-large-4 讀 505 筆 CSV 產週報，版面超美——但一驗算發現它把 487 算成 497，Pass Rate 憑空虛高將近 2%！',
+          '強調金句：「永遠不要讓 LLM 心算測試數據！算數交給 Python / Excel / DuckDB，解讀與排版才交給 AI。」'
+        ],
+        [
+          '用 10 秒講清楚大家常聽到的三個名詞：Agent 是大腦與雙手、MCP 是連接公司系統的 USB-C 轉接頭、Skills 是把部門 SOP 固定下來的技能包。',
+          '回應常見疑問：掛 44 個 ADO 工具會不會爆 Token？實測 Davy 的 defer: auto 會把 19,273 tokens 壓到 8,639，直接省超過 55%！'
+        ],
+        [
+          '對多數 QA 同仁來說，第一天根本不需要裝任何外掛——Layer 1 原生能力就先解掉 60% 痛點。',
+          'Jira 內網原生唯讀不怕誤寫、Confluence Cloud 支援讀寫且寫前一定秀 Diff、Docs 直接生帶公式的 Lenovo 試算表與簡報。'
+        ],
+        [
+          '進入 QA 最期待的 Azure DevOps！我們用 Zero-PAT 單一登入架構，一行 az login 同時驅動 ADO MCP 與 Azure CLI，徹底告別過期 PAT。',
+          '重點講 80/20 口訣：結構、Bug 附件、Build Log 交給 ADO MCP（Shell 可關）；手動 Test Point 與 Test Run 附件交給 Azure CLI。並建議大家用 -d 精簡防誤觸版。'
+        ],
+        [
+          '【Live Demo ①｜4 分鐘】上台前請先確認 Davy Desktop 在 davy mcp add 後已完整退出重開，才能載入最新 MCP。接著示範 Prompt 1A（查 Plan 3305431 / Suite 3390201 的 Test Cases）與 Prompt 1B（查手動 Test Points 與 NeedsInvestigation Runs）。',
+          '若會議室網路不穩，直接點右側「🛡️ 備用實測安全網」按鈕，馬上展示實測回傳的 EMMC 10/10 Passed 與 Run #6699143 / #6699421 異常清單！'
+        ],
+        [
+          '【Live Demo ②｜4 分鐘】介紹 Layer 2-B 三武器：Playwright 補原生 Edge 失敗、Fetch 僅 120 tokens 讀規格（已淘汰撞反爬蟲的 DuckDuckGo）、Windows-MCP 拔 4 高危工具且預設關閉。',
+          '特別提醒現場提示詞要寫「使用 Playwright MCP」（若只說開網頁，模型可能誤叫內建 Edge browser 工具而報 exit code 1）；點右側「備用實機截圖」也能立即全圖放大檢視 1.77 MB 實機成果。'
+        ],
+        [
+          '這四個坑幾乎每個硬體 / 韌體 QA 的筆電都會遇到，我們已經先幫大家踩完並寫進腳本裡。',
+          '快速點出關鍵解法：Intel Debugger 閃退用 uv tool install --python 3.12；Chrome 空白路徑轉 8.3 短路徑；不手改 JSON 避開 BOM；az rest 換成 Invoke-RestMethod。'
+        ],
+        [
+          '團隊導入分三級：本週請大家先花 3 分鐘裝好 Level 1；常查 ADO 與網頁的 QA 升級到 Level 2；有老舊 GUI 工具需求再開硬化版 Level 3。',
+          '預告下一步：接下來我們將推進 Layer 3 QA 專屬 Skills 包（ffdc、qa-ado-log-fetcher、qa-bug-triage、qa-test-report），並優先評估 Memory 與 DuckDB MCP。'
+        ],
+        [
+          '收尾與 Q&A：請大家按 C 或點畫面紅色大按鈕，直接看 6 階段自助安裝手冊（可列印或存成 PDF），底下三張卡片則連到完整的深度網頁講義。',
+          '開放現場提問，鼓勵同仁回座位立刻從 Stage 0 試裝 Davy Desktop！'
+        ]
+      ];
+
+      /* ===== 16:9 VIEWPORT SCALER ===== */
+      function resizeStage() {
+        const rect = stageWrap.getBoundingClientRect();
+        const padX = 96;
+        const padY = 24;
+        const availW = Math.max(320, rect.width - padX);
+        const availH = Math.max(200, rect.height - padY);
+        const scale = Math.min(availW / 1280, availH / 720);
+        stageScaler.style.transform = `scale(${scale.toFixed(4)})`;
+      }
+      window.addEventListener('resize', resizeStage);
+
+      /* ===== SLIDE NAVIGATION ===== */
+      function cumulativeMinutes(index) {
+        let sum = 0;
+        for (let i = 0; i <= index; i++) {
+          sum += parseFloat(slides[i].dataset.min || '2');
+        }
+        return sum;
+      }
+
+      function renderNotes() {
+        const s = slides[current];
+        const num = String(current + 1).padStart(2, '0');
+        const min = parseFloat(s.dataset.min || '2').toFixed(1);
+        const cum = cumulativeMinutes(current).toFixed(1);
+        notesHeaderText.textContent = `🗒️ 講者備忘稿｜Slide ${num} — ${s.dataset.title}`;
+        notesPaceText.textContent = `⏱ 本頁 ${min} min｜累計 ${cum} / 30.0 min`;
+        const items = speakerNotes[current] || [];
+        notesBody.innerHTML = '<ul>' + items.map(t => `<li>${t}</li>`).join('') + '</ul>';
+      }
+
+      function goTo(idx) {
+        const target = Math.max(0, Math.min(total - 1, idx));
+        slides[current].classList.remove('active');
+        current = target;
+        slides[current].classList.add('active');
+
+        const numStr = String(current + 1).padStart(2, '0');
+        slideCounter.textContent = `${numStr} / ${total}`;
+        hudProgress.style.width = `${((current + 1) / total) * 100}%`;
+        prevBtn.disabled = current === 0;
+        nextBtn.disabled = current === total - 1;
+        history.replaceState(null, '', `#s${numStr}`);
+        renderNotes();
+      }
+
+      prevBtn.addEventListener('click', () => goTo(current - 1));
+      nextBtn.addEventListener('click', () => goTo(current + 1));
+
+      /* ===== THEME TOGGLE ===== */
+      const themeBtn = document.getElementById('themeBtn');
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        themeBtn.textContent = theme === 'dark' ? '☀️ 淺色' : '🌙 深色';
+        try { localStorage.setItem('davy-deck-theme', theme); } catch (e) {}
+      }
+      const savedTheme = (() => { try { return localStorage.getItem('davy-deck-theme'); } catch (e) { return null; } })();
+      applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
+      themeBtn.addEventListener('click', () => {
+        const cur = document.documentElement.getAttribute('data-theme');
+        applyTheme(cur === 'dark' ? 'light' : 'dark');
+      });
+
+      /* ===== SPEAKER NOTES TOGGLE ===== */
+      function toggleNotes() {
+        document.body.classList.toggle('notes-open');
+        notesBtn.classList.toggle('active', document.body.classList.contains('notes-open'));
+        setTimeout(resizeStage, 240);
+        resizeStage();
+      }
+      notesBtn.addEventListener('click', toggleNotes);
+
+      /* ===== 30-MIN PRESENTER TIMER ===== */
+      const timerBox = document.getElementById('timerBox');
+      const timerDisplay = document.getElementById('timerDisplay');
+      const timerToggle = document.getElementById('timerToggle');
+      const timerReset = document.getElementById('timerReset');
+      let elapsedSec = 0;
+      let timerId = null;
+
+      function updateTimerUI() {
+        const m = String(Math.floor(elapsedSec / 60)).padStart(2, '0');
+        const s = String(elapsedSec % 60).padStart(2, '0');
+        timerDisplay.textContent = `${m}:${s} / 30:00`;
+        timerBox.classList.toggle('warn', elapsedSec >= 1500 && elapsedSec < 1800);
+        timerBox.classList.toggle('over', elapsedSec >= 1800);
+      }
+      timerToggle.addEventListener('click', () => {
+        if (timerId) {
+          clearInterval(timerId);
+          timerId = null;
+          timerToggle.textContent = '▶';
+        } else {
+          timerId = setInterval(() => { elapsedSec++; updateTimerUI(); }, 1000);
+          timerToggle.textContent = '⏸';
+        }
+      });
+      timerReset.addEventListener('click', () => {
+        if (timerId) { clearInterval(timerId); timerId = null; timerToggle.textContent = '▶'; }
+        elapsedSec = 0;
+        updateTimerUI();
+      });
+
+      /* ===== MODALS (GRID / CHEATSHEET / LIGHTBOX) ===== */
+      const overviewModal = document.getElementById('overviewModal');
+      const overviewGrid = document.getElementById('overviewGrid');
+      const cheatsheetModal = document.getElementById('cheatsheetModal');
+      const lightboxModal = document.getElementById('lightboxModal');
+      const lightboxImg = document.getElementById('lightboxImg');
+      const lightboxCap = document.getElementById('lightboxCap');
+
+      function anyModalOpen() {
+        return overviewModal.classList.contains('open') ||
+               cheatsheetModal.classList.contains('open') ||
+               lightboxModal.classList.contains('open');
+      }
+      function closeAllModals() {
+        overviewModal.classList.remove('open');
+        cheatsheetModal.classList.remove('open');
+        lightboxModal.classList.remove('open');
+      }
+
+      function openOverview() {
+        overviewGrid.innerHTML = slides.map((s, i) => `
+          <button class="ov-card ${i === current ? 'current' : ''}" data-jump="${i}">
+            <div class="ov-num">SLIDE ${String(i + 1).padStart(2, '0')} · ${s.dataset.min}m</div>
+            <div class="ov-title">${s.dataset.title}</div>
+            <div class="ov-meta">點擊跳轉</div>
+          </button>
+        `).join('');
+        overviewGrid.querySelectorAll('.ov-card').forEach(btn => {
+          btn.addEventListener('click', () => {
+            goTo(parseInt(btn.dataset.jump, 10));
+            overviewModal.classList.remove('open');
+          });
+        });
+        overviewModal.classList.add('open');
+      }
+
+      document.getElementById('gridBtn').addEventListener('click', openOverview);
+      document.getElementById('cheatBtn').addEventListener('click', () => cheatsheetModal.classList.add('open'));
+      document.getElementById('openCheatFromSlide').addEventListener('click', () => cheatsheetModal.classList.add('open'));
+      document.getElementById('printCheatBtn').addEventListener('click', () => {
+        document.querySelectorAll('.cs-stage').forEach(el => el.classList.remove('hidden'));
+        window.print();
+      });
+
+      document.querySelectorAll('[data-close]').forEach(btn => {
+        btn.addEventListener('click', () => document.getElementById(btn.dataset.close).classList.remove('open'));
+      });
+      [overviewModal, cheatsheetModal, lightboxModal].forEach(ov => {
+        ov.addEventListener('click', (e) => { if (e.target === ov) ov.classList.remove('open'); });
+      });
+
+      /* ===== CHEATSHEET STAGE FILTER TABS ===== */
+      const stageTabs = document.getElementById('stageTabs');
+      stageTabs.addEventListener('click', (e) => {
+        const btn = e.target.closest('.stage-tab');
+        if (!btn) return;
+        stageTabs.querySelectorAll('.stage-tab').forEach(t => t.classList.remove('active'));
+        btn.classList.add('active');
+        const target = btn.dataset.stage;
+        document.querySelectorAll('.cs-stage').forEach(st => {
+          st.classList.toggle('hidden', target !== 'all' && st.dataset.stageId !== target);
+        });
+      });
+
+      /* ===== DEMO SAFETY-NET & VARIANT TOGGLE TABS ===== */
+      document.querySelectorAll('.toggle-tabs').forEach(group => {
+        group.addEventListener('click', (e) => {
+          const btn = e.target.closest('.toggle-tab');
+          if (!btn) return;
+          const container = group.parentElement.closest('.card, .cs-stage');
+          group.querySelectorAll('.toggle-tab').forEach(t => t.classList.remove('active'));
+          btn.classList.add('active');
+          const targetId = btn.dataset.target;
+          group.querySelectorAll('.toggle-tab').forEach(t => {
+            const p = document.getElementById(t.dataset.target);
+            if (p) p.classList.toggle('active', t.dataset.target === targetId);
+          });
+        });
+      });
+
+      /* ===== IMAGE LIGHTBOX ===== */
+      document.querySelectorAll('[data-lightbox]').forEach(el => {
+        el.addEventListener('click', () => {
+          lightboxImg.src = el.dataset.lightbox;
+          lightboxCap.textContent = el.dataset.caption || '';
+          lightboxModal.classList.add('open');
+        });
+      });
+
+      /* ===== ONE-CLICK COPY BUTTONS ===== */
+      function copyText(text, btn) {
+        const done = () => {
+          const orig = btn.textContent;
+          btn.textContent = '✅ 已複製';
+          btn.classList.add('copied');
+          setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 1400);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+        } else {
+          fallbackCopy(text, done);
+        }
+      }
+      function fallbackCopy(text, cb) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+        cb();
+      }
+      document.querySelectorAll('.copy-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (btn.hasAttribute('data-copy')) {
+            copyText(btn.getAttribute('data-copy'), btn);
+          } else if (btn.hasAttribute('data-copy-prev')) {
+            const pre = btn.closest('.cs-code-wrap').querySelector('pre');
+            if (pre) copyText(pre.textContent.trim(), btn);
+          }
+        });
+      });
+
+      /* ===== FULLSCREEN ===== */
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.().catch(() => {});
+        } else {
+          document.exitFullscreen?.().catch(() => {});
+        }
+      }
+      document.getElementById('fsBtn').addEventListener('click', toggleFullscreen);
+
+      /* ===== KEYBOARD SHORTCUTS ===== */
+      document.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea') return;
+
+        if (e.key === 'Escape') {
+          if (anyModalOpen()) { closeAllModals(); }
+          else if (document.body.classList.contains('notes-open')) { toggleNotes(); }
+          return;
+        }
+        if (anyModalOpen()) return;
+
+        switch (e.key) {
+          case 'ArrowRight':
+          case 'PageDown':
+            e.preventDefault();
+            goTo(current + 1);
+            break;
+          case ' ':
+            if (tag !== 'button' && tag !== 'a') {
+              e.preventDefault();
+              goTo(current + 1);
+            }
+            break;
+          case 'ArrowLeft':
+          case 'PageUp':
+            e.preventDefault();
+            goTo(current - 1);
+            break;
+          case 'Home':
+            e.preventDefault();
+            goTo(0);
+            break;
+          case 'End':
+            e.preventDefault();
+            goTo(total - 1);
+            break;
+          case 'n':
+          case 'N':
+          case 's':
+          case 'S':
+            e.preventDefault();
+            toggleNotes();
+            break;
+          case 'g':
+          case 'G':
+            e.preventDefault();
+            openOverview();
+            break;
+          case 'c':
+          case 'C':
+            e.preventDefault();
+            cheatsheetModal.classList.add('open');
+            break;
+          case 'f':
+          case 'F':
+            e.preventDefault();
+            toggleFullscreen();
+            break;
+        }
+      });
+
+      /* ===== INIT FROM URL HASH ===== */
+      const hashMatch = window.location.hash.match(/^#s(\d{1,2})$/i);
+      if (hashMatch) {
+        const idx = parseInt(hashMatch[1], 10) - 1;
+        if (idx >= 0 && idx < total) goTo(idx);
+        else goTo(0);
+      } else {
+        goTo(0);
+      }
+      resizeStage();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,2468 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Module 01｜Davy AI 基礎原理科普 — Lenovo ISG QA 內部訓練</title>
+  <style>
+    :root {
+      --accent: #E2231A;
+      --accent-dark: #B81C15;
+      --accent-soft: rgba(226, 35, 26, 0.09);
+      --accent-border: rgba(226, 35, 26, 0.30);
+
+      --bg: #F4F5F7;
+      --surface: #FFFFFF;
+      --surface-alt: #F8F9FB;
+      --surface-elevated: #FFFFFF;
+      --border: #E2E5EA;
+      --border-strong: #CBD1DA;
+
+      --text: #16181D;
+      --text-secondary: #4A5160;
+      --muted: #6C7382;
+
+      --code-bg: #181B20;
+      --code-text: #F0F3F8;
+      --inline-code-bg: #ECEFF4;
+      --inline-code-text: #C41E17;
+
+      --ok: #137333;
+      --ok-bg: rgba(19, 115, 51, 0.10);
+      --warn: #B06000;
+      --warn-bg: rgba(176, 96, 0, 0.10);
+      --info: #1A5FB4;
+      --info-bg: rgba(26, 95, 180, 0.10);
+
+      --shadow-sm: 0 1px 3px rgba(16, 20, 28, 0.06);
+      --shadow-md: 0 8px 24px rgba(16, 20, 28, 0.08);
+      --shadow-lg: 0 18px 42px rgba(16, 20, 28, 0.16);
+
+      --radius: 12px;
+      --radius-sm: 8px;
+      --sidebar-w: 272px;
+      --topbar-h: 64px;
+
+      --font-sans: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-mono: "Cascadia Code", "JetBrains Mono", Consolas, ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0E1014;
+      --surface: #161920;
+      --surface-alt: #1D212A;
+      --surface-elevated: #222732;
+      --border: #2B303C;
+      --border-strong: #3C4352;
+
+      --text: #ECEFF4;
+      --text-secondary: #B8C0CE;
+      --muted: #8E97A8;
+
+      --code-bg: #0B0D11;
+      --code-text: #E6EAF0;
+      --inline-code-bg: #242934;
+      --inline-code-text: #FF7870;
+
+      --ok: #5FD38D;
+      --ok-bg: rgba(95, 211, 141, 0.12);
+      --warn: #F7B955;
+      --warn-bg: rgba(247, 185, 85, 0.13);
+      --info: #78B4FF;
+      --info-bg: rgba(120, 180, 255, 0.13);
+
+      --accent-soft: rgba(226, 35, 26, 0.16);
+      --accent-border: rgba(226, 35, 26, 0.45);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.40);
+      --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.60);
+    }
+
+    * { box-sizing: border-box; }
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: calc(var(--topbar-h) + 24px);
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.7;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* Top Navigation Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      height: var(--topbar-h);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+    }
+    .topbar-inner {
+      max-width: 1400px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .brand-logo-wrap {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .brand-logo-wrap img {
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
+    }
+    .logo-dark { display: none; }
+    html[data-theme="dark"] .logo-light { display: none; }
+    html[data-theme="dark"] .logo-dark { display: block; }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+      min-width: 0;
+    }
+    .brand-title {
+      font-weight: 700;
+      font-size: 0.96rem;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-ghost:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .menu-toggle { display: none; }
+
+    .read-progress {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 3px;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.08s linear;
+    }
+
+    /* Page Shell */
+    .layout {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+      display: grid;
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+      gap: 32px;
+      align-items: start;
+    }
+
+    /* Sidebar Navigation */
+    .sidebar {
+      position: sticky;
+      top: calc(var(--topbar-h) + 22px);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .sidebar-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      padding: 0 10px 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      text-decoration: none;
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      font-weight: 500;
+      line-height: 1.35;
+      border-left: 3px solid transparent;
+      transition: all 0.15s ease;
+    }
+    .nav-link:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+    .nav-link.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+      border-left-color: var(--accent);
+    }
+    .nav-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 0.74rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      font-family: var(--font-mono);
+    }
+    .nav-link.active .nav-num {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+    .sidebar-footer {
+      margin-top: 16px;
+      padding: 12px 10px 2px;
+      border-top: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .sidebar-footer strong { color: var(--text); }
+
+    /* Main Content Column */
+    .main-col {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    /* Section Card Base */
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Hero Section */
+    .hero-card {
+      background: linear-gradient(135deg, #121418 0%, #1C2028 60%, #261618 100%);
+      color: #F4F6F9;
+      border: 1px solid #2D323E;
+      border-top: 6px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 36px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      right: -60px;
+      top: -60px;
+      width: 280px;
+      height: 280px;
+      background: radial-gradient(circle, rgba(226, 35, 26, 0.22) 0%, rgba(226, 35, 26, 0) 70%);
+      pointer-events: none;
+    }
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .hero-brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #FFFFFF;
+    }
+    .hero-brand-pill img {
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
+    }
+    .hero-meta-tag {
+      font-size: 0.78rem;
+      font-family: var(--font-mono);
+      color: #B8C0CE;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 5px 11px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+    }
+    .hero-card h1 {
+      margin: 0 0 12px;
+      font-size: clamp(1.65rem, 2.8vw, 2.25rem);
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+    }
+    .hero-lead {
+      margin: 0 0 24px;
+      font-size: 1.03rem;
+      color: #CBD2DF;
+      max-width: 780px;
+    }
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 26px;
+    }
+    .hero-stat {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-top: 3px solid var(--accent);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .hero-stat-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      margin-bottom: 4px;
+    }
+    .hero-stat-desc {
+      font-size: 0.81rem;
+      color: #B6BFCE;
+      line-height: 1.45;
+    }
+
+    /* Section Headings */
+    .sec-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sec-badge {
+      padding: 5px 11px;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      letter-spacing: 0.03em;
+      flex-shrink: 0;
+      margin-top: 4px;
+    }
+    .sec-header h2 {
+      margin: 0 0 4px;
+      font-size: 1.45rem;
+      line-height: 1.3;
+      color: var(--text);
+    }
+    .sec-sub {
+      margin: 0;
+      font-size: 0.93rem;
+      color: var(--muted);
+    }
+
+    h3 {
+      margin: 26px 0 12px;
+      font-size: 1.12rem;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    h3::before {
+      content: "";
+      display: inline-block;
+      width: 4px;
+      height: 18px;
+      border-radius: 2px;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+    p { margin: 0 0 12px; color: var(--text-secondary); }
+    strong { color: var(--text); }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: var(--inline-code-bg);
+      color: var(--inline-code-text);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    /* Code Blocks with Copy Button */
+    .cmd-box {
+      background: var(--code-bg);
+      color: var(--code-text);
+      border: 1px solid #2D333F;
+      border-radius: var(--radius-sm);
+      margin: 14px 0;
+      overflow: hidden;
+    }
+    .cmd-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+      font-size: 0.78rem;
+      color: #9CA6B8;
+      font-family: var(--font-mono);
+    }
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: #F4F6F9;
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .copy-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .copy-btn.copied {
+      background: #137333;
+      border-color: #137333;
+      color: #FFFFFF;
+    }
+    .cmd-body {
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      line-height: 1.65;
+    }
+    .cmd-body pre {
+      margin: 0;
+      font-family: inherit;
+      white-space: pre;
+    }
+    .cmd-comment { color: #7C879B; }
+
+    /* Grids & Cards */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin: 14px 0;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin: 14px 0;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin: 14px 0;
+    }
+    .info-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 18px;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .info-card h4 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .info-card p:last-child, .info-card ul:last-child { margin-bottom: 0; }
+    .info-card ul {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      color: var(--text-secondary);
+      font-size: 0.91rem;
+    }
+    .info-card li { margin: 4px 0; }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+    .tag-ok { background: var(--ok-bg); color: var(--ok); }
+    .tag-warn { background: var(--warn-bg); color: var(--warn); }
+    .tag-danger { background: var(--accent-soft); color: var(--accent); }
+    .tag-info { background: var(--info-bg); color: var(--info); }
+
+    /* Callouts */
+    .callout {
+      border-radius: var(--radius-sm);
+      padding: 16px 18px;
+      margin: 16px 0;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      background: var(--surface-alt);
+    }
+    .callout.callout-danger {
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+    }
+    .callout.callout-ok {
+      border-left-color: var(--ok);
+      background: var(--ok-bg);
+    }
+    .callout-title {
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .callout p:last-child { margin-bottom: 0; }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 14px 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+    th {
+      background: var(--surface-alt);
+      color: var(--text);
+      font-weight: 700;
+      padding: 12px 14px;
+      border-bottom: 2px solid var(--border-strong);
+      white-space: nowrap;
+    }
+    td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-secondary);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr.row-highlight td {
+      background: var(--accent-soft);
+    }
+
+    /* SVG Diagram Container */
+    .diagram-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 18px;
+      margin: 16px 0;
+      overflow-x: auto;
+    }
+    .diagram-caption {
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-align: center;
+    }
+    .diagram-box svg {
+      display: block;
+      margin: 0 auto;
+      max-width: 100%;
+      height: auto;
+    }
+
+    /* Latency Visual Bar Chart */
+    .chart-panel {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 20px;
+      margin: 16px 0;
+    }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 230px 1fr 125px;
+      align-items: center;
+      gap: 14px;
+      margin: 12px 0;
+    }
+    .bar-label {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .bar-track {
+      height: 24px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      padding-left: 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+    .bar-val {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text);
+      text-align: right;
+    }
+
+    /* Interactive Model Selector */
+    .selector-wrap {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin: 18px 0;
+    }
+    .scenario-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0 18px;
+    }
+    .scenario-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .scenario-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .scenario-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+    .model-cards {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .model-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      transition: all 0.2s ease;
+      opacity: 0.65;
+    }
+    .model-card.recommended {
+      opacity: 1;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+      transform: translateY(-2px);
+    }
+    .model-card-id {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-word;
+      margin-bottom: 6px;
+    }
+    .model-card-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .model-card-reason {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+    .selector-advice {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border-left: 4px solid var(--accent);
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    /* Benchmark Log Tabs */
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .tab-btn {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+    .tab-panel {
+      display: none;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+    .tab-panel.active { display: block; }
+
+    /* Screenshots & Lightbox */
+    .shot-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin: 16px 0;
+    }
+    figure.shot {
+      margin: 0;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    figure.shot:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    .shot-thumb {
+      position: relative;
+      background: #111318;
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      cursor: zoom-in;
+    }
+    .shot-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center;
+      display: block;
+      transition: transform 0.25s ease;
+    }
+    figure.shot:hover .shot-thumb img {
+      transform: scale(1.02);
+    }
+    .shot-zoom-badge {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: rgba(15, 17, 22, 0.84);
+      color: #FFFFFF;
+      font-size: 0.74rem;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      pointer-events: none;
+    }
+    figure.shot figcaption {
+      padding: 11px 14px;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      border-top: 1px solid var(--border);
+    }
+    figure.shot figcaption strong {
+      display: block;
+      font-size: 0.88rem;
+      margin-bottom: 2px;
+      color: var(--text);
+    }
+
+    /* FAQ Accordion */
+    .faq-controls {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin: 10px 0 12px;
+    }
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .faq-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+      overflow: hidden;
+    }
+    .faq-item.open {
+      border-color: var(--accent-border);
+    }
+    .faq-q {
+      width: 100%;
+      text-align: left;
+      padding: 15px 18px;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      cursor: pointer;
+    }
+    .faq-q:hover { background: var(--accent-soft); }
+    .faq-q-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .faq-chevron {
+      font-size: 0.9rem;
+      color: var(--muted);
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+    .faq-item.open .faq-chevron {
+      transform: rotate(180deg);
+      color: var(--accent);
+    }
+    .faq-a {
+      display: none;
+      padding: 0 18px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.93rem;
+      color: var(--text-secondary);
+    }
+    .faq-item.open .faq-a { display: block; padding-top: 14px; }
+
+    /* Evidence Comparison Pill */
+    .math-compare {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 12px 0;
+    }
+    .math-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+    .math-box.bad {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+    }
+    .math-box.good {
+      background: var(--ok-bg);
+      border-color: rgba(19, 115, 51, 0.35);
+    }
+    .math-num {
+      font-family: var(--font-mono);
+      font-size: 1.28rem;
+      font-weight: 800;
+      margin: 4px 0;
+      color: var(--text);
+    }
+
+    /* Footer & Next Modules */
+    .next-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 14px;
+    }
+    .next-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .next-card.ready { border-top-color: var(--accent); }
+    a.next-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    .next-card h4 { margin: 4px 0 6px; font-size: 1rem; color: var(--text); }
+    .next-card p { font-size: 0.86rem; margin: 0; }
+    .next-status {
+      font-size: 0.78rem;
+      font-family: var(--font-mono);
+      color: var(--muted);
+    }
+    a.next-card .next-status {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .page-footer {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      padding-top: 12px;
+    }
+
+    /* Lightbox Modal */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(10, 12, 16, 0.88);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-dialog {
+      max-width: 1120px;
+      width: 100%;
+      max-height: 92vh;
+      background: #161920;
+      border: 1px solid #303644;
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-lg);
+    }
+    .lightbox-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      border-bottom: 1px solid #2A2F3B;
+      color: #F4F6F9;
+      font-size: 0.9rem;
+    }
+    .lightbox-actions { display: flex; gap: 8px; }
+    .lb-btn {
+      background: #242934;
+      color: #FFFFFF;
+      border: 1px solid #384050;
+      border-radius: 6px;
+      padding: 5px 11px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .lb-btn:hover { background: var(--accent); border-color: var(--accent); }
+    .lightbox-body {
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: auto;
+      background: #0D0F13;
+    }
+    .lightbox-body img {
+      max-width: 100%;
+      max-height: 74vh;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+    .lightbox-caption {
+      padding: 10px 18px 14px;
+      color: #B8C0CE;
+      font-size: 0.85rem;
+      border-top: 1px solid #2A2F3B;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1060px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+      .menu-toggle { display: inline-flex; }
+      .sidebar {
+        position: static;
+        display: none;
+      }
+      .sidebar.mobile-open { display: block; }
+      .hero-stats, .model-cards, .grid-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .next-grid, .grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 680px) {
+      .topbar-inner, .layout { padding-left: 14px; padding-right: 14px; }
+      .section-card, .hero-card { padding: 20px; }
+      .hero-stats, .grid-2, .model-cards, .math-compare, .grid-4 {
+        grid-template-columns: 1fr;
+      }
+      .bar-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+      .bar-val { text-align: left; }
+      .pill-badge { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo-wrap">
+          <img class="logo-light" src="../../assets/screenshots/davy-mark-light.png" alt="Davy Logo" />
+          <img class="logo-dark" src="../../assets/screenshots/davy-mark-dark.png" alt="Davy Logo" />
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">Lenovo ISG QA｜Davy AI 內部訓練</span>
+          <span class="brand-sub">Module 01：基礎原理科普與核心架構（離線自包含版）</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="pill-badge">Layer 0 必修基礎</span>
+        <button type="button" class="btn-ghost menu-toggle" id="menuToggle" aria-expanded="false">☰ 章節目錄</button>
+        <button type="button" class="btn-ghost" id="themeToggle" aria-label="切換亮色或暗色模式">🌙 暗色模式</button>
+      </div>
+    </div>
+    <div class="read-progress" id="readProgress"></div>
+  </header>
+
+  <div class="layout">
+    <!-- Left Sticky Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-label">
+        <span>章節導覽</span>
+        <span>7 大單元</span>
+      </div>
+      <nav aria-label="章節目錄">
+        <ul class="nav-list">
+          <li><a class="nav-link active" href="#sec-hero"><span class="nav-num">01</span>Hero 封面與快速上手</a></li>
+          <li><a class="nav-link" href="#sec-security"><span class="nav-num">02</span>企業資安與沙盒機制</a></li>
+          <li><a class="nav-link" href="#sec-models"><span class="nav-num">03</span>模型指標與 QA 選型</a></li>
+          <li><a class="nav-link" href="#sec-agent"><span class="nav-num">04</span>從 ChatBot 到 Agent</a></li>
+          <li><a class="nav-link" href="#sec-mcp-skills"><span class="nav-num">05</span>MCP 與 Skills 白話解說</a></li>
+          <li><a class="nav-link" href="#sec-browser"><span class="nav-num">06</span>Browser / Computer Use</a></li>
+          <li><a class="nav-link" href="#sec-memory-qa"><span class="nav-num">07</span>Memory / RAG 與 QA 迷思</a></li>
+        </ul>
+      </nav>
+      <div class="sidebar-footer">
+        <div><strong>受眾定位：</strong>BIOS / BMC / 軟硬體測試與驗證工程師</div>
+        <div style="margin-top:6px;"><strong>實測基準：</strong>2026-12-01 環境驗證完成</div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-col">
+
+      <!-- =========================================================
+           SECTION 1: HERO & QUICK START
+      ========================================================= -->
+      <section id="sec-hero" class="hero-card">
+        <div class="hero-top">
+          <div class="hero-brand-pill">
+            <img src="../../assets/screenshots/davy-mark-dark.png" alt="Davy Dark Mark" />
+            <span>Lenovo Davy Desktop × ISG QA Engineering</span>
+          </div>
+          <span class="hero-meta-tag">Module 01｜Foundations</span>
+        </div>
+
+        <h1>為什麼每個 Lenovo QA 工程師都需要看懂這份 AI 基礎原理？</h1>
+        <p class="hero-lead">
+          你不需要成為 AI 演算法科學家，但當你每天要分析 BIOS/BMC 開機異常 Log、比對 ADO/Jira 缺陷、產出週報簡報時，
+          知道<strong>「為什麼 AI 會心算算錯」「為什麼沙盒剛才攔下一個指令」「哪個模型看長 Log 最穩」</strong>，才能真正把 AI 變成零翻車的測試戰友。
+        </p>
+
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <div class="hero-stat-title">免 Admin 權限安裝</div>
+            <div class="hero-stat-desc">純使用者目錄安裝（Per-user），公司控管權限的測試機也能直接裝。</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-title">開發先行版免帳號認證</div>
+            <div class="hero-stat-desc">首次開啟自動套用公司 DavyAPI Gateway 預設金鑰，開箱即用。</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-title">Docs / Code 雙模式</div>
+            <div class="hero-stat-desc">左側一鍵切換：<code>Code</code> 查 Log 寫腳本，<code>Docs</code> 直接產出 Lenovo 紅黑簡報與報表。</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-title">原生解決約 60% 痛點</div>
+            <div class="hero-stat-desc">免裝外掛即打通 Jira（唯讀）與 Confluence（讀寫+diff），GUI 與 CLI 設定全同步。</div>
+          </div>
+        </div>
+
+        <h3 style="color:#FFFFFF; margin-top:4px;">為什麼選 Davy Desktop 當 QA 團隊統一入口？</h3>
+        <p style="color:#CBD2DF;">
+          因為並非每位驗證測試工程師都習慣整天打黑底白字的 CLI 指令。<strong>Davy Desktop</strong> 把完整 Agent 能力放進直覺的視窗介面，且在底層與 <code>Davy Code CLI</code>
+          共用同一份全域設定（<code>%APPDATA%\davy\davy.json</code>）、SQLite 對話資料庫（<code>%LOCALAPPDATA%\davy\davy.db</code>）與本機加密保險箱（<code>%LOCALAPPDATA%\davy\vault.json</code>）——
+          進階同仁用 CLI 串好 MCP，Desktop 打開立刻自動同步。
+        </p>
+
+        <div class="cmd-box">
+          <div class="cmd-header">
+            <span>Windows PowerShell（免 Admin｜官方開發先行版安裝指令）</span>
+            <button type="button" class="copy-btn" data-copy="irm http://davy.labs.lenovo.com/code/desktop/install.ps1 | iex">📋 一鍵複製</button>
+          </div>
+          <div class="cmd-body"><pre><span class="cmd-comment"># 1. 互動安裝（會顯示確認提示，安裝於 %LOCALAPPDATA%\Programs\Davy Desktop）</span>
+irm http://davy.labs.lenovo.com/code/desktop/install.ps1 | iex</pre></div>
+        </div>
+
+        <div class="cmd-box">
+          <div class="cmd-header">
+            <span>團隊一鍵腳本靜默版 &amp; Linux (x64) 備用指令</span>
+            <button type="button" class="copy-btn" data-copy="$env:DAVY_YES=1; irm http://davy.labs.lenovo.com/code/desktop/install.ps1 | iex">📋 複製靜默版</button>
+          </div>
+          <div class="cmd-body"><pre><span class="cmd-comment"># Windows 自動略過確認提示（適合寫進 QA 團隊一鍵安裝腳本）</span>
+$env:DAVY_YES=1; irm http://davy.labs.lenovo.com/code/desktop/install.ps1 | iex
+
+<span class="cmd-comment"># Linux (x64) 測試機 / Jump Host 安裝指令</span>
+curl -LsSf http://davy.labs.lenovo.com/code/releases/install-davy-desktop.sh | bash</pre></div>
+        </div>
+
+        <div class="shot-grid" style="margin-top:20px;">
+          <figure class="shot">
+            <div class="shot-thumb" data-lightbox-src="../../assets/screenshots/desktop-tour.webp" data-lightbox-title="Davy Desktop 首次啟動導覽（Quick Tour）" data-lightbox-desc="左上角清楚標示 Code | Docs 雙工作區切換鈕，下方狀態列可直接切換模型、Thinking 深度與 Shell 沙盒層級。">
+              <img src="../../assets/screenshots/desktop-tour.webp" alt="Davy Desktop Quick Tour 畫面" />
+              <span class="shot-zoom-badge">🔍 點擊放大</span>
+            </div>
+            <figcaption>
+              <strong>Davy Desktop 首次啟動導覽（desktop-tour.webp）</strong>
+              認明左上角 <code>&lt;&gt; Code | Docs</code> 雙工作區切換鈕，兩個工作區各自保留獨立對話紀錄與首頁工具。
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SECTION 2: SECURITY & SANDBOX
+      ========================================================= -->
+      <section id="sec-security" class="section-card">
+        <div class="sec-header">
+          <span class="sec-badge">原理 01</span>
+          <div>
+            <h2>企業級 AI 資安與沙盒機制（為什麼公司敢用 Davy？）</h2>
+            <p class="sec-sub">從內網資料通道、AES-256-GCM 憑證保險箱，到 Layer 1 實測親眼抓到的 OS Sandbox 護盤實例</p>
+          </div>
+        </div>
+
+        <h3>1. 外部公開 AI vs Lenovo 內網 DavyAPI Gateway</h3>
+        <p>
+          在 QA 日常工作裡，BMC/BIOS Log、未上市機台代號、客戶回報單號與測試數據都屬於企業機密。把資料貼進外部公開網頁 AI 最大的風險，是資料離開企業邊界並可能被記錄；而 Davy Desktop 預設走 <strong>Lenovo 內網 DavyAPI Gateway</strong>，把整個推理鏈留在公司管控的合規邊界內。
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>比較維度</th>
+                <th>外部公開 AI 網頁版</th>
+                <th>Lenovo 內網 Davy Desktop</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>資料傳輸邊界</strong></td>
+                <td>經公網送往外部商業伺服器，機密 Log 與未公開專案規格有外流疑慮</td>
+                <td>全程走 <strong>Lenovo 內網 DavyAPI Gateway</strong>，資料不外流至外部公開訓練池</td>
+              </tr>
+              <tr>
+                <td><strong>帳號與 API 金鑰</strong></td>
+                <td>許多人為了串接自動化把 PAT / Token 直接貼進對話框（風險極高）</td>
+                <td>開發先行版免手動填 Key；Jira / MCP Token 全程鎖在 <strong>AES-256-GCM 保險箱</strong></td>
+              </tr>
+              <tr>
+                <td><strong>外部內容注入防禦</strong></td>
+                <td>無隔離標記，外部工單若藏惡意提示詞（Prompt Injection）易誤觸發</td>
+                <td>Davy 主動將 MCP 回傳外部資料包進 <code>&lt;untrusted source="..."&gt;</code> 隔離標籤</td>
+              </tr>
+              <tr>
+                <td><strong>本機檔案與指令權限</strong></td>
+                <td>無法安全讀寫內網檔案，或只能靠使用者手動貼上大量截圖</td>
+                <td>支援本機讀檔與三段式 <strong>OS Sandbox</strong> + 高風險指令人工確認卡</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>2. AES-256-GCM 加密憑證保險箱運作流程</h3>
+        <p>
+          很多同仁會擔心：「如果我幫 Davy 接上公司 Jira 或 ADO，AI 模型會不會在對話裡看到我的 Personal Access Token（PAT）？」答案是<strong>不會</strong>。
+          Davy 將一般網址設定存在 <code>%APPDATA%\davy\davy.json</code>（不含密碼），而所有金鑰與 Token 都以 <strong>AES-256-GCM</strong> 加密鎖在本機的 <code>%LOCALAPPDATA%\davy\vault.json</code>（切勿將此檔分享給他人）。
+        </p>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 880 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="AES-256-GCM 加密憑證保險箱流程圖">
+            <defs>
+              <marker id="arr-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--text-secondary)" />
+              </marker>
+              <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+              </marker>
+            </defs>
+
+            <!-- Zone 1: Model -->
+            <rect x="18" y="34" width="220" height="136" rx="12" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.5" />
+            <text x="128" y="62" text-anchor="middle" font-size="14" font-weight="700" fill="var(--text)">1. AI 模型（LLM）</text>
+            <text x="128" y="88" text-anchor="middle" font-size="12" fill="var(--text-secondary)">發起工具呼叫請求：</text>
+            <rect x="38" y="102" width="180" height="32" rx="6" fill="var(--surface-alt)" stroke="var(--border)" />
+            <text x="128" y="122" text-anchor="middle" font-size="11.5" font-family="monospace" fill="var(--accent)">jira_search("S21F2")</text>
+            <text x="128" y="156" text-anchor="middle" font-size="11" fill="var(--muted)">❌ 模型看不到任何帳號密碼</text>
+
+            <!-- Arrow 1 -> 2 -->
+            <line x1="242" y1="84" x2="316" y2="84" stroke="var(--text-secondary)" stroke-width="2" marker-end="url(#arr-dark)" />
+            <text x="279" y="75" text-anchor="middle" font-size="11" fill="var(--muted)">工具參數</text>
+
+            <!-- Zone 2: Davy Core + Vault -->
+            <rect x="316" y="22" width="262" height="162" rx="12" fill="var(--surface)" stroke="var(--accent)" stroke-width="2" />
+            <text x="447" y="50" text-anchor="middle" font-size="14" font-weight="700" fill="var(--text)">2. Davy 本機主程式</text>
+            <rect x="332" y="64" width="230" height="58" rx="8" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+            <text x="447" y="87" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent)">🔐 vault.json (AES-256-GCM)</text>
+            <text x="447" y="107" text-anchor="middle" font-size="11" fill="var(--text-secondary)">本機即時解密 Token 注入 Header</text>
+            <text x="447" y="144" text-anchor="middle" font-size="11.5" fill="var(--text-secondary)">由 Davy 代打 API，再過濾回傳</text>
+            <text x="447" y="166" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ok)">✓ Token 永不進對話與 LLM Context</text>
+
+            <!-- Arrow 2 -> 3 -->
+            <line x1="582" y1="84" x2="646" y2="84" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr-red)" />
+            <text x="614" y="75" text-anchor="middle" font-size="11" fill="var(--accent)">HTTPS + Token</text>
+
+            <!-- Zone 3: Enterprise API -->
+            <rect x="652" y="34" width="210" height="136" rx="12" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.5" />
+            <text x="757" y="62" text-anchor="middle" font-size="14" font-weight="700" fill="var(--text)">3. 公司內網系統</text>
+            <text x="757" y="88" text-anchor="middle" font-size="12" fill="var(--text-secondary)">Jira / Confluence / ADO</text>
+            <rect x="676" y="104" width="162" height="44" rx="6" fill="var(--surface-alt)" stroke="var(--border)" />
+            <text x="757" y="124" text-anchor="middle" font-size="11" fill="var(--text-secondary)">驗證權限後回傳</text>
+            <text x="757" y="139" text-anchor="middle" font-size="11" fill="var(--text-secondary)">工單 / Log 純資料</text>
+
+            <!-- Return path -->
+            <path d="M 757 174 L 757 204 L 128 204 L 128 176" fill="none" stroke="var(--text-secondary)" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#arr-dark)" />
+            <rect x="276" y="191" width="340" height="24" rx="6" fill="var(--surface)" stroke="var(--border)" />
+            <text x="446" y="207" text-anchor="middle" font-size="11" font-weight="600" fill="var(--text)">僅回傳業務資料結果（不含任何憑證、並標記不可信來源）</text>
+          </svg>
+          <div class="diagram-caption">圖：模型只負責提出「要查什麼」，真正的開保險箱與 API 驗證由本機 Davy 程式代打完成，憑證與 LLM 完全隔離。</div>
+        </div>
+
+        <h3>3. OS Sandbox 三段模式與「高風險權限確認卡」</h3>
+        <p>
+          當你在 <code>Code</code> 模式請 AI 跑測試或寫腳本時，對話框下方的 <code>Shell</code> 晶片選單提供三種安全隔離層級：
+        </p>
+
+        <div class="grid-3">
+          <div class="info-card">
+            <h4><span class="tag tag-ok">預設最安全</span> Disabled</h4>
+            <p style="font-size:0.88rem;">僅允許內建基礎讀檔與搜尋命令（<code>ls</code>、<code>dir</code>、<code>cat</code>、<code>grep</code>、<code>find</code>…），且嚴格鎖定在當前資料夾內；<strong>禁止啟動外部程式、無網路連線</strong>。</p>
+            <p style="font-size:0.82rem; color:var(--muted);">適用：Docs 模式寫簡報、純讀本機 Log、或僅用 MCP 查表。</p>
+          </div>
+          <div class="info-card">
+            <h4><span class="tag tag-info">開發推薦</span> Sandboxed</h4>
+            <p style="font-size:0.88rem;">命令在 <strong>Davy OS 沙盒</strong>內受控執行，禁止越界修改系統或誤殺其他程序；只有你在 <code>Settings → Shell &amp; permissions</code> 核准的程式才能在沙盒外跑。</p>
+            <p style="font-size:0.82rem; color:var(--muted);">適用：跑 Python/PowerShell 測試腳本、解析大型測試 Log。</p>
+          </div>
+          <div class="info-card">
+            <h4><span class="tag tag-danger">高風險慎用</span> Full system</h4>
+            <p style="font-size:0.88rem;">直接以你的 Windows 帳號權限在電腦執行，對高風險命令仍會彈出盾牌確認卡（<code>Deny / Deny with feedback / Allow</code>，且標註每次必問不記憶）。</p>
+            <p style="font-size:0.82rem; color:var(--muted);">警告：非必要切勿開啟全自動 YOLO 略過確認模式！</p>
+          </div>
+        </div>
+
+        <div class="callout callout-danger">
+          <div class="callout-title">🛡️ Layer 1 實測真實護盤案例：Davy Sandbox 救了整台電腦的 Edge 瀏覽器分頁！</div>
+          <p>
+            在 2026-12-01 的 Layer 1 實測中，我們測試 Davy 內建瀏覽器工具時，<code>msedge.exe</code> 在獨立 profile（<code>%LOCALAPPDATA%\davy\browser\profile</code>）啟動失敗並回傳 exit code 1。
+            <strong>AI 為了「主動排錯自救」，竟然在背景企圖執行以下指令：</strong>
+          </p>
+          <p style="margin: 8px 0;">
+            <code>taskkill /IM msedge.exe /F</code>
+          </p>
+          <p>
+            如果這條指令真的放行，工程師螢幕上正在看的數十個公司 Jira、ADO Test Plan、規格書網頁分頁會瞬間被強制殺光！所幸 <strong>Davy OS Sandbox 當場攔截並拒絕執行</strong>。
+            這就是為什麼我們在 Training 中再三強調：<strong>永遠保留 Sandbox 與權限確認卡把關，別把 AI 當無風險的黑箱工具隨便開全權限。</strong>
+          </p>
+        </div>
+
+        <div class="shot-grid">
+          <figure class="shot">
+            <div class="shot-thumb" data-lightbox-src="../../assets/screenshots/desktop-code-shell.webp" data-lightbox-title="Shell 三段安全模式選單（desktop-code-shell.webp）" data-lightbox-desc="可隨時切換 Disabled、Sandboxed（預設建議跑腳本用）與 Full system。">
+              <img src="../../assets/screenshots/desktop-code-shell.webp" alt="Davy Shell 三段模式選單" />
+              <span class="shot-zoom-badge">🔍 點擊放大</span>
+            </div>
+            <figcaption>
+              <strong>Shell 晶片三段隔離選單（desktop-code-shell.webp）</strong>
+              清楚區分 <code>Disabled</code> / <code>Sandboxed</code> / <code>Full system</code>，右下角同時顯示目前 Context 佔用量（如 <code>35.6k · 27%</code>）。
+            </figcaption>
+          </figure>
+
+          <figure class="shot">
+            <div class="shot-thumb" data-lightbox-src="../../assets/screenshots/desktop-code-ask.webp" data-lightbox-title="高風險動作權限確認卡（desktop-code-ask.webp）" data-lightbox-desc="遇到改動 git 歷史、寫入或敏感動作時，會彈出盾牌警告，提供 Deny、Deny with feedback 與 Allow。">
+              <img src="../../assets/screenshots/desktop-code-ask.webp" alt="Davy 權限確認卡畫面" />
+              <span class="shot-zoom-badge">🔍 點擊放大</span>
+            </div>
+            <figcaption>
+              <strong>高風險權限確認卡（desktop-code-ask.webp）</strong>
+              跳出黃色盾牌警告並列出完整指令，可選 <code>Deny with feedback...</code> 退回並告訴 AI 換個安全寫法。
+            </figcaption>
+          </figure>
+
+          <figure class="shot">
+            <div class="shot-thumb" data-lightbox-src="../../assets/screenshots/desktop-settings-account.webp" data-lightbox-title="Account 與憑證保險箱設定（desktop-settings-account.webp）" data-lightbox-desc="清楚說明 API Key 儲存在本機 credential vault，絕不會寫進任何專案資料夾檔案。">
+              <img src="../../assets/screenshots/desktop-settings-account.webp" alt="Davy Account 憑證保險箱畫面" />
+              <span class="shot-zoom-badge">🔍 點擊放大</span>
+            </div>
+            <figcaption>
+              <strong>Account 憑證保險箱（desktop-settings-account.webp）</strong>
+              開發先行版已預先配置 gateway 金鑰，無需個人申請即可使用；所有個人密鑰僅存於本機保險箱。
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SECTION 3: MODELS & QA BENCHMARK
+      ========================================================= -->
+      <section id="sec-models" class="section-card">
+        <div class="sec-header">
+          <span class="sec-badge">原理 02</span>
+          <div>
+            <h2>公司提供的模型介紹與 QA 選型指南</h2>
+            <p class="sec-sub">先看懂 4 大核心能力指標，再用 Layer 1 同場實測成績決定不同 QA 情境該選哪顆大腦</p>
+          </div>
+        </div>
+
+        <h3>1. 白話拆解 4 大模型指標（QA 工程師必懂）</h3>
+        <div class="grid-4">
+          <div class="info-card">
+            <h4>📏 Context Window<br /><span style="font-size:0.82rem;color:var(--muted);">記憶容量</span></h4>
+            <p style="font-size:0.86rem;">單次對話能同時「攤在工作桌上」的字數總量（包含你的問題、貼進來的 Log、工具回傳與模型思考草稿）。<code>512K</code> 的工作桌是 <code>128K</code> 的四倍大，適合吃超長多檔 Log。</p>
+          </div>
+          <div class="info-card">
+            <h4>🧠 Reasoning / Thinking<br /><span style="font-size:0.82rem;color:var(--muted);">深度思考</span></h4>
+            <p style="font-size:0.86rem;">回答前先在內心「反覆推敲因果時序」的能力。面對 BIOS POST code 與電源壓降誰先誰後的根因推演很關鍵，但思考越深耗時越久；日常簡單查詢不必開太高。</p>
+          </div>
+          <div class="info-card">
+            <h4>👁️ Vision / Multimodal<br /><span style="font-size:0.82rem;color:var(--muted);">看圖能力</span></h4>
+            <p style="font-size:0.86rem;">能否直接看懂你貼上的 BMC WebUI 報錯截圖、示波器波形或測試報表畫面。<strong>純文字模型（如 <code>laguna-s-2.1</code>）完全看不見圖片</strong>，貼圖會無法辨識。</p>
+          </div>
+          <div class="info-card">
+            <h4>🔎 Embedding / Reranker<br /><span style="font-size:0.82rem;color:var(--muted);">檢索與重排模型</span></h4>
+            <p style="font-size:0.86rem;">不是用來聊天寫報告的，而是「語意搜尋引擎」：把上千份歷史 Bug 與 SOP 轉成向量比對，再重排最相關的片段，為後續 QA 內網知識庫（RAG）打底。</p>
+          </div>
+        </div>
+
+        <h3>2. Layer 1 三大主力模型同場實測對照表</h3>
+        <p>
+          <strong>測試方法（2026-12-01 實測）：</strong>透過 <code>davy run -m &lt;model&gt;</code>（關閉工具呼叫）輸入同一份伺服器開機異常片段——
+          包含 <code>BMC_SEL</code>（<code>VR_CPU0_VCCIN Lower Critical Going Low (0.42V)</code>）、<code>BIOS_POST</code>（<code>MRC Training Failed on DIMM_A1, retry 3/3</code>）與 <code>IPMI_WDT</code>（<code>Hard Reset triggered by OS Boot Watchdog</code>），
+          要求 180 字內輸出「(1) 可能根因、(2) 蒐證項目、(3) 回歸測試案例」。
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>模型 ID</th>
+                <th>Context 上限</th>
+                <th>輸出上限</th>
+                <th>看圖 (Vision)</th>
+                <th>深度推理 (Thinking)</th>
+                <th>實測耗時</th>
+                <th>QA 專業度與繁中表現</th>
+                <th>建議使用場景</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="row-highlight">
+                <td><code>davy/mistral-large-4</code></td>
+                <td>256K</td>
+                <td>32K</td>
+                <td><span class="tag tag-ok">✅ 支援</span></td>
+                <td>✅ 支援（預設 High）</td>
+                <td><strong>38.34 s</strong></td>
+                <td>⭐⭐⭐⭐⭐ 主動點出<strong>示波器量測 VCCIN、DIMM 換槽換顆交叉測試、BIOS 80 碼定位、冷開機 100 次回歸</strong>，繁中精準俐落</td>
+                <td><strong>QA 深度分析、撰寫測試報告/簡報、看 UI 截圖與規格書</strong></td>
+              </tr>
+              <tr>
+                <td><code>davy/nemotron-3.5-super-vl</code></td>
+                <td><strong>512K</strong></td>
+                <td>32K</td>
+                <td><span class="tag tag-ok">✅ 支援</span></td>
+                <td>✅ 支援</td>
+                <td><strong>30.83 s</strong></td>
+                <td>⭐⭐⭐⭐ 邏輯清楚、結構工整，略偏直譯用語（如「看門狗重置」），具備全場最大 512K 上下文與看圖能力</td>
+                <td><strong>超長 Log 檔案（數萬行）＋多張截圖的跨檔綜合分析</strong></td>
+              </tr>
+              <tr>
+                <td><code>davy/laguna-s-2.1</code></td>
+                <td>256K</td>
+                <td>16K</td>
+                <td><span class="tag tag-danger">❌ 純文字</span></td>
+                <td>✅ 支援（16K budget）</td>
+                <td><strong>7.72 s</strong></td>
+                <td>⭐⭐⭐⭐ <strong>速度最快（快近 5 倍！）</strong>，Davy 團隊針對系統提示詞與工具呼叫深度調校；偶發極少數繁中字元小瑕疵</td>
+                <td><strong>日常快速問答、批次查詢 Jira/Confluence、撰寫自動化腳本</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Latency Visual Bar Chart -->
+        <div class="chart-panel">
+          <div style="font-weight:700; margin-bottom:10px; color:var(--text);">⏱️ 同一道 BMC/BIOS 除錯題實測回應耗時比較（越短越快）</div>
+          <div class="bar-row">
+            <div class="bar-label">davy/laguna-s-2.1</div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width: 20.1%; background: #137333;">5x 快</div>
+            </div>
+            <div class="bar-val">7.72 s <span class="tag tag-ok">最快</span></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label">davy/nemotron-3.5-super-vl</div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width: 80.4%; background: #1A5FB4;">512K 大記憶 + 看圖</div>
+            </div>
+            <div class="bar-val">30.83 s</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label">davy/mistral-large-4</div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width: 100%; background: var(--accent);">QA 深度品質最高</div>
+            </div>
+            <div class="bar-val">38.34 s</div>
+          </div>
+          <div style="margin-top:12px; font-size:0.82rem; color:var(--muted);">
+            <strong>其他平台內建模型補充（<code>davy models --verbose</code>）：</strong>
+            <code>davy/nemotron-3-ultra</code> / <code>davy/nemotron-3-super-120b</code>（256K / 32K 純文字深度推理）、
+            <code>davy/gpt-oss-120b</code>（128K）、<code>davy/gemma-4-31b-it</code>（256K + 視覺）輕量通用模型，以及檢索專用的
+            <code>davy/llama-embed-nemotron-8b</code> 與 <code>davy/bge-reranker-v2-m3</code>。
+          </div>
+        </div>
+
+        <!-- Raw Benchmark Replies Tabs -->
+        <div style="margin: 16px 0;">
+          <div style="font-size:0.88rem; font-weight:700; margin-bottom:8px; color:var(--text);">🔍 點擊切換檢視：三大模型對同一段 Log 的真實回覆原文（Layer 1 紀錄）</div>
+          <div class="tabs-bar" role="tablist">
+            <button type="button" class="tab-btn active" data-tab="tab-mistral">mistral-large-4（38.34s）</button>
+            <button type="button" class="tab-btn" data-tab="tab-nemotron">nemotron-3.5-super-vl（30.83s）</button>
+            <button type="button" class="tab-btn" data-tab="tab-laguna">laguna-s-2.1（7.72s）</button>
+          </div>
+          <div class="tab-panel active" id="tab-mistral">
+            <p><strong>(1) 根因：</strong>① VCCIN 驟降 0.42V 致 MRC training 失敗；② DIMM_A1 不良，開機 hang 觸發 watchdog hard reset。</p>
+            <p><strong>(2) 蒐證：</strong>① BMC／示波器抓 VCCIN 曲線驗壓降；② DIMM_A1 換槽換顆交叉測試＋ BIOS 80 碼定位。</p>
+            <p style="margin-bottom:0;"><strong>(3) 回歸：</strong>滿載 VCCIN 冷開機 100 次，驗證無 training failed 及 watchdog reset。</p>
+          </div>
+          <div class="tab-panel" id="tab-nemotron">
+            <p><strong>(1) 根因：</strong>1. VR_CPU0_VCCIN 電壓過低致 DIMM_A1 MRC 失敗。 2. 電源/主板 VR 故障致開機中斷，被 IPMI 看門狗重置。</p>
+            <p><strong>(2) 證據：</strong>1. BMC SEL 與 VR_CPU0_VCCIN 電壓趨勢及閾值。 2. BIOS POST 與 MRC 失敗，並交叉測試 DIMM_A1。</p>
+            <p style="margin-bottom:0;"><strong>(3) 回歸測試：</strong>模擬 VR_CPU0_VCCIN 電壓跌破臨界值，驗證 MRC 失敗後是否觸發看門狗重置。</p>
+          </div>
+          <div class="tab-panel" id="tab-laguna">
+            <p><strong>(1) 可能根因：</strong>CPU0 VCCIN 電壓不穩（0.42V 低於臨界門檻），導致 MRC 訓練失敗；電源供應不穩或 VRM 故障，觸發 OS Boot Watchdog 硬重置。</p>
+            <p><strong>(2) 需蒐集證據：</strong>記錄連續數分鐘內 VR_CPU0_VCCIN 電壓趨勢；擷取 BIOS/POST 完整 log，確認 MRC retry 次數與 DIMM_A1 錯誤碼。</p>
+            <p style="margin-bottom:0;"><strong>(3) 回歸測試案例：</strong>驗證在穩定電源下，DIMM_A1 MRC Training 能於 3 次重試中成功一次，系統正常 POST 進入 OS。</p>
+          </div>
+        </div>
+
+        <!-- Interactive QA Model Selector -->
+        <h3>3. 互動式「QA 情境選模型小幫手」</h3>
+        <div class="selector-wrap" id="modelSelector">
+          <div style="font-size:0.9rem; font-weight:700; color:var(--text);">點選你現在要執行的 QA 任務情境，下方會即時高亮推薦模型：</div>
+          <div class="scenario-pills">
+            <button type="button" class="scenario-btn active" data-scenario="long-log">📄 看超長 Log ＋ 多張截圖</button>
+            <button type="button" class="scenario-btn" data-scenario="report">📊 寫週報簡報 / 深度根因分析</button>
+            <button type="button" class="scenario-btn" data-scenario="fast">⚡ 快速問答 / 查 Jira / 寫腳本</button>
+            <button type="button" class="scenario-btn" data-scenario="vision">🖼️ 貼 BMC 畫面 / 示波器圖判讀</button>
+            <button type="button" class="scenario-btn" data-scenario="rag">🔎 打造內網離線 QA 知識庫</button>
+          </div>
+
+          <div class="model-cards">
+            <div class="model-card" data-model="nemotron">
+              <div class="model-card-id">davy/nemotron-3.5-super-vl</div>
+              <div class="model-card-meta">512K Context · 看圖 ✅ · 30.83s</div>
+              <div class="model-card-reason">全場最大記憶容量（512K）搭配視覺辨識，一次吞下數萬行多份 Log 與多張截圖不斷線。</div>
+            </div>
+            <div class="model-card" data-model="mistral">
+              <div class="model-card-id">davy/mistral-large-4</div>
+              <div class="model-card-meta">256K Context · 看圖 ✅ · 38.34s</div>
+              <div class="model-card-reason">QA 專業度與繁中精準度最高，最懂示波器量測、交叉測試與結構化週報簡報。</div>
+            </div>
+            <div class="model-card" data-model="laguna">
+              <div class="model-card-id">davy/laguna-s-2.1</div>
+              <div class="model-card-meta">256K Context · 純文字 ❌圖 · 7.72s</div>
+              <div class="model-card-reason">速度比主力模型快近 5 倍，且工具呼叫經深度調校，最適合日常高頻率查詢與寫腳本。</div>
+            </div>
+            <div class="model-card" data-model="embed">
+              <div class="model-card-id">llama-embed-nemotron-8b<br />+ bge-reranker-v2-m3</div>
+              <div class="model-card-meta">檢索 + 重排專用 · 免費內建</div>
+              <div class="model-card-reason">負責把大量 Test Case、歷史 Bug 與 SOP 向量化並精準排重，建構內網離線 RAG。</div>
+            </div>
+          </div>
+
+          <div class="selector-advice" id="selectorAdvice"></div>
+        </div>
+
+        <div class="shot-grid">
+          <figure class="shot">
+            <div class="shot-thumb" data-lightbox-src="../../assets/screenshots/desktop-settings-models.webp" data-lightbox-title="Settings → Models 設定頁（desktop-settings-models.webp）" data-lightbox-desc="可設定新對話的 Default model、開啟/關閉 Docs 模式、設定預設工作區與 Docs template (Lenovo / Plain)。">
+              <img src="../../assets/screenshots/desktop-settings-models.webp" alt="Davy Settings Models 介面" />
+              <span class="shot-zoom-badge">🔍 點擊放大</span>
+            </div>
+            <figcaption>
+              <strong>模型與工作區個人化（desktop-settings-models.webp）</strong>
+              可在 <code>Settings → Models</code> 指定最常使用的預設模型、預設模式（Code / Docs）與 <code>Docs template: Lenovo</code>。
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SECTION 4: CHATBOT TO AGENT
+      ========================================================= -->
+      <section id="sec-agent" class="section-card">
+        <div class="sec-header">
+          <span class="sec-badge">原理 03</span>
+          <div>
+            <h2>從 ChatBot 到 Agent（代理人）的運作原理</h2>
+            <p class="sec-sub">為什麼 Davy 不只是聊天機器人，而是會自己查資料、改程式碼、跑測試驗證的驗證助手</p>
+          </div>
+        </div>
+
+        <h3>1. 一問一答 ChatBot vs Agent 自主迴圈</h3>
+        <p>
+          傳統 ChatBot 就像「只靠記憶背答案的筆試考生」，你問一句它答一句，不知道電腦裡真正的檔案內容，就算猜錯指令也不會自己去跑一遍確認；
+          而 <strong>Agent（代理人）</strong>則會進入 <code>Plan → Act → Observe → Verify</code> 的閉環流程，直到驗證過關才交卷。
+        </p>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 880 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ChatBot 與 Agent 迴圈對比圖">
+            <defs>
+              <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted)" />
+              </marker>
+              <marker id="arr-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+              </marker>
+            </defs>
+
+            <!-- Top Row: Traditional ChatBot -->
+            <rect x="16" y="14" width="848" height="78" rx="10" fill="var(--surface)" stroke="var(--border)" />
+            <text x="34" y="40" font-size="13" font-weight="700" fill="var(--muted)">傳統 ChatBot（單向直通・無手腳無驗證）</text>
+            <rect x="34" y="50" width="150" height="30" rx="6" fill="var(--surface-alt)" stroke="var(--border)" />
+            <text x="109" y="69" text-anchor="middle" font-size="12" fill="var(--text)">QA 工程師提問</text>
+            <line x1="188" y1="65" x2="262" y2="65" stroke="var(--muted)" stroke-width="1.8" marker-end="url(#arr-g)" />
+            <rect x="268" y="50" width="240" height="30" rx="6" fill="var(--surface-alt)" stroke="var(--border)" />
+            <text x="388" y="69" text-anchor="middle" font-size="12" fill="var(--text)">LLM 憑訓練記憶直接生成文字</text>
+            <line x1="512" y1="65" x2="586" y2="65" stroke="var(--muted)" stroke-width="1.8" marker-end="url(#arr-g)" />
+            <rect x="592" y="50" width="250" height="30" rx="6" fill="var(--surface-alt)" stroke="var(--border)" />
+            <text x="717" y="69" text-anchor="middle" font-size="12" fill="var(--muted)">結束（錯了或沒看檔案也不知道）</text>
+
+            <!-- Bottom Row: Agent Loop -->
+            <rect x="16" y="108" width="848" height="148" rx="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.8" />
+            <text x="34" y="133" font-size="13.5" font-weight="700" fill="var(--accent)">AI Agent 自主迴圈（Davy 模式・會看工具回傳、會跑測試自檢）</text>
+
+            <rect x="34" y="152" width="142" height="52" rx="8" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+            <text x="105" y="174" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text)">1. Plan 規劃</text>
+            <text x="105" y="192" text-anchor="middle" font-size="11" fill="var(--text-secondary)">拆解調查/測試步驟</text>
+
+            <line x1="180" y1="178" x2="216" y2="178" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr-a)" />
+
+            <rect x="222" y="152" width="160" height="52" rx="8" fill="var(--surface-alt)" stroke="var(--border-strong)" />
+            <text x="302" y="174" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text)">2. Act 呼叫工具</text>
+            <text x="302" y="192" text-anchor="middle" font-size="11" fill="var(--text-secondary)">讀 Log / 查 Jira / 改檔</text>
+
+            <line x1="386" y1="178" x2="422" y2="178" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr-a)" />
+
+            <rect x="428" y="152" width="160" height="52" rx="8" fill="var(--surface-alt)" stroke="var(--border-strong)" />
+            <text x="508" y="174" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text)">3. Observe 觀察</text>
+            <text x="508" y="192" text-anchor="middle" font-size="11" fill="var(--text-secondary)">讀取真實 stdout / 錯誤</text>
+
+            <line x1="592" y1="178" x2="628" y2="178" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr-a)" />
+
+            <rect x="634" y="152" width="208" height="52" rx="8" fill="var(--ok-bg)" stroke="var(--ok)" />
+            <text x="738" y="174" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text)">4. Verify 驗證修正</text>
+            <text x="738" y="192" text-anchor="middle" font-size="11" fill="var(--text-secondary)">跑測試 OK 才交差；沒過重試</text>
+
+            <!-- Feedback Loop Arrow -->
+            <path d="M 738 208 L 738 232 L 105 232 L 105 210" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#arr-a)" />
+            <rect x="300" y="220" width="286" height="22" rx="5" fill="var(--surface)" />
+            <text x="443" y="235" text-anchor="middle" font-size="11" font-weight="600" fill="var(--accent)">若測試失敗或證據不足 → 修正策略再迴圈</text>
+          </svg>
+          <div class="diagram-caption">圖：Agent 並不是一次猜對，而是像工程師一樣「先列計畫 → 抓資料驗證 → 失敗再修」，大幅降低憑空瞎編。</div>
+        </div>
+
+        <h3>2. Davy 雙模式（<code>Docs</code> vs <code>Code</code>）：工具權限差很大！</h3>
+        <p>
+          Layer 1 實測確認了一個許多新手會疑惑的產品差異：同樣一個 Davy Desktop，左上角切換到 <strong><code>Docs</code></strong> 和 <strong><code>Code</code></strong>，模型身上配發的內建工具是不一樣的！
+        </p>
+
+        <div class="grid-2">
+          <div class="info-card" style="border-top: 4px solid var(--accent);">
+            <h4>📄 Docs 模式（QA 文件與簡報工作區）</h4>
+            <ul>
+              <li><strong>專屬開放工具：</strong><code>create_document</code>（Word）、<code>create_presentation</code>（PPT）、<code>create_spreadsheet</code>（Excel），以及 <code>create_report</code>（HTML 報告）。</li>
+              <li><strong>Lenovo 品牌模板：</strong>內建 <code>Template: Lenovo</code> 紅黑商務風格，支援即時右側 Canvas 預覽、投影片簡報備忘稿與試算表公式編修。</li>
+              <li><strong>適合 QA 任務：</strong>產出測試週報、高層彙整簡報、異常說明書、測試結果表格整理。</li>
+            </ul>
+          </div>
+          <div class="info-card" style="border-top: 4px solid var(--border-strong);">
+            <h4>💻 Code 模式（專案除錯與自動化工作區）</h4>
+            <ul>
+              <li><strong>專屬能力：</strong>鎖定測試專案資料夾，深度讀寫腳本、解析大型 Log、比對程式碼 Diff、呼叫子代理與開 Shell 跑驗證測試。</li>
+              <li><strong>報告限制：</strong>僅內建 <code>create_report</code>（HTML 報告），<strong>不開放 Word / PPT / Excel 產生工具</strong>。</li>
+              <li><strong>適合 QA 任務：</strong>解析數十 MB Log、撰寫/除錯 Python 或 PowerShell 自動化腳本、串接多步驟 MCP 工具鏈。</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3>3. 子代理分工（Child Agents）與 Worklists 批次處理</h3>
+        <p>
+          當一個任務需要同時翻找 30 個 Log 檔案又要寫修正腳本，如果全塞在主對話（<code>Main</code>）裡，記憶視窗很快就會被過渡性的檔案內容淹沒。Davy Desktop 透過<strong>子代理分工</strong>與<strong>任務清單（Worklists）</strong>維持大腦清爽：
+        </p>
+
+        <div class="grid-4">
+          <div class="info-card">
+            <h4>🔭 <code>@explorer</code></h4>
+            <p style="font-size:0.86rem;"><strong>唯讀偵察兵</strong>：專門快速掃描資料夾、搜尋關鍵字與定位 Log/程式碼位置，只把精簡地圖回報給主代理，不污染主對話記憶。</p>
+          </div>
+          <div class="info-card">
+            <h4>🦉 <code>@oracle</code></h4>
+            <p style="font-size:0.86rem;"><strong>架構顧問 / 審查者</strong>：面對複雜跨模組根因推導或卡關時會診，負責邏輯把關、風險評估與除錯方向建議。</p>
+          </div>
+          <div class="info-card">
+            <h4>🔧 <code>@fixer</code></h4>
+            <p style="font-size:0.86rem;"><strong>實作執行手</strong>：照計畫精準修改目標腳本或設定檔並跑完驗證測試，確認回歸測試全部通過才結案。</p>
+          </div>
+          <div class="info-card">
+            <h4>📋 <code>Worklists</code></h4>
+            <p style="font-size:0.86rem;"><strong>批次工作清單</strong>：面對多筆待辦或批次檢查（如逐一追蹤多張 Bug / 測試項目）時，建立結構化清單逐項推進打勾，確保零遺漏。</p>
+          </div>
+        </div>
+
+        <div class="shot-grid">
+          <figure class="shot">
+            <div class="shot-thumb" data-lightbox-src="../../assets/screenshots/desktop-docs-home.webp" data-lightbox-title="Docs 模式首頁（desktop-docs-home.webp）" data-lightbox-desc="提供 Write a report / Write a document / Make a presentation / Analyze a spreadsheet 四大入口，並顯示 Template: Lenovo。">
+              <img src="../../assets/screenshots/desktop-docs-home.webp" alt="Davy Docs 模式首頁" />
+              <span class="shot-zoom-badge">🔍 點擊放大</span>
+            </div>
+            <figcaption>
+              <strong>Docs 模式首頁（desktop-docs-home.webp）</strong>
+              四大報告與文件入口一目了然，預設啟用 <code>Template: Lenovo</code>。
+            </figcaption>
+          </figure>
+
+          <figure class="shot">
+            <div class="shot-thumb" data-lightbox-src="../../assets/screenshots/desktop-docs-deck.webp" data-lightbox-title="Docs Canvas 即時生成 Lenovo 簡報（desktop-docs-deck.webp）" data-lightbox-desc="左邊自然語言對話修改需求，右邊 Canvas 即時預覽 Lenovo 紅黑風格 .pptx 簡報、頁碼與演講備忘稿。">
+              <img src="../../assets/screenshots/desktop-docs-deck.webp" alt="Davy Docs Canvas 簡報預覽" />
+              <span class="shot-zoom-badge">🔍 點擊放大</span>
+            </div>
+            <figcaption>
+              <strong>Docs Canvas 即時簡報（desktop-docs-deck.webp）</strong>
+              左對話、右即時預覽 Lenovo 紅黑 PPT，可直接在對話要求微調投影片內容。
+            </figcaption>
+          </figure>
+
+          <figure class="shot">
+            <div class="shot-thumb" data-lightbox-src="../../assets/screenshots/desktop-code-fix.webp" data-lightbox-title="Code 模式修 Bug 與測試驗證（desktop-code-fix.webp）" data-lightbox-desc="完整呈現 Plan 勾選進度、程式碼 Diff 紅綠比對、以及執行 unittest 確認 4 項測試全數通過。">
+              <img src="../../assets/screenshots/desktop-code-fix.webp" alt="Davy Code 修 Bug 驗證畫面" />
+              <span class="shot-zoom-badge">🔍 點擊放大</span>
+            </div>
+            <figcaption>
+              <strong>Agent 迴圈實戰（desktop-code-fix.webp）</strong>
+              先 <code>edit</code> 改碼、再跑 <code>python3 -m unittest</code> 驗證通過，最後打勾完成 <code>todowrite</code> 計畫清單。
+            </figcaption>
+          </figure>
+
+          <figure class="shot">
+            <div class="shot-thumb" data-lightbox-src="../../assets/screenshots/desktop-code-explain.webp" data-lightbox-title="Child Agents 與任務面板（desktop-code-explain.webp）" data-lightbox-desc="主代理派發 task 給子代理（Child agents）協助探索程式碼結構，右側面板追蹤子代理進度與完成數量。">
+              <img src="../../assets/screenshots/desktop-code-explain.webp" alt="Davy Child Agents 協作面板" />
+              <span class="shot-zoom-badge">🔍 點擊放大</span>
+            </div>
+            <figcaption>
+              <strong>子代理協作面板（desktop-code-explain.webp）</strong>
+              右側 <code>Child agents and tasks</code> 面板顯示委派出的子代理執行狀態，主對話維持精簡清晰。
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SECTION 5: MCP & SKILLS
+      ========================================================= -->
+      <section id="sec-mcp-skills" class="section-card">
+        <div class="sec-header">
+          <span class="sec-badge">原理 04</span>
+          <div>
+            <h2>MCP 與 Skills 是什麼？（外掛生態白話解說）</h2>
+            <p class="sec-sub">用「大腦 + USB-C 轉接頭 + 部門 SOP」一次搞懂擴充原理，並看 Davy 如何替你省下超過一半 Token</p>
+          </div>
+        </div>
+
+        <h3>1. 三位一體的生活化比喻</h3>
+        <div class="diagram-box">
+          <svg viewBox="0 0 880 245" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="模型、MCP 與 Skills 關係比喻圖">
+            <defs>
+              <marker id="arr-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+              </marker>
+            </defs>
+
+            <!-- Left: MCP -->
+            <rect x="18" y="34" width="248" height="176" rx="12" fill="var(--surface)" stroke="var(--info)" stroke-width="1.8" />
+            <text x="142" y="64" text-anchor="middle" font-size="14" font-weight="700" fill="var(--info)">🔌 MCP = USB-C 萬用轉接頭</text>
+            <text x="142" y="88" text-anchor="middle" font-size="12" fill="var(--text-secondary)">替大腦接上外部系統的手腳</text>
+            <rect x="38" y="102" width="208" height="24" rx="5" fill="var(--surface-alt)" stroke="var(--border)" />
+            <text x="142" y="118" text-anchor="middle" font-size="11.5" fill="var(--text)">ADO MCP（查 Test Plan / Bug）</text>
+            <rect x="38" y="132" width="208" height="24" rx="5" fill="var(--surface-alt)" stroke="var(--border)" />
+            <text x="142" y="148" text-anchor="middle" font-size="11.5" fill="var(--text)">DuckDB MCP（SQL 精準統計 CSV）</text>
+            <rect x="38" y="162" width="208" height="24" rx="5" fill="var(--surface-alt)" stroke="var(--border)" />
+            <text x="142" y="178" text-anchor="middle" font-size="11.5" fill="var(--text)">Playwright / Browser（網頁操控）</text>
+
+            <!-- Center: LLM Brain -->
+            <rect x="322" y="24" width="236" height="196" rx="14" fill="var(--surface)" stroke="var(--accent)" stroke-width="2.2" />
+            <text x="440" y="62" text-anchor="middle" font-size="15.5" font-weight="800" fill="var(--accent)">🧠 模型 (LLM) = 大腦</text>
+            <text x="440" y="88" text-anchor="middle" font-size="12" fill="var(--text-secondary)">mistral-large-4 / nemotron / laguna</text>
+            <rect x="344" y="106" width="192" height="60" rx="8" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+            <text x="440" y="131" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)">負責理解語意、推理判斷</text>
+            <text x="440" y="151" text-anchor="middle" font-size="11.5" fill="var(--text-secondary)">與協調工具執行順序</text>
+            <text x="440" y="196" text-anchor="middle" font-size="11" fill="var(--muted)">原生已接好：Jira + Confluence</text>
+
+            <!-- Right: Skills -->
+            <rect x="614" y="34" width="248" height="176" rx="12" fill="var(--surface)" stroke="var(--ok)" stroke-width="1.8" />
+            <text x="738" y="64" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ok)">📘 Skills = 部門 SOP 說明書</text>
+            <text x="738" y="88" text-anchor="middle" font-size="12" fill="var(--text-secondary)">教大腦照 QA 團隊規矩辦事</text>
+            <rect x="634" y="102" width="208" height="24" rx="5" fill="var(--surface-alt)" stroke="var(--border)" />
+            <text x="738" y="118" text-anchor="middle" font-size="11.5" fill="var(--text)">週報 SOP：先算數、再寫簡報</text>
+            <rect x="634" y="132" width="208" height="24" rx="5" fill="var(--surface-alt)" stroke="var(--border)" />
+            <text x="738" y="148" text-anchor="middle" font-size="11.5" fill="var(--text)">Triage SOP：根因/證據/重複單比對</text>
+            <rect x="634" y="162" width="208" height="24" rx="5" fill="var(--surface-alt)" stroke="var(--border)" />
+            <text x="738" y="178" text-anchor="middle" font-size="11.5" fill="var(--text)">FFDC SOP：官方 Log 解析步驟</text>
+
+            <!-- Connectors -->
+            <line x1="270" y1="122" x2="316" y2="122" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#arr-m)" />
+            <line x1="610" y1="122" x2="564" y2="122" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#arr-m)" />
+          </svg>
+          <div class="diagram-caption">圖：模型提供智慧（大腦）、MCP 提供連接介面（手腳）、Skills 提供團隊標準作業流程（SOP），三者各司其職。</div>
+        </div>
+
+        <h3>2. Davy 兩大省 Token 設計：<code>defer: auto</code> 與按需觸發</h3>
+        <div class="grid-2">
+          <div class="info-card">
+            <h4>⚡ MCP 延遲載入（<code>defer: auto</code>）</h4>
+            <p style="font-size:0.89rem;">
+              如果裝了幾十個工具，每次對話一開場就把所有參數說明書硬塞給模型，Context 還沒開始做事就被吃光了！
+              Davy 對 MCP 支援 <strong><code>defer: auto</code></strong> 延遲載入：平時只掛上精簡索引，等到這個任務真的要呼叫該工具時，才動態展開完整工具描述。
+            </p>
+            <div class="callout callout-ok" style="margin:10px 0 0; padding:10px 12px; font-size:0.84rem;">
+              <strong>實測數據：</strong>在專案實測微軟官方 <code>@azure-devops/mcp</code>（共 44 個工具）時，完整工具描述高達 <strong>19,273 tokens</strong>；經過 Davy <code>defer: auto</code> 延遲載入後，降為 <strong>8,639 tokens</strong>，直接省下超過一半空間！
+            </div>
+          </div>
+          <div class="info-card">
+            <h4>🎯 Skills 按需觸發（On-demand Loading）</h4>
+            <p style="font-size:0.89rem;">
+              每個 Skill 資料夾（存放在 <code>%APPDATA%\davy\skills\</code>，可透過 GUI 的 <code>Import folder…</code> 一鍵匯入）核心是一份 <code>SKILL.md</code>。
+              正如 Davy 設定頁上所寫：<strong>「Instructions the model loads when a task calls for them... A skill that is off is never offered.」</strong>
+            </p>
+            <p style="font-size:0.86rem; margin-top:8px; color:var(--muted);">
+              只有在你真的提出「幫我生測試週報」或「分類這批 Bug」時，Davy 才會把對應 SOP 載入進來——既省 Token，也能避免不同流程的規則彼此干擾。
+            </p>
+          </div>
+        </div>
+
+        <div class="shot-grid">
+          <figure class="shot">
+            <div class="shot-thumb" data-lightbox-src="../../assets/screenshots/desktop-settings-sources.webp" data-lightbox-title="Settings → External sources（desktop-settings-sources.webp）" data-lightbox-desc="一站管理 Jira、Confluence、MCP servers（支援 Local command / Remote URL 與即時開關）及 Web search。">
+              <img src="../../assets/screenshots/desktop-settings-sources.webp" alt="Davy External sources 設定介面" />
+              <span class="shot-zoom-badge">🔍 點擊放大</span>
+            </div>
+            <figcaption>
+              <strong>External sources 外部資料源（desktop-settings-sources.webp）</strong>
+              整合 Jira、Confluence 與 MCP Servers（可個別開關 <code>On/Off</code>，透過 CLI <code>davy mcp add</code> 新增後會自動同步到此處）。
+            </figcaption>
+          </figure>
+
+          <figure class="shot">
+            <div class="shot-thumb" data-lightbox-src="../../assets/screenshots/desktop-settings-skills.webp" data-lightbox-title="Settings → Skills 技能總管（desktop-settings-skills.webp）" data-lightbox-desc="可開關內建、個人（Your skills）與專案專屬 Skills，並提供 New skill 與 Import folder 一鍵匯入按鈕。">
+              <img src="../../assets/screenshots/desktop-settings-skills.webp" alt="Davy Skills 技能管理畫面" />
+              <span class="shot-zoom-badge">🔍 點擊放大</span>
+            </div>
+            <figcaption>
+              <strong>Skills 部門 SOP 管理（desktop-settings-skills.webp）</strong>
+              明確標示來源標籤（<code>Built in</code> / <code>Your skills</code> / <code>This project</code>），關閉的技能不會佔用模型視野。
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SECTION 6: BROWSER USE & COMPUTER USE
+      ========================================================= -->
+      <section id="sec-browser" class="section-card">
+        <div class="sec-header">
+          <span class="sec-badge">原理 05</span>
+          <div>
+            <h2>Browser Use 與 Computer Use 原理（AI 怎麼操控網頁與桌面？）</h2>
+            <p class="sec-sub">同樣是讓 AI 幫忙點 BMC 網頁或測試軟體，背後的「結構樹定位」與「純視覺座標」技術路線差在哪？</p>
+          </div>
+        </div>
+
+        <h3>1. 兩大技術路線圖解與對比</h3>
+        <p>
+          QA 測試常會遇到沒有開放 REST API 的介面——例如伺服器 BMC WebUI 設定頁、舊版測試儀器控制程式或遠端 KVM 畫面。AI 操控介面的底層主要分為兩條路線：
+        </p>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 880 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="結構樹定位與純視覺座標技術對比圖">
+            <defs>
+              <marker id="arr-b1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ok)" />
+              </marker>
+              <marker id="arr-b2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--warn)" />
+              </marker>
+            </defs>
+
+            <!-- Route A -->
+            <rect x="18" y="16" width="844" height="86" rx="10" fill="var(--surface)" stroke="var(--ok)" stroke-width="1.6" />
+            <text x="36" y="42" font-size="13.5" font-weight="700" fill="var(--ok)">路線 A：結構樹定位（DOM / Accessibility Tree / Windows UIA）</text>
+            <rect x="36" y="54" width="210" height="34" rx="6" fill="var(--surface-alt)" stroke="var(--border)" />
+            <text x="141" y="75" text-anchor="middle" font-size="11.5" font-family="monospace" fill="var(--text)">&lt;button id="bmc-reboot"&gt;</text>
+            <line x1="252" y1="71" x2="298" y2="71" stroke="var(--ok)" stroke-width="1.8" marker-end="url(#arr-b1)" />
+            <rect x="304" y="54" width="246" height="34" rx="6" fill="var(--surface-alt)" stroke="var(--border)" />
+            <text x="427" y="75" text-anchor="middle" font-size="11.5" fill="var(--text)">AI 讀取精確節點文字與屬性清單</text>
+            <line x1="556" y1="71" x2="604" y2="71" stroke="var(--ok)" stroke-width="1.8" marker-end="url(#arr-b1)" />
+            <rect x="610" y="54" width="234" height="34" rx="6" fill="var(--ok-bg)" stroke="var(--ok)" />
+            <text x="727" y="75" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text)">直接 click("#bmc-reboot") 快又準</text>
+
+            <!-- Route B -->
+            <rect x="18" y="118" width="844" height="86" rx="10" fill="var(--surface)" stroke="var(--warn)" stroke-width="1.6" />
+            <text x="36" y="144" font-size="13.5" font-weight="700" fill="var(--warn)">路線 B：純視覺截圖座標（Vision Clicking / Screenshot-to-XY）</text>
+            <rect x="36" y="156" width="210" height="34" rx="6" fill="var(--surface-alt)" stroke="var(--border)" />
+            <text x="141" y="177" text-anchor="middle" font-size="11.5" fill="var(--text)">擷取螢幕整張圖片（Pixels）</text>
+            <line x1="252" y1="173" x2="298" y2="173" stroke="var(--warn)" stroke-width="1.8" marker-end="url(#arr-b2)" />
+            <rect x="304" y="156" width="246" height="34" rx="6" fill="var(--surface-alt)" stroke="var(--border)" />
+            <text x="427" y="177" text-anchor="middle" font-size="11.5" fill="var(--text)">Vision 模型「看圖」估算 (X, Y) 座標</text>
+            <line x1="556" y1="173" x2="604" y2="173" stroke="var(--warn)" stroke-width="1.8" marker-end="url(#arr-b2)" />
+            <rect x="610" y="156" width="234" height="34" rx="6" fill="var(--warn-bg)" stroke="var(--warn)" />
+            <text x="727" y="177" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text)">模擬滑鼠移動至 (642, 418) 點擊</text>
+          </svg>
+          <div class="diagram-caption">圖：能讀結構樹（DOM / UIA）時優先用節點定位；遇到無結構樹的遠端影像或客製化畫面才退回純視覺座標。</div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>比較項目</th>
+                <th>結構樹定位（DOM / Accessibility Tree / Windows UIA）</th>
+                <th>純視覺截圖座標（Vision Clicking）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>速度與精準度</strong></td>
+                <td><span class="tag tag-ok">極快・幾乎零誤差</span> 直接抓元件 ID/Name，視窗移動或縮放也不會點歪</td>
+                <td><span class="tag tag-warn">較慢・受解析度影響</span> 需上傳整張圖片推理座標，DPI 縮放或彈窗易點偏</td>
+              </tr>
+              <tr>
+                <td><strong>Token 消耗</strong></td>
+                <td><strong>極省 Token</strong>（純文字結構樹通常只有數百至數千字）</td>
+                <td><strong>較高</strong>（每看一次步驟都要重新編碼一張高解析度截圖）</td>
+              </tr>
+              <tr>
+                <td><strong>對視覺模型依賴</strong></td>
+                <td>不強制需要看圖模型（純文字模型也能操作 DOM / UIA 樹）</td>
+                <td>必須搭配支援 Vision 的多模態模型（如 <code>mistral-large-4</code> / <code>nemotron-3.5-super-vl</code>）</td>
+              </tr>
+              <tr>
+                <td><strong>QA 最佳適用場景</strong></td>
+                <td>標準 Web 頁面（BMC WebUI、ADO、Jira、Playwright MCP）及標準 Windows UI</td>
+                <td>無結構樹的客製化圖形工具、Canvas 繪圖介面、或 KVM / RDP 遠端主控台畫面</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>2. 企業環境實務限制與安全紅線</h3>
+        <div class="callout">
+          <div class="callout-title">⚠️ 企業 IT 環境與作業系統限制，QA 導入前一定要先知道：</div>
+          <p>
+            1. <strong>Windows 鎖屏與 UAC 安全隔離：</strong>電腦一旦鎖屏（Win+L）、或跳出系統管理員 UAC 提權視窗／Secure Desktop，作業系統會封鎖模擬鍵鼠與 UIA 讀取，任何自動化代理都無法穿透操作。<br />
+            2. <strong>公司瀏覽器政策限制：</strong>在 Layer 1 實測中，Davy 內建無頭 <code>browser</code> 工具在公司環境啟動獨立 Edge Profile 時曾遭遇 exit code 1 退出；因此實務上會視需求改搭標準化方案（如後續 Layer 2 將評估的 <code>@playwright/mcp</code>），絕不強行繞過公司 IT 防護。<br />
+            3. <strong>必須保留「高風險動作人工確認」安全紅線：</strong>涉及<strong>刷寫 BIOS/BMC 韌體、遠端 Power Cycle、刪除 Test Run、提交正式簽核或帳號登入驗證</strong>，永遠要保留人類審核把關，不能讓 UI 代理人無人值守全自動點擊！
+          </p>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SECTION 7: MEMORY, RAG & QA MYTHS Q&A
+      ========================================================= -->
+      <section id="sec-memory-qa" class="section-card">
+        <div class="sec-header">
+          <span class="sec-badge">原理 06</span>
+          <div>
+            <h2>Memory、RAG 原理與 QA 必看常見迷思 Q&amp;A</h2>
+            <p class="sec-sub">為什麼 AI 開新對話會失憶？如何讓它記住你們產品線的 Known Issues？還有一定要避開的心算陷阱！</p>
+          </div>
+        </div>
+
+        <h3>1. 三種記憶機制：對話壓縮 vs 長期記憶 vs 本機知識庫 RAG</h3>
+        <div class="grid-3">
+          <div class="info-card">
+            <h4>🗜️ Context 自動壓縮（<code>/compact</code>）</h4>
+            <p style="font-size:0.87rem;">
+              每個對話視窗都有容量上限（介面右下角顯示如 <code>35.6k · 27%</code>）。當長對話快滿時，Davy 會自動濃縮舊對話，或由你主動輸入 <code>/compact</code> 將數十輪繁瑣 Log 試錯壓縮成精華摘要，保留戰場脈絡又騰出記憶空間。
+            </p>
+          </div>
+          <div class="info-card">
+            <h4>🕸️ 跨對話長期記憶（Memory Graph）</h4>
+            <p style="font-size:0.87rem;">
+              平常開新對話 AI 就像一張白紙。透過本機輕量知識圖譜（Entity 實體 + Observation 備忘 + Relation 關聯），可把「<code>S21F2 Zeus</code> → <code>Test Plan 3305431 / Suite 3390201</code>」或特定錯誤碼 Known Issue 動態存進團隊筆記本，下次開新對話立刻聯想。
+            </p>
+          </div>
+          <div class="info-card">
+            <h4>📚 本機知識庫 RAG</h4>
+            <p style="font-size:0.87rem;">
+              面對上百份規格書與歷史 Bug 單，RAG 的標準流程是：
+              <strong>文件切塊 → Embedding 轉向量 → 語意檢索 → Rerank 精排 → 送入模型</strong>。
+              Lenovo DavyAPI 已內建免費提供 <code>davy/llama-embed-nemotron-8b</code> 與 <code>davy/bge-reranker-v2-m3</code>，為後續純內網離線 QA 知識庫做好準備！
+            </p>
+          </div>
+        </div>
+
+        <h3>2. QA 血淚迷思 Q&amp;A（點擊展開解析）</h3>
+        <div class="faq-controls">
+          <button type="button" class="btn-ghost" id="faqExpandAll">全部展開</button>
+          <button type="button" class="btn-ghost" id="faqCollapseAll">全部收合</button>
+        </div>
+
+        <div class="faq-list" id="faqList">
+          <!-- Q1 -->
+          <div class="faq-item open">
+            <button type="button" class="faq-q" aria-expanded="true">
+              <span class="faq-q-left">
+                <span class="tag tag-danger">★ Layer 1 現場鐵證</span>
+                <span>Q1：為什麼不能讓 AI 直接「心算」測試數據與 Pass Rate？</span>
+              </span>
+              <span class="faq-chevron">▼</span>
+            </button>
+            <div class="faq-a">
+              <p>
+                在 Layer 1 實測僅 <strong>5 列</strong>的測試統計表 <code>qa_sample_results.csv</code>（各模組通過數為 <code>116 + 90 + 60 + 74 + 147</code>，總測試數 <code>505</code>）時，
+                即使是使用評比表現最強的 <code>davy/mistral-large-4</code> 直接生成 HTML 週報，模型竟然用大腦「心算」算錯了！
+              </p>
+              <div class="math-compare">
+                <div class="math-box bad">
+                  <div style="font-size:0.8rem; font-weight:700; color:var(--accent);">❌ 模型心算產出（Layer 1 實測抓包）</div>
+                  <div class="math-num">497 / 505（98.42%）</div>
+                  <div style="font-size:0.82rem; color:var(--text-secondary);">明明才 5 列數字卻多算出 10 個通過數，讓週報整體 Pass Rate 憑空虛高將近 2%！</div>
+                </div>
+                <div class="math-box good">
+                  <div style="font-size:0.8rem; font-weight:700; color:var(--ok);">✅ 實際正確統計（腳本 / SQL 驗算）</div>
+                  <div class="math-num">487 / 505（96.44%）</div>
+                  <div style="font-size:0.82rem; color:var(--text-secondary);">116 + 90 + 60 + 74 + 147 = 487，差距一目了然。</div>
+                </div>
+              </div>
+              <p style="margin-bottom:0;">
+                <strong>原因與 QA 鐵則：</strong>LLM 的本質是「文字機率預測引擎」，不是算術邏輯單元（ALU）。<strong>「算數與統計務必交給 Python、Excel 公式或 DuckDB / SQLite MCP 工具精準計算，LLM 只負責解讀風險與排版！」</strong>
+              </p>
+            </div>
+          </div>
+
+          <!-- Q2 -->
+          <div class="faq-item">
+            <button type="button" class="faq-q" aria-expanded="false">
+              <span class="faq-q-left">
+                <span>Q2：為什麼同樣的問題問兩次，AI 給的答案會略有不同？</span>
+              </span>
+              <span class="faq-chevron">▼</span>
+            </button>
+            <div class="faq-a">
+              <p>
+                這是因為大語言模型在生成每個字時，會透過 <strong>Temperature（採樣溫度）</strong> 從機率分佈中挑詞，而非從死板的資料庫查詢固定字串；
+                再加上開啟 <strong>Thinking（深度思考）</strong> 後，每次內在推理展開的切入角度可能不同，導致結論雖一致但用字、條列順序略有差異。
+              </p>
+              <p style="margin-bottom:0;">
+                <strong>實務解法：</strong>若需要每次產出高度穩定的報表結構與測試判定邏輯，不要只靠口頭 Prompt，應透過 <strong>Skills 規範模板</strong>＋<strong>確定性工具（腳本／SQL）</strong>來鎖定輸出品質。
+              </p>
+            </div>
+          </div>
+
+          <!-- Q3 -->
+          <div class="faq-item">
+            <button type="button" class="faq-q" aria-expanded="false">
+              <span class="faq-q-left">
+                <span>Q3：什麼時候該「開新對話（New chat）」、什麼時候該用 <code>/compact</code>？</span>
+              </span>
+              <span class="faq-chevron">▼</span>
+            </button>
+            <div class="faq-a">
+              <p>
+                <strong>開新對話（New chat）：</strong>當你切換到另一張 Bug 單、另一條產品線，或感覺 AI 已經在同一個錯誤方向鬼打牆、裡面堆滿無效試錯 Log 時，直接開新對話最有效——乾淨的 Context 能讓模型判斷更精準，也最省 Token。
+              </p>
+              <p style="margin-bottom:0;">
+                <strong>使用 <code>/compact</code>：</strong>當你正在追同一顆複雜 Bug（例如剛排除掉電源線問題、正要深入追第 4 份 BIOS Log），必須保留前幾輪已收斂出的結論，但右下角 Context 用量已經快接近上限時，下 <code>/compact</code> 濃縮舊過程就能無痛繼續往下追。
+              </p>
+            </div>
+          </div>
+
+          <!-- Q4 -->
+          <div class="faq-item">
+            <button type="button" class="faq-q" aria-expanded="false">
+              <span class="faq-q-left">
+                <span>Q4：為什麼在 <code>Code</code> 模式叫它產出 PPT 簡報，它會回說做不到？</span>
+              </span>
+              <span class="faq-chevron">▼</span>
+            </button>
+            <div class="faq-a">
+              <p style="margin-bottom:0;">
+                這是 Layer 1 實測驗證的關鍵產品邊界：<code>create_document</code>（Word）、<code>create_presentation</code>（PPT）與 <code>create_spreadsheet</code>（Excel）三項辦公室文件工具<strong>僅在 Davy Desktop 的 <code>Docs</code> 模式開放</strong>；
+                <code>Code</code> 模式僅內建 <code>create_report</code>（HTML 報告）。遇到要做簡報或寫 Word 計畫書，請直接點擊左上角切換到 <strong><code>Docs</code></strong> 工作區！
+              </p>
+            </div>
+          </div>
+
+          <!-- Q5 -->
+          <div class="faq-item">
+            <button type="button" class="faq-q" aria-expanded="false">
+              <span class="faq-q-left">
+                <span>Q5：<code>davy upgrade</code> 出現錯誤怎麼辦？Davy Desktop 又該如何更新？</span>
+              </span>
+              <span class="faq-chevron">▼</span>
+            </button>
+            <div class="faq-a">
+              <p>
+                <strong>Davy Desktop 更新方式：</strong>開發先行版沒有內建自動更新按鈕，需要升級時直接重新執行一次同一行官方 PowerShell 安裝指令（<code>irm http://davy.labs.lenovo.com/code/desktop/install.ps1 | iex</code>）覆蓋安裝即可，既有的歷史對話、設定檔與保險箱憑證都會完整保留。
+              </p>
+              <p style="margin-bottom:0;">
+                <strong>Davy Code CLI 踩坑排除：</strong>如果在 Windows 執行 <code>davy upgrade</code> 時遇到 <code>the downloaded file changed on disk before the exec gate</code> 雜湊校驗阻擋（多半與端點掃毒檢視或舊版自更新機制有關），無需手動破解驗證，直接重新執行 CLI 安裝指令覆蓋更新即可解決：
+                <code>irm http://davy.labs.lenovo.com/code/install-davy-code.ps1 | iex</code>
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           FOOTER: NEXT MODULES PREVIEW
+      ========================================================= -->
+      <section class="section-card" id="sec-next">
+        <div class="sec-header" style="margin-bottom:14px; padding-bottom:12px;">
+          <span class="sec-badge">後續章節</span>
+          <div>
+            <h2>下一章預告｜從原理走向 QA 實戰工作流</h2>
+            <p class="sec-sub">打穩本單元 6 大核心觀念後，接下來將一步步串起公司實戰系統（預留給外層 <code>training/index.html</code> 連結）</p>
+          </div>
+        </div>
+
+        <div class="next-grid">
+          <a class="next-card ready" href="./02-ado-and-cli.html" data-module-slot="02-ado-and-cli">
+            <div>
+              <span class="tag tag-ok">✅ 已上線・點擊前往下一章</span>
+              <h4>Module 02｜ADO MCP + Azure CLI 雙劍合璧 →</h4>
+              <p>透過 Zero-PAT（<code>az login</code>）讓 <code>@azure-devops/mcp</code> 與 Azure CLI 80/20 互補，精準查詢 Test Plan / Bug 附件與下載手動 Test Run 附件 Log。</p>
+            </div>
+            <div class="next-status">點擊前往：./02-ado-and-cli.html</div>
+          </a>
+
+          <div class="next-card" data-module-slot="layer1-and-2b">
+            <div>
+              <span class="tag tag-info">實戰彙整 / Layer 2-B 暫緩</span>
+              <h4>Layer 1 原生實戰 &amp; 2-B 自動化 POC</h4>
+              <p>彙整 Docs 模式產出 Lenovo 紅黑週報、原生 Jira/Confluence 應用，以及後續 <code>@playwright/mcp</code>／桌面自動化企業政策評估。</p>
+            </div>
+            <div class="next-status">狀態：待 Layer 2-A Review 後推進</div>
+          </div>
+
+          <div class="next-card" data-module-slot="03-layer3-qa-skills">
+            <div>
+              <span class="tag tag-warn">規劃中・Layer 3</span>
+              <h4>Layer 3｜QA 專屬 Skills 大腦</h4>
+              <p>導入官方 <code>ffdc</code> 與團隊自製 <code>qa-test-report</code>、<code>qa-bug-triage</code>、<code>qa-testcase-gen</code>，讓新人一鍵匯入部門 SOP。</p>
+            </div>
+            <div class="next-status">狀態：待 Layer 2 完成後建置</div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="page-footer">
+        Lenovo ISG QA / 驗證測試團隊內部訓練教材・Module 01 基礎原理科普（所有數據與截圖均取自團隊 2026-12-01 實測專案紀錄）
+      </footer>
+    </main>
+  </div>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
+    <div class="lightbox-dialog">
+      <div class="lightbox-top">
+        <strong id="lbTitle">截圖預覽</strong>
+        <div class="lightbox-actions">
+          <button type="button" class="lb-btn" id="lbPrev">← 上一張</button>
+          <button type="button" class="lb-btn" id="lbNext">下一張 →</button>
+          <button type="button" class="lb-btn" id="lbClose">✕ 關閉 (Esc)</button>
+        </div>
+      </div>
+      <div class="lightbox-body">
+        <img id="lbImg" src="" alt="" />
+      </div>
+      <div class="lightbox-caption" id="lbCaption"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+
+      // 1. Light / Dark Theme Toggle
+      const themeToggle = document.getElementById("themeToggle");
+      function applyTheme(theme) {
+        root.setAttribute("data-theme", theme);
+        themeToggle.textContent = theme === "dark" ? "☀️ 亮色模式" : "🌙 暗色模式";
+        try { localStorage.setItem("davy-training-theme", theme); } catch (_) {}
+      }
+      try {
+        const saved = localStorage.getItem("davy-training-theme");
+        if (saved === "dark" || saved === "light") applyTheme(saved);
+      } catch (_) {}
+
+      themeToggle.addEventListener("click", function () {
+        const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        applyTheme(next);
+      });
+
+      // 2. Mobile Sidebar Drawer
+      const menuToggle = document.getElementById("menuToggle");
+      const sidebar = document.getElementById("sidebar");
+      menuToggle.addEventListener("click", function () {
+        const open = sidebar.classList.toggle("mobile-open");
+        menuToggle.setAttribute("aria-expanded", String(open));
+      });
+      sidebar.querySelectorAll(".nav-link").forEach(function (link) {
+        link.addEventListener("click", function () {
+          if (window.innerWidth <= 1060) {
+            sidebar.classList.remove("mobile-open");
+            menuToggle.setAttribute("aria-expanded", "false");
+          }
+        });
+      });
+
+      // 3. Reading Progress & Active Section Highlight
+      const readProgress = document.getElementById("readProgress");
+      const navLinks = Array.from(document.querySelectorAll(".nav-link"));
+      const sections = navLinks
+        .map(function (a) { return document.querySelector(a.getAttribute("href")); })
+        .filter(Boolean);
+
+      function updateScrollProgress() {
+        const doc = document.documentElement;
+        const max = doc.scrollHeight - window.innerHeight;
+        const pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+        readProgress.style.width = pct.toFixed(1) + "%";
+      }
+      window.addEventListener("scroll", updateScrollProgress, { passive: true });
+      updateScrollProgress();
+
+      if ("IntersectionObserver" in window && sections.length) {
+        const observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              const id = "#" + entry.target.id;
+              navLinks.forEach(function (a) {
+                a.classList.toggle("active", a.getAttribute("href") === id);
+              });
+            }
+          });
+        }, { rootMargin: "-20% 0px -65% 0px", threshold: 0.01 });
+        sections.forEach(function (sec) { observer.observe(sec); });
+      }
+
+      // 4. One-Click Copy Buttons (with clipboard fallback for file:// offline)
+      document.querySelectorAll(".copy-btn").forEach(function (btn) {
+        const originalText = btn.textContent;
+        btn.addEventListener("click", function () {
+          const text = btn.getAttribute("data-copy") || "";
+          function markCopied() {
+            btn.textContent = "✓ 已複製";
+            btn.classList.add("copied");
+            setTimeout(function () {
+              btn.textContent = originalText;
+              btn.classList.remove("copied");
+            }, 1800);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(markCopied).catch(fallbackCopy);
+          } else {
+            fallbackCopy();
+          }
+          function fallbackCopy() {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand("copy"); } catch (_) {}
+            document.body.removeChild(ta);
+            markCopied();
+          }
+        });
+      });
+
+      // 5. Benchmark Output Tabs
+      const tabBtns = document.querySelectorAll(".tab-btn");
+      const tabPanels = document.querySelectorAll(".tab-panel");
+      tabBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const targetId = btn.getAttribute("data-tab");
+          tabBtns.forEach(function (b) { b.classList.remove("active"); });
+          tabPanels.forEach(function (p) { p.classList.remove("active"); });
+          btn.classList.add("active");
+          const panel = document.getElementById(targetId);
+          if (panel) panel.classList.add("active");
+        });
+      });
+
+      // 6. Interactive QA Scenario -> Model Recommender
+      const scenarioConfig = {
+        "long-log": {
+          models: ["nemotron"],
+          advice: "<strong>推薦首選 <code>davy/nemotron-3.5-super-vl</code>：</strong>全場唯一 512K 超大記憶加上 Vision 看圖能力，把數萬行 BMC/BIOS Log 與多張截圖一次攤開交叉比對，也不容易因 Context 爆掉而忘記前面線索。"
+        },
+        "report": {
+          models: ["mistral"],
+          advice: "<strong>推薦首選 <code>davy/mistral-large-4</code>：</strong>Layer 1 實測 QA 專業度最高、繁體中文最俐落，會主動補充示波器量測與交叉測試建議。切記：寫 Word / PPT / Excel 時務必先切換到左上角 <code>Docs</code> 模式！"
+        },
+        "fast": {
+          models: ["laguna"],
+          advice: "<strong>推薦首選 <code>davy/laguna-s-2.1</code>：</strong>7.72s 回應快近 5 倍，且 Davy 團隊針對其系統提示詞與工具呼叫做過深度調校。注意：這是純文字模型，若需讀截圖請改選 mistral 或 nemotron。"
+        },
+        "vision": {
+          models: ["mistral", "nemotron"],
+          advice: "<strong>推薦組合 <code>mistral-large-4</code>（精準繁中判讀）或 <code>nemotron-3.5-super-vl</code>（多圖＋長 Log）：</strong>兩者皆支援 Vision 多模態；千萬不要把截圖餵給純文字的 <code>laguna-s-2.1</code>。"
+        },
+        "rag": {
+          models: ["embed"],
+          advice: "<strong>推薦內建檢索搭檔 <code>davy/llama-embed-nemotron-8b</code> + <code>davy/bge-reranker-v2-m3</code>：</strong>這兩顆並非聊天模型，而是 DavyAPI 免費提供的向量檢索與精排模型，適合用來打造純內網離線 QA 知識庫（RAG）。"
+        }
+      };
+      const scenarioBtns = document.querySelectorAll(".scenario-btn");
+      const modelCards = document.querySelectorAll(".model-card");
+      const selectorAdvice = document.getElementById("selectorAdvice");
+
+      function selectScenario(key) {
+        const cfg = scenarioConfig[key];
+        if (!cfg) return;
+        scenarioBtns.forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-scenario") === key);
+        });
+        modelCards.forEach(function (c) {
+          c.classList.toggle("recommended", cfg.models.indexOf(c.getAttribute("data-model")) !== -1);
+        });
+        selectorAdvice.innerHTML = cfg.advice;
+      }
+      scenarioBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          selectScenario(btn.getAttribute("data-scenario"));
+        });
+      });
+      selectScenario("long-log");
+
+      // 7. FAQ Accordion
+      const faqItems = document.querySelectorAll(".faq-item");
+      faqItems.forEach(function (item) {
+        const btn = item.querySelector(".faq-q");
+        btn.addEventListener("click", function () {
+          const isOpen = item.classList.toggle("open");
+          btn.setAttribute("aria-expanded", String(isOpen));
+        });
+      });
+      document.getElementById("faqExpandAll").addEventListener("click", function () {
+        faqItems.forEach(function (item) {
+          item.classList.add("open");
+          item.querySelector(".faq-q").setAttribute("aria-expanded", "true");
+        });
+      });
+      document.getElementById("faqCollapseAll").addEventListener("click", function () {
+        faqItems.forEach(function (item) {
+          item.classList.remove("open");
+          item.querySelector(".faq-q").setAttribute("aria-expanded", "false");
+        });
+      });
+
+      // 8. Screenshot Lightbox Gallery
+      const thumbs = Array.from(document.querySelectorAll(".shot-thumb"));
+      const lightbox = document.getElementById("lightbox");
+      const lbImg = document.getElementById("lbImg");
+      const lbTitle = document.getElementById("lbTitle");
+      const lbCaption = document.getElementById("lbCaption");
+      let currentIdx = 0;
+
+      function openLightbox(idx) {
+        if (!thumbs.length) return;
+        currentIdx = (idx + thumbs.length) % thumbs.length;
+        const el = thumbs[currentIdx];
+        lbImg.src = el.getAttribute("data-lightbox-src");
+        lbImg.alt = el.getAttribute("data-lightbox-title") || "";
+        lbTitle.textContent = (el.getAttribute("data-lightbox-title") || "截圖預覽") + "  (" + (currentIdx + 1) + " / " + thumbs.length + ")";
+        lbCaption.textContent = el.getAttribute("data-lightbox-desc") || "";
+        lightbox.classList.add("open");
+        document.body.style.overflow = "hidden";
+      }
+      function closeLightbox() {
+        lightbox.classList.remove("open");
+        document.body.style.overflow = "";
+      }
+
+      thumbs.forEach(function (el, idx) {
+        el.addEventListener("click", function () { openLightbox(idx); });
+      });
+      document.getElementById("lbClose").addEventListener("click", closeLightbox);
+      document.getElementById("lbPrev").addEventListener("click", function () { openLightbox(currentIdx - 1); });
+      document.getElementById("lbNext").addEventListener("click", function () { openLightbox(currentIdx + 1); });
+      lightbox.addEventListener("click", function (e) {
+        if (e.target === lightbox) closeLightbox();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (!lightbox.classList.contains("open")) return;
+        if (e.key === "Escape") closeLightbox();
+        if (e.key === "ArrowLeft") openLightbox(currentIdx - 1);
+        if (e.key === "ArrowRight") openLightbox(currentIdx + 1);
+      });
+    })();
+  </script>
+</body>
+</html>
